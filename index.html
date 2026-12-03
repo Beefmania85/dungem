@@ -384,6 +384,8 @@ table.stats { border-collapse: collapse; font-size: calc(18px * var(--ts)); } ta
 .tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
 .collection .card-grid { margin-top: 12px; }
 .confirm p { font-size: calc(18px * var(--ts)); text-align: center; }
+.confirm .row { display: flex; flex-wrap: nowrap; align-items: stretch; justify-content: center; gap: 12px; width: 100%; }
+.confirm .row .btn { flex: 1 1 0; min-width: 0; min-height: 44px; box-sizing: border-box; font-size: calc(16px * var(--ts)); }
 .fatal { padding: 60px; text-align: center; }
 
 /* ---------- debug ---------- */
@@ -757,6 +759,10 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .modal.map-peek { width: 96%; height: 94%; max-width: none; max-height: none; display: flex; flex-direction: column; padding: 14px 16px; }
 .map-peek .peek-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .map-peek .peek-bar h2 { margin: 0; flex: 1; color: var(--gold-l); font-size: calc(24px * var(--tsm)); }
+.map-peek .peek-bar .rb-left { flex: 1 1 auto; min-width: 0; max-width: none; }
+.map-peek .peek-bar .rb-dungeon { font-size: calc(22px * var(--tsm)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-peek .peek-bar .rb-sub { font-size: calc(14px * var(--ts)); }
+.map-peek .peek-bar .rb-stat { font-size: calc(18px * var(--tsm)); }
 .map-peek .peek-bar .muted { font-size: calc(14px * var(--ts)); }
 .map-peek .map-body { flex: 1; min-height: 0; position: relative; }
 .map-peek .mnode { cursor: default; }
@@ -1331,6 +1337,10 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
   margin: 0 40px 8px 0; min-height: 40px;
 }
 .phone .modal.map-peek .peek-bar h2 { font-size: 22px; flex: 1; }
+.phone .modal.map-peek .peek-bar .rb-left { flex: 1 1 auto; min-width: 0; max-width: none; }
+.phone .modal.map-peek .peek-bar .rb-dungeon { font-size: 18px; }
+.phone .modal.map-peek .peek-bar .rb-sub { font-size: 14px; }
+.phone .modal.map-peek .peek-bar .rb-stat { font-size: 16px; }
 .phone .modal.map-peek .peek-bar .muted { font-size: 14px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .phone .modal.map-peek .peek-bar .btn,
 .phone .modal.map-peek [data-map-back],
@@ -2701,6 +2711,17 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
   50% { transform: translateX(-50%) scale(1.22); }
 }
 
+/* Hide the tutorial plate and arrow whenever a modal or peek overlay is open. */
+#stage:has(#modals .modal-wrap) .tut-prompt,
+#stage:has(#modals .modal-wrap) .tut-claim-arrow,
+#stage:has([data-peek], .rs-peek, .rs-peek-scrim) .tut-prompt,
+#stage:has([data-peek], .rs-peek, .rs-peek-scrim) .tut-claim-arrow {
+  visibility: hidden !important;
+  pointer-events: none !important;
+  opacity: 0;
+}
+
+
 .rs-slot .gp-hintbar, .gp-hintbar.in-slot {
   position: absolute;
   left: 50%;
@@ -2799,7 +2820,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
 /* GEM DUNGEON — small shared helpers. */
 (function () {
   const GD = (globalThis.GD = globalThis.GD || {});
-  GD.VERSION = '0.5.1';
+  GD.VERSION = '0.5.2';
   const U = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   U.lerp = (a, b, t) => a + (b - a) * t;
@@ -4701,7 +4722,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
 
   function makeTutorialRoom() {
     return { id: 'tutorial', nodeId: 'tutorial', type: 'standard', depth: 0, floor: 0, seed: 'tutorial:room', failRule: 'endRun',
-      name: 'The Training Yard', tutorial: true, moves: 30, setup: {},
+      name: 'The Training Yard', tutorial: true, moves: 30, setup: { colourWeights: [2.5, 2.5, 1, 1, 1] },
       objectives: [{ type: 'score', target: 4000, par: 6000 }] };
   }
 
@@ -4869,7 +4890,12 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
     start() {
       this.energy = [0, 0, 0, 0, 0];
       if (this.ctx.reserveColour != null && this.ctx.reserveColour >= 0) this.gainEnergy(this.ctx.reserveColour, 2, 'start');
-      if (this.config && this.config.tutorial) { this.gainEnergy(0, 2, 'start'); this.gainEnergy(1, 3, 'start'); }
+      if (this.config && this.config.tutorial) {
+        const red = (GD.CARDS.cost({ id: 'ember', level: 0 }, 1).R) || 5;
+        const blue = (GD.CARDS.cost({ id: 'frost_lance', level: 0 }, 1).B) || 7;
+        this.gainEnergy(0, red, 'start');
+        this.gainEnergy(1, blue, 'start');
+      }
       this.deck.startRoom();
       this.fire('roomStart');
       if (this.board.hasAnyMatch()) this.board.reshuffle();
@@ -10192,22 +10218,37 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
             ph.tabIndex = -1;
             ph.disabled = true;
             slot.appendChild(ph);
-            if (!(app.settings && app.settings().newRunNudgeSeen)) {
-              const touch = (window.matchMedia && (matchMedia('(hover: none)').matches || matchMedia('(pointer: coarse)').matches)) || (navigator.maxTouchPoints > 0);
-              slot.appendChild(h('div.newrun-nudge', { 'data-newrun-nudge': '1', 'aria-hidden': 'true' },
-                h('span', null, touch ? 'Tap here to start' : 'Click here to start'),
-                h('span.nudge-arrow', null, '▼')));
-            }
+            // Nudge appears after 5s of no input, every title visit with no run in progress.
+            const touch = (window.matchMedia && (matchMedia('(hover: none)').matches || matchMedia('(pointer: coarse)').matches)) || (navigator.maxTouchPoints > 0);
+            const makeNudge = () => h('div.newrun-nudge', { 'data-newrun-nudge': '1', 'aria-hidden': 'true' },
+              h('span', null, touch ? 'Tap here to start' : 'Click here to start'),
+              h('span.nudge-arrow', null, '▼'));
+            const hideNudge = () => { const n = slot.querySelector('[data-newrun-nudge]'); if (n) n.remove(); };
+            let nudgeTimer = 0;
+            const armNudge = () => {
+              clearTimeout(nudgeTimer);
+              hideNudge();
+              if (hasRun) return;
+              nudgeTimer = setTimeout(() => {
+                if (app.screen !== 'menu' || (app.run && !app.run.ended)) return;
+                if (!slot.isConnected) return;
+                if (!slot.querySelector('[data-newrun-nudge]')) slot.appendChild(makeNudge());
+              }, 5000);
+            };
+            const onInput = () => armNudge();
+            root.addEventListener('pointerdown', onInput);
+            root.addEventListener('keydown', onInput);
+            root.addEventListener('wheel', onInput, { passive: true });
+            armNudge();
           }
           return slot;
         })(),
         (function () {
           const startNew = () => {
-            if (app.settings) { const s = app.settings(); if (s && !s.newRunNudgeSeen) { s.newRunNudgeSeen = true; GD.Save.saveProfile(app.profile); } }
             const n = root.querySelector('[data-newrun-nudge]'); if (n) n.remove();
             const goSetup = () => {
               if (app.shouldTutorial && app.shouldTutorial()) {
-                GD.UI.confirm('The Training Yard', 'A short tutorial will teach matching gems, playing a card, and claiming your score.', 'Begin tutorial', () => app.startTutorial(), false, {
+                GD.UI.confirm('The Training Yard', 'A short tutorial will teach matching gems, playing a card, and claiming your score. You can replay it anytime from Settings.', 'Begin tutorial', () => app.startTutorial(), false, {
                   cancel: 'Skip',
                   onCancel: () => { app.profile.tutorialDone = true; GD.Save.saveProfile(app.profile); app.show('setup'); }
                 });
@@ -10646,7 +10687,9 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
     let stop = null;
     const m = GD.UI.modal(h('div.peek-wrap', { 'data-map-peek': '1', style: { display: 'flex', flexDirection: 'column', flex: '1', minHeight: '0' } },
       h('div.peek-bar', null,
-        h('h2', null, 'Map'),
+        h('div.rb-left', { 'data-map-title': '1' },
+          h('div.rb-dungeon', null, GD.META.dungeon(app.run.dungeonId).name),
+          h('div.rb-sub', null, GD.META.difficulty(app.run.difficulty).name)),
         h('div.rb-stat.gold', { tip: 'Gold', 'data-fund-gold': '1' }, C.coinIcon(), h('b', { 'data-fund-gold-val': '1' }, fmt(app.run.gold))),
         h('div.rb-stat.shards', { tip: 'Soul shards earned this run (banked when the run ends)', 'data-fund-shards': '1' }, C.shardIcon(), h('b', { 'data-fund-shards-val': '1' }, app.run.shards)),
         button('Back', () => m.close(), 'primary', { 'data-map-back': '1', 'data-back': '1' })),
@@ -11485,15 +11528,17 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
       return wrap;
     })();
     st.tutStep = cfg.tutorial ? 1 : 0;
+    st.tutDismissed = false;
+    st.tutPlateArmed = false;
     const TUT_COPY = [
       { title: 'Match gems', body: 'Swap two neighbouring gems to make a line of three or more of the same colour.' },
-      { title: 'Use a card', body: 'Spend energy to play a card. Tap Ember or Frost Lance, then choose a target on the board.' },
+      { title: 'Use a card', body: 'Matching gems builds energy of that colour. Cards cost the energy shown on the card. Tap Ember or Frost Lance, then choose a target on the board.' },
       { title: 'Reach the target score', body: 'Reach the target score. When the moves circle turns into the gold Claim coin, tap it to win.' },
     ];
-    const endTutorial = () => {
-      run.phase = 'tutorialEnd'; run.ended = true; run.won = true;
-      run.pending = { type: 'tutorialEnd', won: true };
-      app.route();
+    const dismissTutPlate = () => {
+      st.tutDismissed = true;
+      if (tutEl) { tutEl.hidden = true; tutEl.onclick = null; tutEl.style.pointerEvents = 'none'; }
+      if (tutArrow) tutArrow.hidden = true;
     };
     const placeTutArrow = () => {
       if (!tutArrow || tutArrow.hidden || !coin || !scr) return;
@@ -11507,26 +11552,46 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
       // Centre on the coin, sitting on its lower half and pointing up at it — stay inside the
       // coin's width so we never cover the score HUD text to the right.
       tutArrow.style.left = ((cr.left + cr.width / 2 - hr.left) / scale) + 'px';
-      tutArrow.style.top = ((cr.top - hr.top) / scale + ch * 1.02) + 'px';
+      tutArrow.style.top = ((cr.top - hr.top) / scale + ch * 0.42) + 'px';
+    };
+    const armTutPlate = () => {
+      if (!tutEl || st.tutDismissed || st.tutStep !== 3) return;
+      st.tutPlateArmed = true;
+      tutEl.style.pointerEvents = 'auto';
     };
     const refreshTut = () => {
       if (!tutEl) return;
       if (st.tutStep === 1 && room.counters.matches > 0) st.tutStep = 2;
       if (st.tutStep === 2 && room.counters.cardsPlayed > 0) st.tutStep = 3;
+      if (st.tutDismissed) { tutEl.hidden = true; if (tutArrow) tutArrow.hidden = true; return; }
       const info = TUT_COPY[st.tutStep - 1];
       if (!info) { tutEl.hidden = true; if (tutArrow) tutArrow.hidden = true; return; }
+      const prevStep = tutEl.getAttribute('data-tut-step');
+      const entered3 = st.tutStep === 3 && prevStep !== '3';
+      tutEl.hidden = false;
       tutEl.setAttribute('data-tut-step', String(st.tutStep));
       tutEl.classList.toggle('tut-mid', st.tutStep === 3);
-      tutEl.style.pointerEvents = st.tutStep === 3 ? 'auto' : 'none';
       tutEl.setAttribute('role', st.tutStep === 3 ? 'button' : 'note');
       if (st.tutStep === 3) {
         if (tutEl.parentNode !== boardWrap) boardWrap.appendChild(tutEl);
         if (tutArrow) { tutArrow.hidden = false; placeTutArrow(); }
-        tutEl.onclick = (e) => { e.stopPropagation(); GD.Audio && GD.Audio.sfx('select'); endTutorial(); };
+        tutEl.onclick = (e) => { e.stopPropagation(); GD.Audio && GD.Audio.sfx('select'); dismissTutPlate(); };
+        // Defer clickability so the pointer that just played a card cannot dismiss (or used to end) the plate.
+        if (entered3) {
+          st.tutPlateArmed = false;
+          tutEl.style.pointerEvents = 'none';
+          const onUp = () => { window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); setTimeout(armTutPlate, 80); };
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
+          setTimeout(armTutPlate, 400);
+        } else {
+          tutEl.style.pointerEvents = st.tutPlateArmed ? 'auto' : 'none';
+        }
       } else {
         if (tutEl.parentNode !== root) root.appendChild(tutEl);
         if (tutArrow) tutArrow.hidden = true;
         tutEl.onclick = null;
+        tutEl.style.pointerEvents = 'none';
       }
       GD.UI.clear(tutEl);
       if (st.tutStep === 3) tutEl.append(
