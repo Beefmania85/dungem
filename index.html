@@ -1001,22 +1001,22 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 /* ===== Phone prep screen: real-px text (zoom = stage units per px), native vertical scroll, sticky Begin ===== */
 .phone .page.setupscreen { zoom: var(--u); padding: 8px 12px 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; max-height: none; }
 .phone .setupscreen .topbar { gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-.phone .setupscreen .screen-title { font-size: 20px; }
+.phone .setupscreen .screen-title { font-size: calc(20px * var(--tsx, 1)); }
 .phone .setupscreen .setup { padding-bottom: 0; }
 .phone .setupscreen .setup section { margin-bottom: 14px; }
-.phone .setupscreen .setup h3 { font-size: 16px; }
+.phone .setupscreen .setup h3 { font-size: calc(16px * var(--tsx, 1)); }
 .phone .setupscreen .opts { gap: 8px; }
 .phone .setupscreen .opt { min-width: 0; max-width: none; flex: 1 1 calc(50% - 8px); padding: 10px 12px; }
-.phone .setupscreen .opt b { font-size: 16px; }
-.phone .setupscreen .opt small, .phone .setupscreen .hint, .phone .setupscreen .leg-note, .phone .setupscreen .lock-label { font-size: 14px; }
-.phone .setupscreen .coming { font-size: 12px; }
+.phone .setupscreen .opt b { font-size: calc(16px * var(--tsx, 1)); }
+.phone .setupscreen .opt small, .phone .setupscreen .hint, .phone .setupscreen .leg-note, .phone .setupscreen .lock-label { font-size: calc(14px * var(--tsx, 1)); }
+.phone .setupscreen .coming { font-size: calc(12px * var(--tsx, 1)); }
 .phone .setupscreen .opts.legs { grid-template-columns: 1fr 1fr; }
 .phone .setupscreen .opt-art { height: 80px; }
 .phone .setupscreen .opts.gems .opt { flex: 1 1 calc(33% - 8px); }
-.phone .setupscreen label { font-size: 14px; }
-.phone .setupscreen input.seed { font-size: 16px; min-height: 40px; }
+.phone .setupscreen label { font-size: calc(14px * var(--tsx, 1)); }
+.phone .setupscreen input.seed { font-size: calc(16px * var(--tsx, 1)); min-height: 40px; }
 .phone .setupscreen .setup section.row { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px; margin: 0 -12px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(10,8,22,0) 0, rgba(10,8,22,.94) 22%); }
-.phone .setupscreen .setup section.row .btn.big { flex: 1; min-height: 48px; font-size: 18px; }
+.phone .setupscreen .setup section.row .btn.big { flex: 1; min-height: 48px; font-size: calc(18px * var(--tsx, 1)); }
 .phone .setupscreen .setup section.row label { flex: 0 0 auto; max-width: 42%; }
 .phone .setupscreen .setup section.row input.seed { width: 100%; }
 .phone .setupscreen .setup section.row label { display: flex; flex-direction: column; gap: 2px; }
@@ -1048,89 +1048,89 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .phone .modal-wrap { align-items: stretch; justify-content: stretch; }
 .phone .modal { zoom: var(--u); width: 100%; min-width: 0; max-width: none; height: 100%; max-height: none; border-radius: 0; border-width: 0; padding: 14px 14px 18px; display: flex; flex-direction: column; overflow-y: auto; transform: none !important; }
 .phone .modal.wide { width: 100%; max-width: none; }
-.phone .modal-title { font-size: 21px; line-height: 1.2; margin: 0 40px 12px; }
+.phone .modal-title { font-size: calc(21px * var(--tsx, 1)); line-height: 1.2; margin: 0 40px 12px; }
 .phone .modal-x { top: 6px; right: 8px; width: 44px; height: 44px; font-size: 32px; }
 
 /* ---- phone: shared pieces ---- */
 .phone .mapscreen .runbar { zoom: var(--u); }
 .phone .runbar { height: 56px; flex: none; gap: 10px; padding: 0 10px; }
 .phone .rb-left { min-width: 0; flex: 0 1 34%; max-width: 42%; }
-.phone .rb-dungeon { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.phone .rb-sub { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phone .rb-dungeon { font-size: calc(16px * var(--tsx, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phone .rb-sub { font-size: calc(12.5px * var(--tsx, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .phone .rb-funds { flex: 1 1 auto; justify-content: center; gap: 6px; min-width: 0; }
-.phone .rb-stat { font-size: 17px; gap: 4px; }
+.phone .rb-stat { font-size: calc(17px * var(--tsx, 1)); gap: 4px; }
 .phone .rb-relics, .phone .rb-cons { display: none; }
-.phone .runbar .btn { flex: none; white-space: nowrap; min-height: 40px; padding: 0 12px; font-size: 14px; }
-.phone #screen:not(.screen-room):not(.screen-map) .btn, .phone #modals .btn { min-height: 44px; font-size: 16px; }
-.phone #screen:not(.screen-room):not(.screen-map) .btn.small, .phone #modals .btn.small { font-size: 14px; }
-.phone .card-type, .phone .card-target, .phone .cost.free, .phone .cost.passive-tag, .phone .badge, .phone .relic-rar { font-size: 12.5px; }
-.phone .select-hint { font-size: 14px; }
+.phone .runbar .btn { flex: none; white-space: nowrap; min-height: 40px; padding: 0 12px; font-size: calc(14px * var(--tsx, 1)); }
+.phone #screen:not(.screen-room):not(.screen-map) .btn, .phone #modals .btn { min-height: 44px; font-size: calc(16px * var(--tsx, 1)); }
+.phone #screen:not(.screen-room):not(.screen-map) .btn.small, .phone #modals .btn.small { font-size: calc(14px * var(--tsx, 1)); }
+.phone .card-type, .phone .card-target, .phone .cost.free, .phone .cost.passive-tag, .phone .badge, .phone .relic-rar { font-size: calc(12.5px * var(--tsx, 1)); }
+.phone .select-hint { font-size: calc(14px * var(--tsx, 1)); }
 .phone .select-footer { margin-top: 8px; padding: 8px 12px calc(10px); }
 .phone .select-footer .btn { min-width: 130px; min-height: 48px; }
 
 /* ---- phone: menu ---- */
 .phone .menu { justify-content: flex-start; padding: 0 14px; }
 .phone .title-wrap { margin-top: 7vh; }
-.phone .title-kicker { font-size: 13px; letter-spacing: .3em; }
-.phone .game-title { font-size: 68px; letter-spacing: .04em; }
+.phone .title-kicker { font-size: calc(13px * var(--tsx, 1)); letter-spacing: .3em; }
+.phone .game-title { font-size: calc(68px * var(--tsx, 1)); letter-spacing: .04em; }
 .phone .title-rule { width: 70%; margin-top: 12px; }
 .phone .menu-list { margin-top: auto; margin-bottom: 8px; width: 100%; max-width: 420px; grid-template-columns: 1fr 1fr; gap: 22px 10px; }
 .phone .menu-btn { padding: 10px 14px; font-size: calc(16px * var(--tsx, 1)); min-height: 52px; grid-column: span 1; display: flex; flex-direction: column; justify-content: center; }
 .phone .menu-btn.primary, .phone .menu-btn.span-all { grid-column: 1 / -1; font-size: calc(18px * var(--tsx, 1)); min-height: 60px; }
 .phone .menu-btn small { font-size: calc(14px * var(--tsx, 1)); }
-.phone .menu-foot { position: static; padding: 6px 0 10px; font-size: 13px; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.phone .menu-foot { position: static; padding: 6px 0 10px; font-size: calc(13px * var(--tsx, 1)); gap: 14px; flex-wrap: wrap; justify-content: center; }
 .phone .menu-foot .hint { display: none; }
 
 /* ---- phone: reward ---- */
 .phone .rewardscreen, .phone .eventscreen, .phone .treasurescreen { display: flex; flex-direction: column; overflow-y: auto; }
 .phone .reward-head { margin-top: 6px; padding: 0 12px; }
-.phone .reward-head h1 { font-size: 34px; }
-.phone .reward-room { font-size: 14px; }
+.phone .reward-head h1 { font-size: calc(34px * var(--tsx, 1)); }
+.phone .reward-room { font-size: calc(14px * var(--tsx, 1)); }
 .phone .star { width: 30px; height: 30px; } .phone .stars { margin: 4px 0; }
-.phone .reward-tier { font-size: 15px; }
-.phone .reward-gains { gap: 4px 14px; flex-wrap: wrap; font-size: 15px; margin-top: 4px; }
-.phone .rewardscreen h3.center { font-size: 18px; margin: 10px 0 2px; }
-.phone .reward-lasts { font-size: 14px; margin: 2px 16px 8px; }
+.phone .reward-tier { font-size: calc(15px * var(--tsx, 1)); }
+.phone .reward-gains { gap: 4px 14px; flex-wrap: wrap; font-size: calc(15px * var(--tsx, 1)); margin-top: 4px; }
+.phone .rewardscreen h3.center { font-size: calc(18px * var(--tsx, 1)); margin: 10px 0 2px; }
+.phone .reward-lasts { font-size: calc(14px * var(--tsx, 1)); margin: 2px 16px 8px; }
 .phone .reward-opts { flex-direction: column; flex-wrap: nowrap; gap: 10px; padding: 0 12px; flex: 1 1 auto; justify-content: space-evenly; margin-top: 0; }
 .phone .reward-opts .card, .phone .reward-opts .relic, .phone .reward-opts .consumable,
 .phone .treasure-panel .relic-row .relic, .phone .event-body .card-row .card { width: 100%; max-width: none; min-height: 0; display: grid; text-align: left; align-items: center; gap: 2px 12px; padding: 10px 12px; }
 .phone .reward-opts .card, .phone .event-body .card-row .card { grid-template-columns: 112px 1fr; }
 .phone .reward-opts .card > .card-art, .phone .event-body .card-row .card > .card-art { grid-row: 1 / span 5; height: 100%; min-height: 92px; align-self: stretch; }
 .phone .reward-opts .card > *:not(.card-art), .phone .event-body .card-row .card > *:not(.card-art) { grid-column: 2; text-align: left; margin-top: 0; justify-content: flex-start; }
-.phone .reward-opts .card .card-name, .phone .event-body .card-row .card .card-name { font-size: 18px; }
-.phone .reward-opts .card .card-desc, .phone .event-body .card-row .card .card-desc { font-size: 14.5px; }
+.phone .reward-opts .card .card-name, .phone .event-body .card-row .card .card-name { font-size: calc(18px * var(--tsx, 1)); }
+.phone .reward-opts .card .card-desc, .phone .event-body .card-row .card .card-desc { font-size: calc(14.5px * var(--tsx, 1)); }
 .phone .reward-opts .relic, .phone .reward-opts .consumable, .phone .treasure-panel .relic-row .relic { grid-template-columns: 84px 1fr; }
 .phone .reward-opts .relic > img, .phone .reward-opts .consumable > img, .phone .treasure-panel .relic-row .relic > img { grid-row: 1 / span 4; width: 76px; height: 76px; margin: 0 auto; }
 .phone .reward-opts .relic > *:not(img), .phone .reward-opts .consumable > *:not(img), .phone .treasure-panel .relic-row .relic > *:not(img) { grid-column: 2; text-align: left; margin: 0; }
-.phone .relic-name { font-size: 18px; } .phone .relic-desc { font-size: 14.5px; }
+.phone .relic-name { font-size: calc(18px * var(--tsx, 1)); } .phone .relic-desc { font-size: calc(14.5px * var(--tsx, 1)); }
 .phone .reward-opt { animation: none; }
-.phone .legacy-note { margin: 8px 12px; font-size: 14px; }
+.phone .legacy-note { margin: 8px 12px; font-size: calc(14px * var(--tsx, 1)); }
 
 /* ---- phone: event + treasure ---- */
 .phone .event-panel { flex-direction: column; gap: 12px; margin: 10px 0 0; padding: 0 14px; align-items: stretch; flex: 1; }
 .phone .event-art { width: 100%; height: auto; aspect-ratio: 16 / 8.5; object-fit: cover; }
-.phone .event-body h1 { font-size: 26px; margin: 0 0 6px; }
-.phone .event-text { font-size: 17px; line-height: 1.4; margin: 0 0 8px; }
-.phone .event-result { font-size: 17px; padding: 12px 14px; }
+.phone .event-body h1 { font-size: calc(26px * var(--tsx, 1)); margin: 0 0 6px; }
+.phone .event-text { font-size: calc(17px * var(--tsx, 1)); line-height: 1.4; margin: 0 0 8px; }
+.phone .event-result { font-size: calc(17px * var(--tsx, 1)); padding: 12px 14px; }
 .phone .choices { display: flex; flex-direction: column; gap: 10px; }
 .phone .choices .btn { width: 100%; text-align: left; min-height: 62px; padding: 8px 14px; }
-.phone .choices .btn b { font-size: 16px; display: block; } .phone .choices .btn small { font-size: 14px; display: block; margin-top: 2px; }
+.phone .choices .btn b { font-size: calc(16px * var(--tsx, 1)); display: block; } .phone .choices .btn small { font-size: calc(14px * var(--tsx, 1)); display: block; margin-top: 2px; }
 .phone .treasure-panel { padding: 0 14px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
-.phone .treasure-panel h1 { font-size: 28px; } .phone .chest-art { width: 120px; height: 120px; align-self: center; }
-.phone .treasure-panel p { font-size: 15px; margin: 4px 0; }
+.phone .treasure-panel h1 { font-size: calc(28px * var(--tsx, 1)); } .phone .chest-art { width: 120px; height: 120px; align-self: center; }
+.phone .treasure-panel p { font-size: calc(15px * var(--tsx, 1)); margin: 4px 0; }
 .phone .treasure-panel .relic-row { flex-direction: column; flex-wrap: nowrap; gap: 10px; }
 .phone .treasure-panel > .btn { align-self: stretch; }
-.phone .rb-dungeon { font-size: 15px; } .phone .rb-stat { font-size: 16px; } .phone .runbar { gap: 8px; } .phone .runbar .btn { padding: 0 9px; }
-.phone .menu-btn small, .phone .menu-foot { font-size: 14px; }
+.phone .rb-dungeon { font-size: calc(15px * var(--tsx, 1)); } .phone .rb-stat { font-size: calc(16px * var(--tsx, 1)); } .phone .runbar { gap: 8px; } .phone .runbar .btn { padding: 0 9px; }
+.phone .menu-btn small, .phone .menu-foot { font-size: calc(14px * var(--tsx, 1)); }
 .phone .event-art { aspect-ratio: 16 / 9.4; }
 .phone .event-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .phone .event-body .choices { margin-top: auto; padding-bottom: 14px; }
 .phone .event-body .event-result + .btn, .phone .event-body > .btn { margin-top: auto; margin-bottom: 14px; }
 .phone .choices .btn small { color: #cfc6dd; }
-.phone .treasure-panel { gap: 4px; } .phone .chest-art { width: 92px; height: 92px; } .phone .treasure-panel h1 { font-size: 24px; margin: 0; }
+.phone .treasure-panel { gap: 4px; } .phone .chest-art { width: 92px; height: 92px; } .phone .treasure-panel h1 { font-size: calc(24px * var(--tsx, 1)); margin: 0; }
 .phone .treasure-panel .relic-row { gap: 8px; }
 .phone .treasure-panel .select-footer { margin-top: 4px; padding: 4px 0; }
-.phone .vault { margin: 6px 0; } .phone .vault p { font-size: 14px; }
+.phone .vault { margin: 6px 0; } .phone .vault p { font-size: calc(14px * var(--tsx, 1)); }
 .phone .event-art { aspect-ratio: auto; flex: 1 1 200px; min-height: 160px; max-height: 340px; }
 .phone .event-body { flex: none; } .phone .event-body .choices { margin-top: 6px; padding-bottom: 12px; }
 .phone .event-body .event-result + .btn, .phone .event-body > .btn { margin-top: 10px; }
@@ -1138,51 +1138,51 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 /* ---- phone: modals are full-screen sheets ---- */
 .phone .modal > div:not(.confirm) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .phone .modal:has(> .confirm) { height: auto; width: calc(100% - 28px); margin: auto; border-width: 1px; border-radius: 14px; padding: 18px 16px 16px; }
-.phone .modal .confirm p { font-size: 16px; line-height: 1.4; }
+.phone .modal .confirm p { font-size: calc(16px * var(--tsx, 1)); line-height: 1.4; }
 .phone .modal .confirm .row { gap: 10px; flex-wrap: wrap; } .phone .modal .confirm .btn { flex: 1; }
 .phone .card-grid { gap: 10px; }
 .phone .card-grid .card { width: calc(50% - 5px); min-height: 0; padding: 8px 8px 12px; }
-.phone .card-name { font-size: 16px; margin-top: 6px; } .phone .card-desc { font-size: 14px; margin-top: 4px; } .phone .card-art { height: 84px; }
-.phone .cost { font-size: 14px; }
-.phone .deck-sec h3 { font-size: 17px; margin: 14px 0 8px; }
-.phone .pick-sub { font-size: 14px; color: var(--muted); margin: -6px 0 10px; }
+.phone .card-name { font-size: calc(16px * var(--tsx, 1)); margin-top: 6px; } .phone .card-desc { font-size: calc(14px * var(--tsx, 1)); margin-top: 4px; } .phone .card-art { height: 84px; }
+.phone .cost { font-size: calc(14px * var(--tsx, 1)); }
+.phone .deck-sec h3 { font-size: calc(17px * var(--tsx, 1)); margin: 14px 0 8px; }
+.phone .pick-sub { font-size: calc(14px * var(--tsx, 1)); color: var(--muted); margin: -6px 0 10px; }
 .phone .pick-footer { flex: none; margin-top: 8px; padding-top: 8px; gap: 12px; flex-direction: column; }
 .phone .pick-footer .btn { width: 100%; min-height: 50px; }
-.phone .pick-count { font-size: 14px; }
+.phone .pick-count { font-size: calc(14px * var(--tsx, 1)); }
 /* upgrade picker: a card grid sized to the screen, with the Now / Upgraded preview pinned below it and Confirm always visible */
 .phone .upg-layout { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; }
 .phone .upg-layout .card-grid { flex: 1 1 0; min-height: 0; max-height: none; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: min-content; gap: 8px; padding: 12px 2px 4px; align-content: start; }
 .phone .upg-layout .card-grid .card { width: auto; padding: 5px 6px 8px; }
-.phone .upg-layout .card-grid .card-art { height: 62px; } .phone .upg-layout .card-grid .card-name { font-size: 14.5px; margin-top: 4px; line-height: 1.15; }
+.phone .upg-layout .card-grid .card-art { height: 62px; } .phone .upg-layout .card-grid .card-name { font-size: calc(14.5px * var(--tsx, 1)); margin-top: 4px; line-height: 1.15; }
 .phone .upg-layout .card-grid .card-type, .phone .upg-layout .card-grid .card-desc, .phone .upg-layout .card-grid .card-target { display: none; }
-.phone .upg-layout .card-grid .cost { margin-top: 2px; font-size: 13px; }
-.phone .upg-layout .card-grid .badge { position: static; display: block; margin: 4px auto 0; font-size: 12.5px; text-align: center; padding: 2px 4px; line-height: 1.15; }
+.phone .upg-layout .card-grid .cost { margin-top: 2px; font-size: calc(13px * var(--tsx, 1)); }
+.phone .upg-layout .card-grid .badge { position: static; display: block; margin: 4px auto 0; font-size: calc(12.5px * var(--tsx, 1)); text-align: center; padding: 2px 4px; line-height: 1.15; }
 .phone .upg-panel { position: static; flex: none; min-height: 0; height: 232px; padding: 8px 8px; }
-.phone .upg-panel > .muted { font-size: 14px; }
+.phone .upg-panel > .muted { font-size: calc(14px * var(--tsx, 1)); }
 .phone .upg-preview { gap: 4px; height: 100%; }
 .phone .upg-pair { gap: 6px; align-items: stretch; width: 100%; flex: 1; min-height: 0; }
 .phone .upg-side { flex: 1; min-width: 0; gap: 2px; }
 .phone .upg-side .card { width: 100%; flex: 1; min-height: 0; padding: 5px 7px 6px; overflow: hidden; display: flex; flex-direction: column; }
 .phone .upg-layout .card.chosen, .phone .upg-side .card.chosen { overflow: visible; }
-.phone .upg-side .card-art { height: 40px; flex: none; } .phone .upg-side .card-name { font-size: 14.5px; margin-top: 3px; } .phone .upg-side .card-type, .phone .upg-side .card-target { display: none; }
-.phone .upg-side .card .cost { margin-top: 2px; } .phone .upg-side .card-desc { font-size: 14px; line-height: 1.22; margin-top: 3px; }
-.phone .upg-lbl { font-size: 13px; } .phone .upg-arrow { font-size: 22px; align-self: center; }
+.phone .upg-side .card-art { height: 40px; flex: none; } .phone .upg-side .card-name { font-size: calc(14.5px * var(--tsx, 1)); margin-top: 3px; } .phone .upg-side .card-type, .phone .upg-side .card-target { display: none; }
+.phone .upg-side .card .cost { margin-top: 2px; } .phone .upg-side .card-desc { font-size: calc(14px * var(--tsx, 1)); line-height: 1.22; margin-top: 3px; }
+.phone .upg-lbl { font-size: calc(13px * var(--tsx, 1)); } .phone .upg-arrow { font-size: calc(22px * var(--tsx, 1)); align-self: center; }
 .phone .upg-changes { display: none; }
 /* reveal / boss intro */
 .phone .modal.reveal-modal { justify-content: center; }
 .phone .modal.reveal-modal > div { justify-content: center; }
-.phone .card-reveal { gap: 14px; } .phone .card-reveal > p { font-size: 15px; }
+.phone .card-reveal { gap: 14px; } .phone .card-reveal > p { font-size: calc(15px * var(--tsx, 1)); }
 .phone .card-reveal .card { width: min(300px, 82%); padding: 12px 14px 16px; }
-.phone .card-reveal .card-art { height: 150px; } .phone .card-reveal .card-name { font-size: 22px; } .phone .card-reveal .card-desc { font-size: 17px; margin-top: 8px; } .phone .card-reveal .card-type, .phone .card-reveal .card-target { font-size: 13.5px; }
+.phone .card-reveal .card-art { height: 150px; } .phone .card-reveal .card-name { font-size: calc(22px * var(--tsx, 1)); } .phone .card-reveal .card-desc { font-size: calc(17px * var(--tsx, 1)); margin-top: 8px; } .phone .card-reveal .card-type, .phone .card-reveal .card-target { font-size: calc(13.5px * var(--tsx, 1)); }
 .phone .card-reveal .btn { min-width: 220px; min-height: 52px; }
 .phone .boss-modal { text-align: center; }
 .phone .boss-art { width: 100%; max-height: 190px; object-fit: cover; }
-.phone .boss-name { font-size: 28px; margin: 8px 0 0; } .phone .boss-title { font-size: 15px; } .phone .boss-text { font-size: 15px; line-height: 1.35; }
-.phone .boss-stages { text-align: left; font-size: 14.5px; line-height: 1.35; padding-left: 20px; margin: 8px 0; } .phone .boss-stages li { margin-bottom: 4px; }
+.phone .boss-name { font-size: calc(28px * var(--tsx, 1)); margin: 8px 0 0; } .phone .boss-title { font-size: calc(15px * var(--tsx, 1)); } .phone .boss-text { font-size: calc(15px * var(--tsx, 1)); line-height: 1.35; }
+.phone .boss-stages { text-align: left; font-size: calc(14.5px * var(--tsx, 1)); line-height: 1.35; padding-left: 20px; margin: 8px 0; } .phone .boss-stages li { margin-bottom: 4px; }
 .phone .boss-intro .row { gap: 10px; flex-direction: column; } .phone .boss-intro .row .btn { width: 100%; min-height: 50px; }
 /* settings / pause */
 .phone .pause, .phone .settings { min-width: 0; gap: 10px; flex: 1; justify-content: space-evenly; }
-.phone .pause .btn { min-height: 54px; font-size: 17px; width: 100%; }
+.phone .pause .btn { min-height: 54px; font-size: calc(17px * var(--tsx, 1)); width: 100%; }
 .phone .set { font-size: calc(16px * var(--tsx, 1)); gap: 14px; min-height: 44px; } .phone .set input[type=range] { width: 46%; } .phone .set input[type=checkbox] { width: 28px; height: 28px; }
 .phone .set select { font-size: calc(16px * var(--tsx, 1)); min-height: 40px; } .phone .settings .row .btn { width: 100%; }
 
@@ -1193,7 +1193,7 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 }
 .phone .upg-layout .card-grid { align-items: stretch; }
 .phone .upg-layout .card-grid .card-name {
-  font-size: 13px; margin-top: 3px; line-height: 1.15; min-height: calc(1.15em * 2);
+  font-size: calc(13px * var(--tsx, 1)); margin-top: 3px; line-height: 1.15; min-height: calc(1.15em * 2);
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   overflow: hidden; overflow-wrap: anywhere; word-break: break-word; padding: 0 1px; flex: none;
 }
@@ -1201,36 +1201,36 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .phone .upg-layout .card-grid .cost.free,
 .phone .upg-layout .card-grid .cost.passive-tag {
   display: flex; align-items: center; justify-content: center;
-  min-height: 22px; height: 22px; margin-top: 2px; overflow: hidden; flex: none; font-size: 12.5px;
+  min-height: 22px; height: 22px; margin-top: 2px; overflow: hidden; flex: none; font-size: calc(12.5px * var(--tsx, 1));
 }
 .phone .upg-layout .card-grid .cost.passive-tag { color: transparent; font-size: 0; }
 .phone .upg-layout .card-grid .badge {
   position: static; display: block; margin: auto auto 0; align-self: center;
-  font-size: 12.5px; text-align: center; padding: 2px 5px; line-height: 1.15; flex: none;
+  font-size: calc(12.5px * var(--tsx, 1)); text-align: center; padding: 2px 5px; line-height: 1.15; flex: none;
 }
 
 /* ---- phone: topbar for pages ---- */
 .phone #screen:not(.screen-room):not(.screen-map) .topbar { gap: 8px; margin-bottom: 10px; flex-wrap: nowrap; }
-.phone #screen:not(.screen-room):not(.screen-map) .topbar .btn { min-height: 44px; padding: 0 12px; font-size: 15px; white-space: nowrap; }
-.phone #screen:not(.screen-room):not(.screen-map) .screen-title { font-size: 22px; letter-spacing: .04em; line-height: 1.15; }
-.phone #screen:not(.screen-room):not(.screen-map) .shards { font-size: 17px; gap: 5px; white-space: nowrap; }
+.phone #screen:not(.screen-room):not(.screen-map) .topbar .btn { min-height: 44px; padding: 0 12px; font-size: calc(15px * var(--tsx, 1)); white-space: nowrap; }
+.phone #screen:not(.screen-room):not(.screen-map) .screen-title { font-size: calc(22px * var(--tsx, 1)); letter-spacing: .04em; line-height: 1.15; }
+.phone #screen:not(.screen-room):not(.screen-map) .shards { font-size: calc(17px * var(--tsx, 1)); gap: 5px; white-space: nowrap; }
 .phone #screen:not(.screen-room):not(.screen-map) .topbar > .muted { display: none; }
 
 /* ---- phone: how to play ---- */
 .phone .howto-page { padding-bottom: 8px; }
 .phone .howto { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
 .phone .howto-tabs { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 6px; border-radius: 12px; align-self: stretch; flex: none; scrollbar-width: none; }
-.phone .howto-tab { flex: none; padding: 8px 12px; min-height: 44px; font-size: 14.5px; white-space: nowrap; }
+.phone .howto-tab { flex: none; padding: 8px 12px; min-height: 44px; font-size: calc(14.5px * var(--tsx, 1)); white-space: nowrap; }
 .phone .howto-tab img { width: 22px; height: 22px; }
 .phone .howto-body { flex: 1; min-height: 0; padding: 4px 14px 18px; }
-.phone .howto-title { font-size: 24px; margin: 8px 0 6px; }
-.phone .howto-body p, .phone .howto-list { font-size: 16px; }
-.phone .howto-row { flex-direction: column; gap: 12px; } .phone .howto-grid3 .howto-col p, .phone .howto-tip { font-size: 15px; }
+.phone .howto-title { font-size: calc(24px * var(--tsx, 1)); margin: 8px 0 6px; }
+.phone .howto-body p, .phone .howto-list { font-size: calc(16px * var(--tsx, 1)); }
+.phone .howto-row { flex-direction: column; gap: 12px; } .phone .howto-grid3 .howto-col p, .phone .howto-tip { font-size: calc(15px * var(--tsx, 1)); }
 .phone .howto-grid3, .phone .howto-obs, .phone .howto-rooms, .phone .howto-grid4 { grid-template-columns: 1fr; gap: 10px; }
-.phone .howto-grid4 small, .phone .howto-ob small, .phone .howto-ob em, .phone .howto-room small { font-size: 14px; }
+.phone .howto-grid4 small, .phone .howto-ob small, .phone .howto-ob em, .phone .howto-room small { font-size: calc(14px * var(--tsx, 1)); }
 .phone .howto-gems { grid-template-columns: repeat(3, 1fr); gap: 8px; } .phone .howto-energy { grid-template-columns: 1fr 1fr; }
-.phone .howto-fig figcaption { font-size: 14px; }
-.phone .howto-keys { grid-template-columns: 1fr; } .phone .howto-key kbd { min-width: 100px; font-size: 13px; }
+.phone .howto-fig figcaption { font-size: calc(14px * var(--tsx, 1)); }
+.phone .howto-keys { grid-template-columns: 1fr; } .phone .howto-key kbd { min-width: 100px; font-size: calc(13px * var(--tsx, 1)); }
 .phone .howto-board { max-width: 100%; height: auto; }
 .phone .howto-cards { flex-wrap: wrap; justify-content: center; }
 .phone .howto-modal .modal { width: 100%; max-width: none; height: 100%; max-height: none; padding: 12px 10px; }
@@ -1240,65 +1240,65 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .phone .upgrades { grid-template-columns: 1fr; gap: 10px; }
 .phone .upgrade { padding: 10px 12px; gap: 12px; flex-wrap: wrap; }
 .phone .upgrade img { width: 52px; height: 52px; }
-.phone .up-body { min-width: 0; flex: 1 1 180px; } .phone .up-body b { font-size: 17px; } .phone .up-body p { font-size: 14.5px; line-height: 1.3; }
+.phone .up-body { min-width: 0; flex: 1 1 180px; } .phone .up-body b { font-size: calc(17px * var(--tsx, 1)); } .phone .up-body p { font-size: calc(14.5px * var(--tsx, 1)); line-height: 1.3; }
 .phone .upgrade > .btn { flex: 1 1 100%; }
-.phone .page > p.center { font-size: 14.5px; margin: 4px 0 10px; }
+.phone .page > p.center { font-size: calc(14.5px * var(--tsx, 1)); margin: 4px 0 10px; }
 .phone .stats-wrap { flex-direction: column; gap: 18px; }
-.phone table.stats { font-size: 16px; width: 100%; } .phone table.stats td { padding: 8px 6px; }
-.phone .history { width: 100%; } .phone .history h3 { font-size: 18px; } .phone .hist { font-size: 15px; padding: 8px 10px; }
-.phone .codex-list { grid-template-columns: 1fr; } .phone .codex-entry p { font-size: 14.5px; }
-.phone .collection .btn.tab, .phone .collection .btn.filt { min-height: 44px; font-size: 14.5px; }
+.phone table.stats { font-size: calc(16px * var(--tsx, 1)); width: 100%; } .phone table.stats td { padding: 8px 6px; }
+.phone .history { width: 100%; } .phone .history h3 { font-size: calc(18px * var(--tsx, 1)); } .phone .hist { font-size: calc(15px * var(--tsx, 1)); padding: 8px 10px; }
+.phone .codex-list { grid-template-columns: 1fr; } .phone .codex-entry p { font-size: calc(14.5px * var(--tsx, 1)); }
+.phone .collection .btn.tab, .phone .collection .btn.filt { min-height: 44px; font-size: calc(14.5px * var(--tsx, 1)); }
 .phone .page .btn.small { min-height: 44px; }
 
 /* ---- phone: shop ---- */
 .phone .shopscreen { display: block; overflow-y: auto; }
 .phone .shop-head { gap: 12px; margin: 6px 12px 0; justify-content: flex-start; } .phone .shop-art { width: 64px; height: 64px; }
-.phone .shop-head h1 { font-size: 24px; } .phone .shop-head p, .phone .shop-head .shop-line { font-size: 14.5px; margin: 2px 0; }
+.phone .shop-head h1 { font-size: calc(24px * var(--tsx, 1)); } .phone .shop-head p, .phone .shop-head .shop-line { font-size: calc(14.5px * var(--tsx, 1)); margin: 2px 0; }
 .phone .shop-body { padding: 0 12px 8px; gap: 8px; }
-.phone .shopscreen h3 { font-size: 17px; margin: 12px 0 8px; }
+.phone .shopscreen h3 { font-size: calc(17px * var(--tsx, 1)); margin: 12px 0 8px; }
 .phone .shopscreen .card-row, .phone .shopscreen .relic-row, .phone .shopscreen .cons-row { gap: 18px 10px; justify-content: space-between; }
 .phone .shopscreen .card, .phone .shopscreen .relic, .phone .shopscreen .consumable { width: calc(50% - 6px); min-height: 0; padding: 8px 8px 22px; }
-.phone .shopscreen .card-art { height: 76px; } .phone .shopscreen .card-desc { font-size: 14px; }
-.phone .shopscreen .relic img, .phone .shopscreen .consumable img { width: 56px; height: 56px; } .phone .shopscreen .relic-name, .phone .shopscreen .consumable .relic-name { font-size: 15.5px; } .phone .shopscreen .relic-desc { font-size: 14px; }
-.phone .shopscreen .price { font-size: 14px; padding: 1px 10px; }
-.phone .services { flex-direction: column; gap: 8px; } .phone .svc { min-height: 50px; font-size: 15.5px; }
+.phone .shopscreen .card-art { height: 76px; } .phone .shopscreen .card-desc { font-size: calc(14px * var(--tsx, 1)); }
+.phone .shopscreen .relic img, .phone .shopscreen .consumable img { width: 56px; height: 56px; } .phone .shopscreen .relic-name, .phone .shopscreen .consumable .relic-name { font-size: calc(15.5px * var(--tsx, 1)); } .phone .shopscreen .relic-desc { font-size: calc(14px * var(--tsx, 1)); }
+.phone .shopscreen .price { font-size: calc(14px * var(--tsx, 1)); padding: 1px 10px; }
+.phone .services { flex-direction: column; gap: 8px; } .phone .svc { min-height: 50px; font-size: calc(15.5px * var(--tsx, 1)); }
 .phone .shopscreen .shop-leave { padding: 8px 12px 10px; }
 .phone .shopscreen .shop-leave .btn, .phone .shopscreen .shop-bar .btn { width: auto; flex: 1 1 0; min-height: 52px; }
 .phone .shop-detail { left: 8px; right: 8px; bottom: 8px; padding: 12px 14px 14px; max-height: 70%; }
-.phone .shop-detail-name { font-size: 21px; } .phone .shop-detail-meta { font-size: 12.5px; } .phone .shop-detail-desc { font-size: 16px; }
-.phone .shop-detail-target, .phone .kw-note { font-size: 13.5px; } .phone .shop-detail-actions [data-buy] { min-width: 0; flex: 1; min-height: 50px; }
+.phone .shop-detail-name { font-size: calc(21px * var(--tsx, 1)); } .phone .shop-detail-meta { font-size: calc(12.5px * var(--tsx, 1)); } .phone .shop-detail-desc { font-size: calc(16px * var(--tsx, 1)); }
+.phone .shop-detail-target, .phone .kw-note { font-size: calc(13.5px * var(--tsx, 1)); } .phone .shop-detail-actions [data-buy] { min-width: 0; flex: 1; min-height: 50px; }
 .phone .shop-detail-art { width: 84px; height: 56px; }
-.phone .shop-upg-lbl { font-size: 12.5px; } .phone .shop-upg-sum, .phone .shop-upg-desc, .phone .buy-reason, .phone .shop-detail-extra { font-size: 14px; }
+.phone .shop-upg-lbl { font-size: calc(12.5px * var(--tsx, 1)); } .phone .shop-upg-sum, .phone .shop-upg-desc, .phone .buy-reason, .phone .shop-detail-extra { font-size: calc(14px * var(--tsx, 1)); }
 
 /* ---- phone: defeat ---- */
 .phone .endscreen:not(.spoils) { padding: 6vh 14px 16px; justify-content: flex-start; overflow-y: auto; }
-.phone .end-title { font-size: 54px; letter-spacing: .06em; }
-.phone .end-sub { font-size: 18px; max-width: none; margin: 6px 0 0; }
+.phone .end-title { font-size: calc(54px * var(--tsx, 1)); letter-spacing: .06em; }
+.phone .end-sub { font-size: calc(18px * var(--tsx, 1)); max-width: none; margin: 6px 0 0; }
 .phone .end-stats { grid-template-columns: 1fr 1fr; width: 100%; gap: 10px; margin: 18px 0 12px; }
-.phone .end-stats > div { padding: 12px 8px; } .phone .end-stats small { font-size: 14px; } .phone .end-stats b { font-size: 26px; }
-.phone .end-shards { font-size: 20px; margin: 4px 0 8px; } .phone .end-unlocks { font-size: 15px; }
-.phone .endscreen:not(.spoils) > .btn, .phone .endscreen:not(.spoils) .row .btn { min-height: 54px; min-width: 240px; font-size: 18px; margin-top: auto; }
+.phone .end-stats > div { padding: 12px 8px; } .phone .end-stats small { font-size: calc(14px * var(--tsx, 1)); } .phone .end-stats b { font-size: calc(26px * var(--tsx, 1)); }
+.phone .end-shards { font-size: calc(20px * var(--tsx, 1)); margin: 4px 0 8px; } .phone .end-unlocks { font-size: calc(15px * var(--tsx, 1)); }
+.phone .endscreen:not(.spoils) > .btn, .phone .endscreen:not(.spoils) .row .btn { min-height: 54px; min-width: 240px; font-size: calc(18px * var(--tsx, 1)); margin-top: auto; }
 
 /* ---- phone: victory ledger ---- */
 .phone .endscreen.spoils { padding: 10px 12px 14px; gap: 10px; }
 .phone .endscreen.spoils .portrait-frame { width: 96px; height: 96px; }
-.phone .endscreen.spoils .vtitle { font-size: 38px; letter-spacing: .06em; }
-.phone .endscreen.spoils .kicker { font-size: 12.5px; }
-.phone .endscreen.spoils .sub, .phone .endscreen.spoils .last-words { font-size: 15.5px; line-height: 1.3; }
-.phone .endscreen.spoils .chip { font-size: 13px; padding: 3px 11px; }
-.phone .endscreen.spoils .panel { padding: 12px 14px; } .phone .endscreen.spoils .panel h3 { font-size: 14px; }
-.phone .endscreen.spoils .ledger-lines { font-size: 15.5px; } .phone .endscreen.spoils .ledger-lines .ln.total b { font-size: 26px; }
+.phone .endscreen.spoils .vtitle { font-size: calc(38px * var(--tsx, 1)); letter-spacing: .06em; }
+.phone .endscreen.spoils .kicker { font-size: calc(12.5px * var(--tsx, 1)); }
+.phone .endscreen.spoils .sub, .phone .endscreen.spoils .last-words { font-size: calc(15.5px * var(--tsx, 1)); line-height: 1.3; }
+.phone .endscreen.spoils .chip { font-size: calc(13px * var(--tsx, 1)); padding: 3px 11px; }
+.phone .endscreen.spoils .panel { padding: 12px 14px; } .phone .endscreen.spoils .panel h3 { font-size: calc(14px * var(--tsx, 1)); }
+.phone .endscreen.spoils .ledger-lines { font-size: calc(15.5px * var(--tsx, 1)); } .phone .endscreen.spoils .ledger-lines .ln.total b { font-size: calc(26px * var(--tsx, 1)); }
 .phone .endscreen.spoils .utile { padding: 10px 12px; gap: 12px; } .phone .endscreen.spoils .utile img { width: 56px; height: 56px; }
-.phone .endscreen.spoils .utile .nm { font-size: 16.5px; } .phone .endscreen.spoils .utile .ds { font-size: 14px; }
-.phone .endscreen.spoils .tag, .phone .endscreen.spoils .pick .kind { font-size: 12.5px; }
-.phone .endscreen.spoils .pick .nm { font-size: 16px; } .phone .endscreen.spoils .pick .ds { font-size: 14px; } .phone .endscreen.spoils .pick-hint { font-size: 16px; }
-.phone .endscreen.spoils .now-pill b { font-size: 14.5px; } .phone .endscreen.spoils .now-pill small { font-size: 12.5px; }
-.phone .endscreen.spoils .stat small { font-size: 12.5px; } .phone .endscreen.spoils .stat b { font-size: 16px; } .phone .endscreen.spoils .stat { min-width: 64px; }
+.phone .endscreen.spoils .utile .nm { font-size: calc(16.5px * var(--tsx, 1)); } .phone .endscreen.spoils .utile .ds { font-size: calc(14px * var(--tsx, 1)); }
+.phone .endscreen.spoils .tag, .phone .endscreen.spoils .pick .kind { font-size: calc(12.5px * var(--tsx, 1)); }
+.phone .endscreen.spoils .pick .nm { font-size: calc(16px * var(--tsx, 1)); } .phone .endscreen.spoils .pick .ds { font-size: calc(14px * var(--tsx, 1)); } .phone .endscreen.spoils .pick-hint { font-size: calc(16px * var(--tsx, 1)); }
+.phone .endscreen.spoils .now-pill b { font-size: calc(14.5px * var(--tsx, 1)); } .phone .endscreen.spoils .now-pill small { font-size: calc(12.5px * var(--tsx, 1)); }
+.phone .endscreen.spoils .stat small { font-size: calc(12.5px * var(--tsx, 1)); } .phone .endscreen.spoils .stat b { font-size: calc(16px * var(--tsx, 1)); } .phone .endscreen.spoils .stat { min-width: 64px; }
 .phone .endscreen.spoils .foot { position: sticky; bottom: -14px; margin: 0 -12px -14px; padding: 10px 12px 14px; background: linear-gradient(180deg, rgba(9,8,15,0), rgba(9,8,15,.96) 28%); z-index: 4; }
 .phone .endscreen.spoils .actions { width: 100%; } .phone .endscreen.spoils .actions .btn { flex: 1; min-height: 52px; }
 
-.phone .rb-dungeon { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.1; font-size: 15px; }
-.phone .rb-sub { font-size: 12.5px; }
+.phone .rb-dungeon { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.1; font-size: calc(15px * var(--tsx, 1)); }
+.phone .rb-sub { font-size: calc(12.5px * var(--tsx, 1)); }
 .phone .endscreen.spoils .foot { display: contents; }
 .phone .endscreen.spoils .stats { justify-content: center; }
 .phone .endscreen.spoils .actions { position: sticky; bottom: -14px; margin: 0 -12px -14px; padding: 10px 12px 14px; width: auto; background: linear-gradient(180deg, rgba(9,8,15,0), rgba(9,8,15,.96) 28%); z-index: 4; }
@@ -1323,9 +1323,9 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .phone .mapscreen .map-pick .mp-desc { min-height: 2.5em; }
 .phone .mapscreen .map-pick [data-enter] { width: calc(65 * var(--px)); min-width: calc(65 * var(--px)); max-width: calc(65 * var(--px)); height: calc(34 * var(--px)); min-height: calc(34 * var(--px)); max-height: calc(34 * var(--px)); padding: 0 calc(11 * var(--px)); font-size: calc(13 * var(--px)); border-radius: calc(8 * var(--px)); }
 .phone .mapscreen .map-pick .mp-x { width: calc(40 * var(--px)); height: calc(40 * var(--px)); min-width: calc(40 * var(--px)); min-height: calc(40 * var(--px)); font-size: calc(26 * var(--px)); }
-.phone .modal.map-peek .map-pick [data-enter] { width: 65px; min-width: 65px; max-width: 65px; height: 34px; min-height: 34px; max-height: 34px; padding: 0 11px; font-size: 13px; border-radius: 8px; }
-.phone .modal.map-peek .map-pick .mp-x { width: 40px; height: 40px; min-width: 40px; min-height: 40px; font-size: 26px; }
-.phone .modal.map-peek .map-pick { left: 8px; right: 8px; bottom: 60px; padding: 10px 12px; } .phone .modal.map-peek .map-pick img { width: 44px; height: 44px; } .phone .modal.map-peek .map-pick .mp-desc, .phone .modal.map-peek .map-pick .mp-status, .phone .modal.map-peek .map-pick .mp-text { font-size: 14px; }
+.phone .modal.map-peek .map-pick [data-enter] { width: 65px; min-width: 65px; max-width: 65px; height: 34px; min-height: 34px; max-height: 34px; padding: 0 11px; font-size: calc(13px * var(--tsx, 1)); border-radius: 8px; }
+.phone .modal.map-peek .map-pick .mp-x { width: 40px; height: 40px; min-width: 40px; min-height: 40px; font-size: calc(26px * var(--tsx, 1)); }
+.phone .modal.map-peek .map-pick { left: 8px; right: 8px; bottom: 60px; padding: 10px 12px; } .phone .modal.map-peek .map-pick img { width: 44px; height: 44px; } .phone .modal.map-peek .map-pick .mp-desc, .phone .modal.map-peek .map-pick .mp-status, .phone .modal.map-peek .map-pick .mp-text { font-size: calc(14px * var(--tsx, 1)); }
 .phone .mapscreen .map-zoom .btn.legend-btn { width: auto; padding: 0 calc(12 * var(--px)); font-size: calc(13.5 * var(--px)); }
 .phone .boss-label { font-size: calc(15 * var(--px)); line-height: 1.1; transform: translate(-50%, calc(-100% + 26px)); }
 
@@ -1336,17 +1336,17 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
   flex-wrap: nowrap; gap: 8px; align-items: center;
   margin: 0 40px 8px 0; min-height: 40px;
 }
-.phone .modal.map-peek .peek-bar h2 { font-size: 22px; flex: 1; }
+.phone .modal.map-peek .peek-bar h2 { font-size: calc(22px * var(--tsx, 1)); flex: 1; }
 .phone .modal.map-peek .peek-bar .rb-left { flex: 1 1 auto; min-width: 0; max-width: none; }
-.phone .modal.map-peek .peek-bar .rb-dungeon { font-size: 18px; }
-.phone .modal.map-peek .peek-bar .rb-sub { font-size: 14px; }
-.phone .modal.map-peek .peek-bar .rb-stat { font-size: 16px; }
-.phone .modal.map-peek .peek-bar .muted { font-size: 14px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone .modal.map-peek .peek-bar .rb-dungeon { font-size: calc(18px * var(--tsx, 1)); }
+.phone .modal.map-peek .peek-bar .rb-sub { font-size: calc(14px * var(--tsx, 1)); }
+.phone .modal.map-peek .peek-bar .rb-stat { font-size: calc(16px * var(--tsx, 1)); }
+.phone .modal.map-peek .peek-bar .muted { font-size: calc(14px * var(--tsx, 1)); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .phone .modal.map-peek .peek-bar .btn,
 .phone .modal.map-peek [data-map-back],
 .phone #modals .modal.map-peek .btn[data-map-back] {
   min-height: 36px; height: 36px; min-width: 0; padding: 0 12px;
-  font-size: 14px; white-space: nowrap; flex: none; margin: 0;
+  font-size: calc(14px * var(--tsx, 1)); white-space: nowrap; flex: none; margin: 0;
 }
 .phone .modal.map-peek .modal-x,
 .phone .modal-wrap:has(.map-peek) .modal-x { top: 8px; right: 6px; width: 36px; height: 36px; font-size: 24px; z-index: 6; line-height: 1; }
@@ -1358,13 +1358,13 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .phone .modal.map-peek .map-zoom .btn,
 .phone #modals .modal.map-peek .map-zoom .btn {
   width: 44px; height: 44px; min-width: 44px; min-height: 44px; max-width: 48px; max-height: 48px;
-  padding: 0; font-size: 20px; border-radius: 10px; box-sizing: border-box; flex: none;
+  padding: 0; font-size: calc(20px * var(--tsx, 1)); border-radius: 10px; box-sizing: border-box; flex: none;
 }
 .phone .modal.map-peek .map-zoom .btn.fit,
-.phone #modals .modal.map-peek .map-zoom .btn.fit { font-size: 13px; }
+.phone #modals .modal.map-peek .map-zoom .btn.fit { font-size: calc(13px * var(--tsx, 1)); }
 .phone .modal.map-peek .map-zoom .btn.legend-btn,
 .phone #modals .modal.map-peek .map-zoom .btn.legend-btn {
-  width: auto; max-width: none; min-width: 0; padding: 0 10px; font-size: 13px;
+  width: auto; max-width: none; min-width: 0; padding: 0 10px; font-size: calc(13px * var(--tsx, 1));
 }
 
 .rs-p:not(.rs-compact) .hcard-name { font-size: calc(var(--nf, 12.5) * var(--px) * min(var(--tsx), 1.1)); }
@@ -1372,12 +1372,12 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 
 /* phone, shorter screens (<= 760px tall): tighten the reward/treasure stacks so they still fit */
 @media (max-height: 760px) {
-  .phone .reward-head h1 { font-size: 30px; } .phone .reward-head .stars, .phone .reward-head .star { transform: scale(.8); margin: -4px 0; }
-  .phone .reward-gains { margin-top: 0; } .phone .rewardscreen h3.center { margin: 6px 0 0; font-size: 17px; }
+  .phone .reward-head h1 { font-size: calc(30px * var(--tsx, 1)); } .phone .reward-head .stars, .phone .reward-head .star { transform: scale(.8); margin: -4px 0; }
+  .phone .reward-gains { margin-top: 0; } .phone .rewardscreen h3.center { margin: 6px 0 0; font-size: calc(17px * var(--tsx, 1)); }
   .phone .reward-lasts { margin: 0 16px 4px; } .phone .reward-opts { gap: 6px; }
   .phone .reward-opts .card, .phone .reward-opts .relic, .phone .reward-opts .consumable { padding: 6px 8px; }
   .phone .reward-opts .card > .card-art { min-height: 76px; }
-  .phone .treasure-panel .chest-art { width: 72px; height: 72px; } .phone .treasure-panel h1 { font-size: 22px; }
+  .phone .treasure-panel .chest-art { width: 72px; height: 72px; } .phone .treasure-panel h1 { font-size: calc(22px * var(--tsx, 1)); }
   .phone .treasure-panel .relic-row .relic > img { width: 60px; height: 60px; }
 }
 .phone #toasts { bottom: calc(66 * var(--px)); }
@@ -1385,13 +1385,13 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 /* ================= t39: one card face everywhere ================= */
 .card .cd-in { text-wrap: pretty; }
 .card .cost-pip.changed { padding: 1px 6px 1px 2px; }
-.phone .card-target, .phone .card-target.passive-line { font-size: 12.5px; min-height: 16px; }
-.phone .card-cost .cost { font-size: 14px; }
+.phone .card-target, .phone .card-target.passive-line { font-size: calc(12.5px * var(--tsx, 1)); min-height: 16px; }
+.phone .card-cost .cost { font-size: calc(14px * var(--tsx, 1)); }
 /* 2-up grids (shop, collection, deck): identical face, fixed minimum height */
 .phone .card-grid .card, .phone .shopscreen .card { width: calc(50% - 5px); min-height: 268px; padding: 8px 8px 10px; }
 .phone .shopscreen .card-row { align-items: stretch; }
 .phone .card-grid .card-art, .phone .shopscreen .card-art { height: 92px; }
-.phone .card-name { font-size: 16px; margin-top: 6px; } .phone .card-desc { font-size: 14px; margin-top: 3px; }
+.phone .card-name { font-size: calc(16px * var(--tsx, 1)); margin-top: 6px; } .phone .card-desc { font-size: calc(14px * var(--tsx, 1)); margin-top: 3px; }
 .phone .shopscreen .card { padding-bottom: 12px; }
 /* reward + event: the same face laid out as a full-width row (art left, text right, targeting slot pinned at the bottom) */
 .phone .reward-opts .card, .phone .event-body .card-row .card { grid-template-rows: auto auto 1fr auto; min-height: 128px; gap: 1px 12px; }
@@ -1401,16 +1401,16 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .phone .reward-opts .card .card-type, .phone .event-body .card-row .card .card-type { margin-top: 0; }
 /* upgrade picker: tile = art (cost chip top-left), name, badge pinned bottom */
 .phone .upg-layout .card-grid .card-art { height: 70px; }
-.phone .upg-layout .card-grid .card-cost .cost { height: auto; min-height: 0; margin: 0; font-size: 13px; }
+.phone .upg-layout .card-grid .card-cost .cost { height: auto; min-height: 0; margin: 0; font-size: calc(13px * var(--tsx, 1)); }
 .phone .upg-layout .card-grid .card-cost { top: 3px; left: 3px; }
-.phone .upg-side .card-art { height: 46px; } .phone .upg-side .card-cost { top: 2px; left: 2px; } .phone .upg-side .card-cost .cost { font-size: 12.5px; } .phone .upg-side .card-cost .gemi { width: 16px; height: 16px; }
-.phone .upg-side .card-type { display: block; font-size: 12.5px; margin-top: 1px; }
+.phone .upg-side .card-art { height: 46px; } .phone .upg-side .card-cost { top: 2px; left: 2px; } .phone .upg-side .card-cost .cost { font-size: calc(12.5px * var(--tsx, 1)); } .phone .upg-side .card-cost .gemi { width: 16px; height: 16px; }
+.phone .upg-side .card-type { display: block; font-size: calc(12.5px * var(--tsx, 1)); margin-top: 1px; }
 .phone .upg-side .card-desc { justify-content: flex-start; }
 .phone .upg-side .card-target.passive-line { display: none; }
 /* reveal: full face */
 .phone .card-reveal .card { width: 300px; max-width: 86%; min-height: 420px; padding: 12px 14px 14px; }
-.phone .card-reveal .card-art { height: 170px; } .phone .card-reveal .card-name { font-size: 22px; } .phone .card-reveal .card-desc { font-size: 17px; }
-.phone .card-reveal .card-type { display: block; font-size: 13px; } .phone .card-reveal .card-target { font-size: 14px; min-height: 20px; } .phone .card-reveal .card-cost .cost { font-size: 18px; } .phone .card-reveal .card-cost .gemi { width: 24px; height: 24px; }
+.phone .card-reveal .card-art { height: 170px; } .phone .card-reveal .card-name { font-size: calc(22px * var(--tsx, 1)); } .phone .card-reveal .card-desc { font-size: calc(17px * var(--tsx, 1)); }
+.phone .card-reveal .card-type { display: block; font-size: calc(13px * var(--tsx, 1)); } .phone .card-reveal .card-target { font-size: calc(14px * var(--tsx, 1)); min-height: 20px; } .phone .card-reveal .card-cost .cost { font-size: calc(18px * var(--tsx, 1)); } .phone .card-reveal .card-cost .gemi { width: 24px; height: 24px; }
 
 /* ================= t39: misc phone/desktop polish ================= */
 /* shop: pinned top bar while the page scrolls */
@@ -1431,32 +1431,32 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .rs-l:not(.boss) .rs-score .score-bar { height: calc(13 * var(--px)); }
 .rs-l:not(.boss) .rs-score .score-bar .mark { top: calc(-4 * var(--px)); bottom: calc(-4 * var(--px)); opacity: .85; }
 /* Room Complete: a bigger title plaque */
-.phone .reward-head h1 { font-size: 46px; letter-spacing: .05em; line-height: 1.05; text-shadow: 0 0 26px rgba(255,200,90,.45), 0 2px 0 rgba(0,0,0,.6); }
+.phone .reward-head h1 { font-size: calc(46px * var(--tsx, 1)); letter-spacing: .05em; line-height: 1.05; text-shadow: 0 0 26px rgba(255,200,90,.45), 0 2px 0 rgba(0,0,0,.6); }
 .phone .reward-head .stars { transform: scale(1.2); margin: 4px 0 6px; }
-@media (max-height: 760px) { .phone .reward-head h1 { font-size: 38px; } .phone .reward-head .stars { transform: scale(1); margin: 0; } }
+@media (max-height: 760px) { .phone .reward-head h1 { font-size: calc(38px * var(--tsx, 1)); } .phone .reward-head .stars { transform: scale(1); margin: 0; } }
 
 /* prep screen: Arcane Memory cards 2-up on phone; Seed lives behind "Advanced" */
 .phone .setupscreen .card-row { gap: 10px; justify-content: space-between; }
 .phone .setupscreen .card-row .card { width: calc(50% - 5px); min-height: 252px; padding: 7px 8px 9px; }
-.phone .setupscreen .card-row .card-art { height: 84px; } .phone .setupscreen .card-row .card-desc { font-size: 14px; }
+.phone .setupscreen .card-row .card-art { height: 84px; } .phone .setupscreen .card-row .card-desc { font-size: calc(14px * var(--tsx, 1)); }
 .adv-toggle { background: none; border: 1px solid var(--line); color: var(--gold-l); font-family: Cinzel, serif; font-size: 15px; padding: 8px 14px; border-radius: 10px; cursor: pointer; min-height: 40px; }
 .adv-body { margin-top: 8px; } .adv-body .hint { margin: 6px 0 0; font-size: 14px; color: #9a92a8; font-style: italic; }
 .setup section.begin-row { justify-content: flex-end; margin-top: 10px; }
-.phone .setupscreen .adv-toggle { font-size: 16px; min-height: 44px; }
+.phone .setupscreen .adv-toggle { font-size: calc(16px * var(--tsx, 1)); min-height: 44px; }
 .locked-toggle { flex: 1 1 100%; grid-column: 1 / -1; background: none; border: 1px dashed var(--line); color: var(--muted); font-family: Alegreya, Georgia, serif; font-size: 15px; padding: 8px 14px; border-radius: 10px; cursor: pointer; min-height: 40px; text-align: left; }
-.phone .setupscreen .locked-toggle { font-size: 15px; min-height: 44px; }
+.phone .setupscreen .locked-toggle { font-size: calc(15px * var(--tsx, 1)); min-height: 44px; }
 .phone #screen .page.setupscreen { padding-bottom: 0; } /* the general phone page padding left a strip under the sticky Begin button where content showed through */
 .phone .setupscreen .setup section.row { background: linear-gradient(180deg, rgba(10,8,22,0) 0, rgba(10,8,22,.97) 18%); }
 .phone .setupscreen .begin-row .btn { width: 100%; }
 /* Room Complete plaque (one line, larger than before) */
 .phone .reward-head { margin: 6px 12px 0; padding: 6px 10px 8px; border: 1px solid rgba(215,166,64,.45); border-radius: 14px; background: linear-gradient(180deg, rgba(48,38,22,.55), rgba(18,14,10,.5)); box-shadow: inset 0 0 22px rgba(215,166,64,.12); }
-.phone .reward-head h1 { font-size: 38px; letter-spacing: .03em; white-space: nowrap; }
+.phone .reward-head h1 { font-size: calc(38px * var(--tsx, 1)); letter-spacing: .03em; white-space: nowrap; }
 .phone .reward-head .stars { transform: none; margin: 2px 0 2px; }
 .phone .reward-room { margin: 0; }
 .phone .reward-lasts { margin: 0 14px 4px; }
 .phone .rewardscreen h3.center { margin: 8px 0 0; }
-@media (max-height: 760px) { .phone .reward-head h1 { font-size: 34px; } }
-.phone .owned-pill { font-size: 13px; }
+@media (max-height: 760px) { .phone .reward-head h1 { font-size: calc(34px * var(--tsx, 1)); } }
+.phone .owned-pill { font-size: calc(13px * var(--tsx, 1)); }
 .phone .boss-label { font-size: calc(20 * var(--px)); transform: translate(-50%, calc(-100% + 24px)); }
 .phone .reward-opts .card, .phone .event-body .card-row .card { min-height: 116px; }
 .rs .rs-score .rs-sub .score-num { font-size: inherit !important; line-height: inherit; }
@@ -1489,7 +1489,7 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 
 /* ================= t41: bigger Room Complete plaque (still fits 412x780 with no scroll) ================= */
 .phone .reward-head { margin: 4px 10px 0; padding: 10px 12px 12px; border-radius: 16px; }
-.phone .reward-head h1 { font-size: 48px; letter-spacing: .02em; line-height: 1; white-space: nowrap; }
+.phone .reward-head h1 { font-size: calc(48px * var(--tsx, 1)); letter-spacing: .02em; line-height: 1; white-space: nowrap; }
 .phone .reward-head .stars { transform: none; margin: 6px 0 4px; gap: 10px; }
 .phone .reward-head .star { width: 40px; height: 40px; }
 .phone .reward-room { margin: 0; }
@@ -1501,14 +1501,14 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .phone .reward-opts .card, .phone .event-body .card-row .card { min-height: 108px; }
 .phone .select-footer { margin-top: 4px; padding: 4px 12px 8px; }
 @media (max-height: 760px) {
-  .phone .reward-head h1 { font-size: 42px; }
+  .phone .reward-head h1 { font-size: calc(42px * var(--tsx, 1)); }
   .phone .reward-head { padding: 8px 10px 10px; }
   .phone .reward-head .star { width: 36px; height: 36px; }
   .phone .reward-head .stars { margin: 4px 0 2px; }
   .phone .reward-opts .card, .phone .reward-opts .relic, .phone .reward-opts .consumable { padding: 6px 8px; }
 }
 @media (max-height: 680px) {
-  .phone .reward-head h1 { font-size: 38px; }
+  .phone .reward-head h1 { font-size: calc(38px * var(--tsx, 1)); }
   .phone .reward-head { padding: 6px 10px 8px; }
   .phone .reward-head .star { width: 32px; height: 32px; }
   .phone .reward-head .stars { margin: 2px 0 2px; }
@@ -1518,7 +1518,7 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 /* ================= t42: reward owned pill + confirm hint ================= */
 /* title must stay inside the plaque at 46px */
 .phone .reward-head { margin: 4px 8px 0; padding: 8px 8px 8px; }
-.phone .reward-head h1 { font-size: 46px; letter-spacing: -0.02em; max-width: 100%; }
+.phone .reward-head h1 { font-size: calc(46px * var(--tsx, 1)); letter-spacing: -0.02em; max-width: 100%; }
 .phone .reward-head .stars { margin: 4px 0 2px; }
 .phone .reward-head .star { width: 38px; height: 38px; }
 /* reward/event rows: Owned hangs off the card's outer top-left, not in the text column. */
@@ -1606,14 +1606,14 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
   border: 0; border-radius: 0; background: none; box-shadow: none;
 }
 .phone .reward-head h1 {
-  font-size: 34px; letter-spacing: normal; line-height: inherit;
+  font-size: calc(34px * var(--tsx, 1)); letter-spacing: normal; line-height: inherit;
   white-space: normal; max-width: none;
   text-shadow: 0 0 26px rgba(255,200,90,.45);
 }
 .phone .reward-head .stars { transform: none; margin: 4px 0; gap: 8px; }
 .phone .reward-head .star { width: 30px; height: 30px; }
 @media (max-height: 760px) {
-  .phone .reward-head h1 { font-size: 30px; }
+  .phone .reward-head h1 { font-size: calc(30px * var(--tsx, 1)); }
   .phone .reward-head .stars, .phone .reward-head .star { transform: scale(.8); margin: -4px 0; }
 }
 
@@ -1865,8 +1865,8 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .reward-gains .rg .coin-ico, .reward-gains .rg .shard-ico { width: 14px; height: 14px; margin-left: 4px; }
 .phone .reward-gains { gap: 10px 16px; margin-top: 8px; font-size: inherit; }
 .phone .reward-gains .rg { min-width: 68px; }
-.phone .reward-gains .rg small { font-size: 12.5px; }
-.phone .reward-gains .rg b { font-size: 18px; }
+.phone .reward-gains .rg small { font-size: calc(12.5px * var(--tsx, 1)); }
+.phone .reward-gains .rg b { font-size: calc(18px * var(--tsx, 1)); }
 
 .howto-board { max-width: 100%; height: auto !important; aspect-ratio: 1 / 1; object-fit: contain; }
 .howto-ob .howto-board, .howto-fig .howto-board { flex: none; align-self: center; }
@@ -1878,7 +1878,7 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .endscreen.spoils .meta { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; margin-top: 0; min-width: 0; overflow: hidden; }
 .endscreen.spoils .chip { flex: none; white-space: nowrap; }
 .phone .endscreen.spoils .meta { gap: 6px; }
-.phone .endscreen.spoils .chip { font-size: 14px; padding: 2px 7px; }
+.phone .endscreen.spoils .chip { font-size: calc(14px * var(--tsx, 1)); padding: 2px 7px; }
 .endscreen.spoils .chip { font-size: 14px; padding: 2px 8px; }
 
 /* t63: intro plaque type, title version, victory chips already 14px above */
@@ -1893,8 +1893,8 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .phone .rs-intro-card .sub, .phone .rs-intro-card small { font-size: calc(15 * var(--px)); }
 
 .title-ver { margin-top: 4px; font-family: Cinzel, serif; font-size: 15px; letter-spacing: .12em; color: #c9b8e8; }
-.phone .title-ver { font-size: 14.5px; }
-.phone .menu-foot { font-size: 14px; line-height: 1.3; }
+.phone .title-ver { font-size: calc(14.5px * var(--tsx, 1)); }
+.phone .menu-foot { font-size: calc(14px * var(--tsx, 1)); line-height: 1.3; }
 .endscreen.spoils .utile.legacy.hint { padding: 10px 12px; }
 .endscreen.spoils .utile.legacy.hint .ds { font-size: 15px; color: #e8dcc8; }
 
@@ -1902,7 +1902,7 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .phone .reward-gains { flex-wrap: nowrap; gap: 4px 8px; margin-top: 4px; }
 .phone .reward-gains .rg { min-width: 0; flex: 1 1 0; }
 .phone .reward-gains .rg small { letter-spacing: .04em; line-height: 1.15; white-space: nowrap; }
-.phone .reward-gains .rg b { font-size: 16px; }
+.phone .reward-gains .rg b { font-size: calc(16px * var(--tsx, 1)); }
 
 
 /* ========== t64 / t65 (v0.4.1) ========== */
@@ -1936,7 +1936,7 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .phone .screen-map .map-head { padding: calc(4 * var(--px)) calc(20 * var(--px)) calc(8 * var(--px)) calc(12 * var(--px)); }
 .phone .screen-map .map-where { font-size: calc(14 * var(--px)); top: auto; }
 .phone .modal.map-peek .map-head { padding: 4px 8px 8px 0; }
-.phone .modal.map-peek .map-where { font-size: 14px; top: auto; padding: 4px 0; }
+.phone .modal.map-peek .map-where { font-size: calc(14px * var(--tsx, 1)); top: auto; padding: 4px 0; }
 .map-where .mw-line { display: block; max-width: 100%; }
 .phone .map-where .mw-line { letter-spacing: -0.01em; }
 .map-where .mw-b { color: #e8dcc8; }
@@ -1953,7 +1953,7 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 }
 .phone .screen-map .map-boss .boss-label { font-size: calc(15 * var(--px)); transform: none; }
-.phone .modal.map-peek .map-boss .boss-label, .phone .modal.map-peek .map-boss-name { font-size: 15px; transform: none; }
+.phone .modal.map-peek .map-boss .boss-label, .phone .modal.map-peek .map-boss-name { font-size: calc(15px * var(--tsx, 1)); transform: none; }
 
 /* Chain-bar / target tip: nowrap + looping marquee when the text overflows */
 .rs-slot .target-banner,
@@ -1989,12 +1989,12 @@ body.reduced-anim .mq-track, .reduced-anim .mq-track { animation: none; }
   flex-wrap: nowrap; gap: 8px; margin: 0 0 8px; min-height: 40px;
   background: transparent; box-shadow: none; position: relative;
 }
-.phone .modal.deck-modal .peek-bar h2 { font-size: 22px; }
+.phone .modal.deck-modal .peek-bar h2 { font-size: calc(22px * var(--tsx, 1)); }
 .phone .modal.deck-modal .peek-bar .btn,
 .phone .modal.deck-modal [data-deck-back],
 .phone #modals .modal.deck-modal .btn[data-deck-back] {
   min-height: 36px; height: 36px; min-width: 0; padding: 0 12px;
-  font-size: 14px; white-space: nowrap; flex: none; margin: 0;
+  font-size: calc(14px * var(--tsx, 1)); white-space: nowrap; flex: none; margin: 0;
 }
 .modal.deck-modal .modal-x, .phone .modal.deck-modal .modal-x,
 .phone .modal-wrap:has(.deck-modal) .modal-x { display: none; }
@@ -2054,7 +2054,7 @@ body.reduced-anim .mq-track, .reduced-anim .mq-track { animation: none; }
 /* t66: title block — tagline under the logo, no version line under the title */
 .game-title { margin: 0; }
 .title-kicker { margin-top: 12px; }
-.phone .title-kicker { margin-top: 10px; font-size: 13px; }
+.phone .title-kicker { margin-top: 10px; font-size: calc(13px * var(--tsx, 1)); }
 .title-ver { display: none; }
 
 /* ========== v0.4.5 ========== */
@@ -2113,13 +2113,13 @@ body.reduced-anim .mq-track, .reduced-anim .mq-track { animation: none; }
   font-size: calc(24px * var(--tsm)); letter-spacing: .08em;
 }
 .phone .modal.rs-sheet .peek-bar { flex-wrap: nowrap; gap: 8px; min-height: 44px; }
-.phone .modal.rs-sheet .peek-bar h2 { font-size: 22px; }
+.phone .modal.rs-sheet .peek-bar h2 { font-size: calc(22px * var(--tsx, 1)); }
 .modal.rs-sheet .peek-bar .btn,
 .phone .modal.rs-sheet .peek-bar .btn,
 .phone .modal.rs-sheet [data-sheet-back],
 .phone #modals .modal.rs-sheet .btn[data-sheet-back] {
   min-height: 44px; height: 44px; min-width: 0; padding: 0 12px;
-  font-size: 15px; white-space: nowrap; flex: none; margin: 0;
+  font-size: calc(15px * var(--tsx, 1)); white-space: nowrap; flex: none; margin: 0;
 }
 .rs-sheet .sk { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
 .rs-sheet .sk > * { width: auto; height: auto; aspect-ratio: 1; max-width: 100%; border-radius: 10px; justify-self: stretch; overflow: hidden; }
@@ -2127,16 +2127,16 @@ body.reduced-anim .mq-track, .reduced-anim .mq-track { animation: none; }
 .rs-sheet .sk .pchip { width: 100%; height: 100%; overflow: hidden; }
 .rs-sheet .sk .pchip img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .rs-sheet .lst { flex: 1 1 auto; min-height: 0; max-height: none; }
-.phone .rs-sheet .it { font-size: 14px; }
-.phone .rs-sheet h4 { font-size: 14px; }
+.phone .rs-sheet .it { font-size: calc(14px * var(--tsx, 1)); }
+.phone .rs-sheet h4 { font-size: calc(14px * var(--tsx, 1)); }
 
 /* Collection → Relics: 2-up grid matching the Cards tab. */
 .phone .relic-grid { gap: 10px; }
 .phone .relic-grid .relic,
 .phone .relic-grid .relic.unknown { width: calc(50% - 5px); min-height: 268px; padding: 8px 8px 10px; box-sizing: border-box; }
 .phone .relic-grid .relic img { width: 80px; height: 80px; }
-.phone .relic-grid .relic-name { font-size: 14.5px; }
-.phone .relic-grid .relic-rar, .phone .relic-grid .relic-desc { font-size: 14px; }
+.phone .relic-grid .relic-name { font-size: calc(14.5px * var(--tsx, 1)); }
+.phone .relic-grid .relic-rar, .phone .relic-grid .relic-desc { font-size: calc(14px * var(--tsx, 1)); }
 
 /* How to Play → Obstacles: original side-by-side row; pictures all stay the intrinsic demo size (long text used to shrink them). */
 .howto-ob .howto-fig { flex: none; flex-shrink: 0; width: 116px; }
@@ -2315,7 +2315,7 @@ body.reduced-anim .mq-track, .reduced-anim .mq-track { animation: none; }
 .shopscreen .shop-bar [data-shop-buy].primary { background: linear-gradient(180deg, #a77a26, #5f3f0c); border-color: #ffd98a; color: #fff6dc; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
 
 .howto-ctrl-note { margin: 10px 0 0; font-size: calc(15px * var(--ts)); line-height: 1.45; }
-.phone .howto-ctrl-note { font-size: 14px; }
+.phone .howto-ctrl-note { font-size: calc(14px * var(--tsx, 1)); }
 
 
 /* v0.4.9: pinned page headers, collection chips, setup relics, remove-card footer */
@@ -2325,11 +2325,11 @@ body.reduced-anim .mq-track, .reduced-anim .mq-track { animation: none; }
   box-shadow: 0 2px 8px rgba(0,0,0,.45);
 }
 .topbar-info { font-family: Cinzel, serif; font-size: 14px; color: var(--gold-l); letter-spacing: .04em; white-space: nowrap; flex: none; }
-.phone #screen:not(.screen-room):not(.screen-map) .topbar .topbar-info { font-size: 14px; }
+.phone #screen:not(.screen-room):not(.screen-map) .topbar .topbar-info { font-size: calc(14px * var(--tsx, 1)); }
 .phone .page > .topbar { margin-bottom: 8px; }
 .collection .filt-row { display: flex; gap: 6px; flex-wrap: nowrap; margin: 0 0 10px; }
 .collection .filt-row .btn.filt { flex: 1 1 0; min-width: 0; padding: 4px 8px; min-height: 36px; font-size: 14px; }
-.phone .collection .filt-row .btn.filt { font-size: 14px; min-height: 36px; }
+.phone .collection .filt-row .btn.filt { font-size: calc(14px * var(--tsx, 1)); min-height: 36px; }
 .page .tabs { display: flex; gap: 8px; }
 .page .tabs .btn { flex: 1 1 0; }
 .setupscreen .start-relics { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; justify-items: stretch; }
@@ -2489,14 +2489,14 @@ body.reduced-anim .mq-track, .reduced-anim .mq-track { animation: none; }
 .modal.deck-modal .deck-tabs { margin: 0 0 8px; }
 .modal.deck-modal .deck-chips { display: flex; gap: 6px; flex-wrap: nowrap; margin: 0 0 10px; }
 .modal.deck-modal .deck-chips .btn.filt { flex: 1 1 0; min-width: 0; padding: 4px 8px; min-height: 36px; font-size: 14px; }
-.phone .modal.deck-modal .deck-chips .btn.filt { font-size: 14px; min-height: 36px; }
+.phone .modal.deck-modal .deck-chips .btn.filt { font-size: calc(14px * var(--tsx, 1)); min-height: 36px; }
 .modal.deck-modal .tabs .btn { flex: 1 1 0; font-size: 14px; }
 
 /* Map peek gold/shards share run-header style, stay in the header row without changing Back. */
 .modal.map-peek .peek-bar .rb-stat { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--gold-l); flex: none; white-space: nowrap; }
 .modal.map-peek .peek-bar .rb-stat .coin-ico,
 .modal.map-peek .peek-bar .rb-stat .shard-ico { width: 14px; height: 14px; }
-.phone .modal.map-peek .peek-bar .rb-stat { font-size: 14px; }
+.phone .modal.map-peek .peek-bar .rb-stat { font-size: calc(14px * var(--tsx, 1)); }
 
 .endscreen.spoils .picks-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .endscreen.spoils .picks-row .pick { flex: 1 1 calc(50% - 10px); min-width: 140px; }
@@ -2519,7 +2519,7 @@ body.reduced-anim .mq-track, .reduced-anim .mq-track { animation: none; }
   border-radius: 8px; padding: 3px 6px;
   pointer-events: none; z-index: 2;
 }
-.phone .endscreen.spoils .unlock-grid .card .tag.pool { font-size: 14px; }
+.phone .endscreen.spoils .unlock-grid .card .tag.pool { font-size: calc(14px * var(--tsx, 1)); }
 
 .fund-shake { animation: fund-shake .45s ease; }
 @keyframes fund-shake {
@@ -2572,7 +2572,7 @@ body.reduced-anim .mq-track, .reduced-anim .mq-track { animation: none; }
 .phone #modals .modal.deck-modal .deck-tabs { gap: 4px; }
 .phone .modal.deck-modal .deck-tabs .btn,
 .phone #modals .modal.deck-modal .deck-tabs .btn {
-  flex: 1 1 0; min-width: 0; padding: 4px 4px; font-size: 14px;
+  flex: 1 1 0; min-width: 0; padding: 4px 4px; font-size: calc(14px * var(--tsx, 1));
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
@@ -2748,6 +2748,68 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
 
 .phone .modal:has(.settings) .modal-title { font-size: calc(21px * var(--tsx, 1)); }
 
+
+/* ---------- v0.5.3: iPhone WebKit reward footer, text scale, settings page, unlocks, codex ---------- */
+/* Reward list scrolls; Skip/Confirm stay pinned below it (no position:sticky under phone zoom, which Safari misplaces). */
+.rewardscreen { overflow: hidden; display: flex; flex-direction: column; }
+.rewardscreen .runbar,
+.rewardscreen .reward-head,
+.rewardscreen .legacy-note,
+.rewardscreen h3.center { flex: none; }
+.rewardscreen .reward-opts {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.rewardscreen .select-footer,
+.phone .rewardscreen .select-footer {
+  position: relative;
+  bottom: auto;
+  flex: none;
+  z-index: 5;
+  margin-top: 0;
+}
+.phone .rewardscreen { overflow: hidden; display: flex; flex-direction: column; }
+
+/* Settings is a full page with a Statistics-style top bar. */
+.page .settings { display: flex; flex-direction: column; gap: 8px; max-width: 720px; margin: 0 auto; padding: 8px 0 28px; width: 100%; }
+.set-note { display: block; margin-top: 4px; font-size: calc(14px * var(--ts)); color: #9a92a8; font-weight: 400; font-style: italic; letter-spacing: 0; line-height: 1.3; }
+.phone .set-note { font-size: calc(14px * var(--tsx, 1)); }
+label.set[data-text-size-row] { align-items: flex-start; }
+label.set[data-text-size-row] select { margin-top: 4px; }
+
+/* Codex uses How-to-Play category tabs. */
+.page.howto-page .howto[data-codex] { flex: 1; min-height: 0; }
+.codex-body .codex-sec h3 { margin: 8px 0; }
+
+/* Run-end unlocked grid: even 2-col, relics stacked like cards, Now available full width, clear of buttons. */
+.endscreen.spoils .unlock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+.endscreen.spoils .unlock-grid > * { min-width: 0; max-width: 100%; width: auto; }
+.endscreen.spoils .unlock-grid .relic.unlock-card,
+.endscreen.spoils .unlock-grid .utile.unlock-card {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 10px 8px 12px; gap: 6px;
+}
+.endscreen.spoils .unlock-grid .relic.unlock-card img,
+.endscreen.spoils .unlock-grid .utile.unlock-card img { width: 56px; height: 56px; margin: 0 auto; border-radius: 8px; }
+.endscreen.spoils .unlock-grid .utile.unlock-card img.medallion { border-radius: 50%; }
+.endscreen.spoils .unlock-grid .relic.unlock-card .relic-name,
+.endscreen.spoils .unlock-grid .utile.unlock-card .nm { font-family: Cinzel, serif; color: #fff3d0; }
+.endscreen.spoils .now-row { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; width: 100%; }
+.endscreen.spoils .now-pill { min-width: 0; width: 100%; max-width: none; flex: none; box-sizing: border-box; }
+.endscreen.spoils .panel.unlocks { padding-bottom: 28px; }
+.endscreen.spoils .now-row { padding-bottom: 8px; }
+.endscreen.spoils .cols { padding-bottom: 24px; }
+.phone .endscreen.spoils .panel.unlocks { padding-bottom: 16px; }
+.phone .endscreen.spoils .now-row { padding-bottom: 12px; }
+.phone .endscreen.spoils .cols { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); margin-bottom: 8px; }
+.phone .endscreen.spoils .actions .btn { min-height: 44px; font-size: calc(16px * var(--tsx, 1)); }
+.endscreen.lost .row.center .btn { min-height: 44px; }
+
+/* Map paths are SVG (same layer box as the nodes) so they stay aligned in WebKit. */
+svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
+
 </style>
 </head>
 <body>
@@ -2820,7 +2882,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
 /* GEM DUNGEON — small shared helpers. */
 (function () {
   const GD = (globalThis.GD = globalThis.GD || {});
-  GD.VERSION = '0.5.2';
+  GD.VERSION = '0.5.3';
   const U = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   U.lerp = (a, b, t) => a + (b - a) * t;
@@ -3792,7 +3854,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
         return [cur, max];
       },
       parts: (rm, o) => o.reqs.map((q) => ({ colour: q.colour, cur: Math.min(q.n, rm.counters.collected[q.colour] - o.base.collected[q.colour]), max: q.n })) },
-    stones: { icon: 'stone', label: (o) => `Destroy all ${o.init} stone blockers`,
+    stones: { icon: 'stone', label: (o) => o.text || `Destroy all ${o.init} stone blockers`,
       progress: (rm, o) => [o.init - rm.obstacles().stone, o.init] },
     barriers: { icon: 'barrier', label: (o) => `Shatter the reinforced barriers (${o.init} layers)`,
       progress: (rm, o) => [o.init - rm.obstacles().barrierHp, o.init] },
@@ -4377,7 +4439,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
   const core = (hp, immune) => [[3, 3], [3, 4], [4, 3], [4, 4]].map(([r, c]) => ({ r, c, block: 'core', hp, immune }));
 
   const BOSSES = [
-    { id: 'crystal_king', taunts: ["None pass the gate.", "You scratch my armour? Then rust take you.", "My heart is iron. Break it — if you can!"], lastWords: "The gate… stands… open…", gloat: "Another trophy for the battlements.", name: 'The Iron Warden', title: 'Guardian of the Iron Keep', hue: 4, sigil: 'crown',
+    { id: 'crystal_king', taunts: ["None pass the gate.", "You scratch my armour? Then rust take you.", "My heart is iron. Break it — if you can!"], lastWords: "The gate… stands… open…", gloat: "Another trophy for the battlements.", name: 'The Iron Warden', title: 'Guardian of the Iron Keep', hue: 4, sigil: 'iron',
       intro: 'Clad in plated iron, the Warden holds the keep. Smash his iron plates, purge the rust that creeps through the halls, and shatter the heart bound in his armour.',
       reward: { legacy: 'legacy_crystal', relic: 'kings_shard' },
       stages: [
@@ -4399,9 +4461,10 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
         { name: 'The Glacial Gate', desc: 'Half the board is frozen solid. Thaw every gem.', moves: 20,
           setup: { ice: 14 }, objectives: [{ type: 'thaw' }],
           actions: [{ type: 'freeze', every: 4, n: 2, max: 18, text: 'A cold wind freezes gems' }] },
-        { name: "Winter's Embrace", desc: 'Only fire can hold back the frost. Collect Rubies and thaw the ice.', moves: 22,
-          setup: { ice: 8, colourWeights: [1.15, 1, 1, 1, 1] }, objectives: [{ type: 'collect', colour: 0, n: 22 }, { type: 'thaw' }],
-          actions: [{ type: 'freeze', every: 3, n: 2, max: 14, text: 'The Matriarch exhales' }] },
+        { name: "Winter's Embrace", desc: 'Snowdrifts choke the hall. Collect Rubies and destroy every drift. The cold still bites.', moves: 22,
+          setup: { stones: 8, stoneSkin: 'snowdrift', colourWeights: [1.15, 1, 1, 1, 1] },
+          objectives: [{ type: 'collect', colour: 0, n: 22 }, { type: 'stones', text: 'Destroy all snowdrifts' }],
+          actions: [{ type: 'freeze', every: 6, n: 1, max: 10, text: 'A chill settles' }] },
         { name: 'The Frozen Heart', desc: 'Her heart beats beneath the ice. Shatter it.', moves: 22,
           setup: { cells: core(4), ice: 8 }, objectives: [{ type: 'core', text: 'Shatter the Frozen Heart' }],
           actions: [{ type: 'freeze', every: 3, n: 3, max: 14, text: 'Blizzard!' }] },
@@ -5491,6 +5554,8 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
     const w = Object.assign({}, RARITY_WEIGHTS[table] || RARITY_WEIGHTS.standard);
     const shift = Math.min(w.common, 6 * (tier || 0));
     w.common -= shift; w.rare += shift;
+    // Legendary odds scale with performance tier, except standard rooms (weight stays 0).
+    if (table !== 'standard' && w.legendary) w.legendary = w.legendary * (1 + 0.25 * (tier || 0));
     return rng.weighted(Object.entries(w));
   }
 
@@ -5553,6 +5618,22 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
         options.push({ kind: 'consumable', id: rng.pick(GD.CONSUMABLES.ALL).id });
       }
       if (options.length >= 12) break;
+    }
+    // Trial of Echoes (special table): guarantee at least one rare-or-better card option.
+    if (table === 'special') {
+      const rarePlus = (id) => { const c = GD.CARDS.get(id); return c && (c.rarity === 'rare' || c.rarity === 'legendary'); };
+      if (!options.some((o) => o.kind === 'card' && rarePlus(o.id))) {
+        const pool = cardPool(run, 'rare').concat(cardPool(run, 'legendary')).filter((c) => !usedCards.has(c.id));
+        if (pool.length) {
+          const c = rng.pick(pool);
+          usedCards.add(c.id);
+          const opt = { kind: 'card', id: c.id, level: 0 };
+          const i = options.findIndex((o) => o.kind === 'card');
+          if (i >= 0) options[i] = opt;
+          else if (options.length) options[options.length - 1] = opt;
+          else options.push(opt);
+        }
+      }
     }
     return options;
   }
@@ -6583,6 +6664,49 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
       if (gemK != null) { P.gem(ctx, gemK, x, y + h * 0.15, w * 0.55); }
       for (const dx of [-w, 0, w]) { P.orb(ctx, x + dx, y - (dx ? h * 0.45 : h * 0.8), w * 0.08, { glow: '#fff3c0', light: '#fff', base: GOLD.light, dark: GOLD.base }); }
     },
+    ironSigil(ctx, x, y, s) {
+      // Riveted heater shield with a visored helm, matching the Iron Warden's plated portrait.
+      const iron = { light: '#d8dce4', base: '#8a909c', dark: '#2a2c32' };
+      ctx.save();
+      ctx.fillStyle = metal(ctx, x - s, y - s, x + s, y + s, iron);
+      ctx.beginPath();
+      ctx.moveTo(x - s * 0.72, y - s * 0.55);
+      ctx.lineTo(x + s * 0.72, y - s * 0.55);
+      ctx.quadraticCurveTo(x + s * 0.78, y + s * 0.15, x, y + s * 0.92);
+      ctx.quadraticCurveTo(x - s * 0.78, y + s * 0.15, x - s * 0.72, y - s * 0.55);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = iron.dark; ctx.lineWidth = Math.max(1.5, s * 0.06); ctx.stroke();
+      // boss / rim
+      ctx.strokeStyle = 'rgba(20,22,26,0.55)'; ctx.lineWidth = Math.max(1, s * 0.035);
+      ctx.beginPath();
+      ctx.moveTo(x - s * 0.58, y - s * 0.4);
+      ctx.lineTo(x + s * 0.58, y - s * 0.4);
+      ctx.quadraticCurveTo(x + s * 0.62, y + s * 0.1, x, y + s * 0.74);
+      ctx.quadraticCurveTo(x - s * 0.62, y + s * 0.1, x - s * 0.58, y - s * 0.4);
+      ctx.stroke();
+      // rivets
+      const rivets = [[-0.58, -0.42], [0.58, -0.42], [-0.62, 0.05], [0.62, 0.05], [0, 0.72], [-0.28, 0.5], [0.28, 0.5]];
+      rivets.forEach(([dx, dy]) => {
+        const cx = x + s * dx, cy = y + s * dy, rr = s * 0.07;
+        const rg = ctx.createRadialGradient(cx - rr * 0.3, cy - rr * 0.3, rr * 0.1, cx, cy, rr);
+        rg.addColorStop(0, '#e8eaee'); rg.addColorStop(0.55, '#8b9098'); rg.addColorStop(1, '#2a2c30');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU); ctx.fill();
+        ctx.strokeStyle = 'rgba(20,20,24,0.7)'; ctx.lineWidth = Math.max(1, s * 0.02); ctx.stroke();
+      });
+      // helm (T-visor)
+      ctx.fillStyle = metal(ctx, x - s * 0.4, y - s * 0.5, x + s * 0.4, y + s * 0.25, { light: '#cfd3da', base: '#6d727c', dark: '#1c1e22' });
+      ctx.beginPath();
+      ctx.moveTo(x - s * 0.32, y - s * 0.08);
+      ctx.quadraticCurveTo(x - s * 0.34, y - s * 0.48, x, y - s * 0.52);
+      ctx.quadraticCurveTo(x + s * 0.34, y - s * 0.48, x + s * 0.32, y - s * 0.08);
+      ctx.quadraticCurveTo(x + s * 0.22, y + s * 0.22, x, y + s * 0.28);
+      ctx.quadraticCurveTo(x - s * 0.22, y + s * 0.22, x - s * 0.32, y - s * 0.08);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#0c0d10';
+      ctx.beginPath(); ctx.ellipse(x, y - s * 0.18, s * 0.055, s * 0.16, 0, 0, TAU); ctx.fill();
+      ctx.fillRect(x - s * 0.2, y - s * 0.2, s * 0.4, s * 0.07);
+      ctx.restore();
+    },
     chain(ctx, x1, y1, x2, y2, w, col) {
       const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / (w * 1.4)));
       ctx.strokeStyle = col || '#b8bcc8'; ctx.lineWidth = w * 0.28;
@@ -6884,6 +7008,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
     P.runeCircle(ctx, W / 2, H / 2, H * 0.36, rgba(c.light, 0.2), rng);
     P.rays(ctx, W / 2, H / 2, H * 0.2, H * 0.48, 32, rgba(c.light, 0.15), 1.5);
     if (boss.sigil === 'crown') { P.crown(ctx, W / 2, H * 0.48, H * 0.26, 4); for (let i = 0; i < 6; i++) P.gem(ctx, -1, W / 2 + Math.cos(i * 1.047) * H * 0.33, H / 2 + Math.sin(i * 1.047) * H * 0.33, H * 0.1); }
+    else if (boss.sigil === 'iron') { P.ironSigil(ctx, W / 2, H * 0.5, H * 0.36); }
     else if (boss.sigil === 'snow') { ctx.strokeStyle = '#e8f6ff'; glow(ctx, c.glow, 20); ctx.lineWidth = 4; ctx.lineCap = 'round'; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; ctx.beginPath(); ctx.moveTo(W / 2, H / 2); ctx.lineTo(W / 2 + Math.cos(a) * H * 0.3, H / 2 + Math.sin(a) * H * 0.3); for (const t of [0.5, 0.75]) { const px = W / 2 + Math.cos(a) * H * 0.3 * t, py = H / 2 + Math.sin(a) * H * 0.3 * t; ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(a + 0.6) * H * 0.07, py + Math.sin(a + 0.6) * H * 0.07); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(a - 0.6) * H * 0.07, py + Math.sin(a - 0.6) * H * 0.07); } ctx.stroke(); } noGlow(ctx); P.gem(ctx, 1, W / 2, H / 2, H * 0.2); }
     else if (boss.sigil === 'flame') { P.flame(ctx, W / 2, H * 0.55, H * 0.5, c); P.flame(ctx, W * 0.38, H * 0.62, H * 0.28, c, -0.12); P.flame(ctx, W * 0.62, H * 0.62, H * 0.28, c, 0.12); P.skullMask(ctx, W / 2, H * 0.6, H * 0.12, { glow: '#ffae40', light: '#ffd080' }); }
     else if (boss.sigil === 'eye') { P.eye(ctx, W / 2, H / 2, H * 0.24, c); for (let i = 0; i < 8; i++) { ctx.strokeStyle = rgba(c.light, 0.4); ctx.lineWidth = 2; ctx.strokeRect(W / 2 - H * 0.36 + i * 3, H / 2 - H * 0.36 + i * 3, H * 0.72 - i * 6, H * 0.72 - i * 6); } }
@@ -7080,6 +7205,30 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
       for (let i = 0; i < 18; i++) { ctx.fillStyle = `rgba(${rng.next() < 0.5 ? '0,0,0' : '255,255,255'},${0.08 + rng.next() * 0.1})`; ctx.fillRect(W * (0.2 + rng.next() * 0.6), W * (0.2 + rng.next() * 0.6), 2, 2); }
     });
   }
+  function snowdrift(cs) {
+    return make('snowdrift:' + cs, cs, cs, (ctx, W) => {
+      const rng = new GD.RNG('snowdrift');
+      ctx.shadowColor = 'rgba(40,80,120,0.55)'; ctx.shadowBlur = W * 0.1; ctx.shadowOffsetY = W * 0.04;
+      const g = ctx.createLinearGradient(0, W * 0.28, 0, W);
+      g.addColorStop(0, '#f7fcff'); g.addColorStop(0.4, '#d0e8f6'); g.addColorStop(1, '#6a8eaa');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.06, W * 0.82);
+      ctx.quadraticCurveTo(W * 0.18, W * 0.36, W * 0.38, W * 0.48);
+      ctx.quadraticCurveTo(W * 0.5, W * 0.2, W * 0.64, W * 0.46);
+      ctx.quadraticCurveTo(W * 0.84, W * 0.32, W * 0.94, W * 0.8);
+      ctx.quadraticCurveTo(W * 0.5, W * 0.98, W * 0.06, W * 0.82);
+      ctx.closePath(); ctx.fill();
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = Math.max(1, W * 0.022);
+      ctx.beginPath(); ctx.moveTo(W * 0.22, W * 0.58); ctx.quadraticCurveTo(W * 0.38, W * 0.3, W * 0.5, W * 0.28); ctx.stroke();
+      for (let i = 0; i < 12; i++) {
+        const x = W * (0.2 + rng.next() * 0.6), y = W * (0.36 + rng.next() * 0.42), r = W * (0.012 + rng.next() * 0.012);
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.45 + rng.next() * 0.5) + ')';
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+  }
   function barrier(cs, hp, max) {
     return make('barrier:' + cs + ':' + hp + ':' + max, cs, cs, (ctx, W) => {
       const lost = Math.max(0, (max || 1) - (hp || 1));
@@ -7173,7 +7322,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
       for (let i = 0; i < hp; i++) { ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(W * (0.42 + i * 0.16), W * 0.88, W * 0.04, 0, TAU); ctx.fill(); }
     });
   }
-  GD.Sprites = { boardBg, stone, barrier, crystal, ice, chain, lock, rr, clear: () => cache.clear() };
+  GD.Sprites = { boardBg, stone, snowdrift, barrier, crystal, ice, chain, lock, rr, clear: () => cache.clear() };
 })();
 
 /* ===== src/render/fx.js ===== */
@@ -8139,7 +8288,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
     }
     drawBlock(ctx, b, X, Y, cs, r, c) {
       const t = this.time, CS = Math.round(cs);
-      if (b.type === 'stone') ctx.drawImage(GD.Sprites.stone(CS), X, Y, cs, cs);
+      if (b.type === 'stone') ctx.drawImage((this.stoneSkin === 'snowdrift' ? GD.Sprites.snowdrift(CS) : GD.Sprites.stone(CS)), X, Y, cs, cs);
       else if (b.type === 'crystal') ctx.drawImage(GD.Sprites.crystal(CS), X, Y, cs, cs);
       else if (b.type === 'barrier') {
         ctx.drawImage(GD.Sprites.barrier(CS, Math.max(1, b.hp), b.maxHp), X, Y, cs, cs);
@@ -10218,7 +10367,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
             ph.tabIndex = -1;
             ph.disabled = true;
             slot.appendChild(ph);
-            // Nudge appears after 5s of no input, every title visit with no run in progress.
+            // Nudge appears after 10s of no input, every title visit with no run in progress.
             const touch = (window.matchMedia && (matchMedia('(hover: none)').matches || matchMedia('(pointer: coarse)').matches)) || (navigator.maxTouchPoints > 0);
             const makeNudge = () => h('div.newrun-nudge', { 'data-newrun-nudge': '1', 'aria-hidden': 'true' },
               h('span', null, touch ? 'Tap here to start' : 'Click here to start'),
@@ -10233,7 +10382,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
                 if (app.screen !== 'menu' || (app.run && !app.run.ended)) return;
                 if (!slot.isConnected) return;
                 if (!slot.querySelector('[data-newrun-nudge]')) slot.appendChild(makeNudge());
-              }, 5000);
+              }, 10000);
             };
             const onInput = () => armNudge();
             root.addEventListener('pointerdown', onInput);
@@ -10262,11 +10411,11 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
           return h('div.newrun-wrap.span-all', { 'data-newrun-wrap': '1' }, btn);
         })(),
         item('How to Play', () => app.show('howto'), null, 'gems, specials, obstacles & cards'),
+        item('Permanent Progression', () => app.show('progression'), null, `${fmt(p.shards)} soul shards`),
         item('Card Collection', () => app.show('collection', 'cards')),
         item('Codex', () => app.show('codex')),
-        item('Permanent Progression', () => app.show('progression'), null, `${fmt(p.shards)} soul shards`),
         item('Statistics', () => app.show('stats')),
-        item('Settings', () => S.settings(app))),
+        item('Settings', () => app.show('settings'))),
       h('div.menu-foot', null, `Runs ${p.stats.runs} · Wins ${p.stats.wins} · Bosses defeated ${p.stats.bossesDefeated} · DunGem v${GD.VERSION}`)));
   };
 
@@ -10287,6 +10436,8 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
     const body = h('div.setup');
     root.appendChild(h('div.page.setupscreen', null, topBar(app, 'Prepare Your Descent'), body));
     const render = () => {
+      const pageEl = body.closest('.page');
+      const yBody = body.scrollTop, yPage = pageEl ? pageEl.scrollTop : 0;
       GD.UI.clear(body);
       const opt = (active, locked, onClick, ...kids) => h('div.opt' + (active ? '.on' : '') + (locked ? '.locked' : ''), { onclick: locked ? null : () => { GD.Audio.sfx('select'); onClick(); render(); } }, ...kids);
       // Locked choices are folded behind a one-line "N locked" toggle, so a new player sees the few things they can pick, not two screens of padlocks.
@@ -10339,6 +10490,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
       body.appendChild(h('section.row.begin-row', null,
         button('Begin the Descent', () => app.newRun({ seed: sel.seed || undefined, dungeonId: sel.dungeonId, difficulty: sel.difficulty, deckId: sel.deckId, legacies: sel.legacies,
           reserveColour: sel.reserveColour, extraCard: sel.extraCard, startRelic: sel.startRelic }), 'primary big')));
+      body.scrollTop = yBody; if (pageEl) pageEl.scrollTop = yPage;
     };
     render();
   };
@@ -10387,22 +10539,48 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
     const icon = (name, hue) => h('img.codex-art', { src: GD.Art.icon(name, hue == null ? 3 : hue, 96), width: 48, height: 48, alt: '' });
     const OBS_THUMB = { stone: ['#'], barrier: ['X'], ice: ['Ri'], chain: ['Rc'], lock: ['Rl'], corrupt: ['RC'], lava: ['RL'], rune: ['Rr'], core: ['K'] };
     const OBJ_ICON = { score: ['coin', 3], collect: ['shard', 0], collectMulti: ['shard', 4], stones: ['pick', 3], barriers: ['pick', 1], corruption: ['pendant', 4], thaw: ['flask', 1], runes: ['hammer', 4], specials: ['lens', 4], cascades: ['rod', 3], sequence: ['compass', 3], unchain: ['whetstone', 1], lava: ['flask', 0], core: ['heart', 0], detonate: ['hammer', 0] };
-    root.appendChild(h('div.page', null, topBar(app, 'Codex'), h('div.codex', null,
+    const gems = () => [
       sec('Gems', GD.GEMS.map((g, i) => entry(true, g.name, `${g.colour} energy. Shape: ${g.shape}. ${g.theme || ''}`, C.gemImg(i, 48)))),
       sec('Special Gems & Combinations', [
         entry(true, 'Line Gem', 'Match 4 in a row. Detonates to clear its entire row (horizontal match) or column (vertical match).', thumb(['R-'])),
         entry(true, 'Arcane Bomb', 'Match in an L or T shape. Detonates in a 3×3 area. Blasts deal 2 damage to cores.', thumb(['Ro'])),
         entry(true, 'Prism', 'Match 5 in a line. Swap with any gem to destroy every gem of that colour. Acts as wild.', thumb(['*'])),
         entry(true, 'Combinations', 'Swap two specials together: Crossfire (line+line), Grand Cross (line+bomb), Arcane Cataclysm (bomb+bomb), Prismatic Storm/Barrage (prism+line/bomb), Cataclysm (prism+prism).', thumb(['R- Ro']))]),
-      sec('Obstacles', Object.keys(OBS).map((k) => entry(!!p.codex.obstacles[OBS_KEY[k]] || (k === 'core' && !!p.codex.objectives.core), OBS[k].name, OBS[k].desc, OBS_THUMB[k] ? thumb(OBS_THUMB[k]) : null))),
-      sec('Objectives', Object.keys(GD.Objectives.TYPES).filter((k) => k !== 'limit').map((k) => {
-        const ic = OBJ_ICON[k];
-        const img = OBS_THUMB[k] ? thumb(OBS_THUMB[k]) : ic ? icon(ic[0], ic[1]) : icon('shard', 3);
-        return entry(!!p.codex.objectives[k] || k === 'score', OBJ_NAMES[k] || k, OBJ_TEXT[k] || '', img);
-      })),
-      sec('Events', GD.EVENTS.ALL.map((e) => entry(!!p.codex.events[e.id], e.name, e.text, h('img.codex-wide', { src: GD.Art.eventArt(e, 120, 72), width: 72, height: 48, alt: '' })))),
+    ];
+    const obstacles = () => [sec('Obstacles', Object.keys(OBS).map((k) => entry(!!p.codex.obstacles[OBS_KEY[k]] || (k === 'core' && !!p.codex.objectives.core), OBS[k].name, OBS[k].desc, OBS_THUMB[k] ? thumb(OBS_THUMB[k]) : null)))];
+    const objectives = () => [sec('Objectives', Object.keys(GD.Objectives.TYPES).filter((k) => k !== 'limit').map((k) => {
+      const ic = OBJ_ICON[k];
+      const img = OBS_THUMB[k] ? thumb(OBS_THUMB[k]) : ic ? icon(ic[0], ic[1]) : icon('shard', 3);
+      return entry(!!p.codex.objectives[k] || k === 'score', OBJ_NAMES[k] || k, OBJ_TEXT[k] || '', img);
+    }))];
+    const events = () => [sec('Events', GD.EVENTS.ALL.map((e) => entry(!!p.codex.events[e.id], e.name, e.text, h('img.codex-wide', { src: GD.Art.eventArt(e, 120, 72), width: 72, height: 48, alt: '' }))))];
+    const bosses = () => [
       sec('Bosses', GD.BOSSES.ALL.map((b) => entry(!!p.codex.bosses[b.id], b.name + ' — ' + b.title, b.intro + ' Defeated ' + (p.bossesDefeated[b.id] || 0) + ' times.', h('img.codex-wide', { src: GD.Art.bossArt(b, 120, 72), width: 72, height: 48, alt: '' })))),
-      sec('Boss Legacies', GD.META.LEGACIES.map((l) => entry(p.legacies.indexOf(l.id) >= 0, l.name, l.desc + ' Earned by defeating this dungeon’s boss on Heroic or Nightmare.', h('img.codex-art', { src: C.legacyArt(l.id, 96), width: 48, height: 48, alt: '' })))))));
+      sec('Boss Legacies', GD.META.LEGACIES.map((l) => entry(p.legacies.indexOf(l.id) >= 0, l.name, l.desc + ' Earned by defeating this dungeon’s boss on Heroic or Nightmare.', h('img.codex-art', { src: C.legacyArt(l.id, 96), width: 48, height: 48, alt: '' })))),
+    ];
+    const cats = [
+      { id: 'gems', title: 'Gems', icon: 'shard', build: gems },
+      { id: 'obstacles', title: 'Obstacles', icon: 'pick', build: obstacles },
+      { id: 'objectives', title: 'Objectives', icon: 'compass', build: objectives },
+      { id: 'events', title: 'Events', icon: 'lens', build: events },
+      { id: 'bosses', title: 'Bosses', icon: 'hammer', build: bosses },
+    ];
+    const tabs = h('div.howto-tabs', { role: 'tablist', 'data-codex-tabs': '1' });
+    const body = h('div.howto-body.codex-body');
+    let cur = null;
+    const show = (id) => {
+      const cat = cats.find((c) => c.id === id) || cats[0];
+      if (cur === cat.id) return; cur = cat.id;
+      GD.UI.clear(body);
+      body.appendChild(h('h2.howto-title', null, cat.title));
+      for (const el of [].concat(cat.build())) if (el) body.appendChild(el);
+      body.scrollTop = 0;
+      tabs.querySelectorAll('.howto-tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === cat.id));
+    };
+    cats.forEach((c) => tabs.appendChild(h('button.howto-tab', { 'data-tab': c.id, role: 'tab', onclick: () => { GD.Audio.sfx('ui'); show(c.id); } },
+      h('img', { src: GD.Art.icon(c.icon, 3, 64), width: 26, height: 26, alt: '' }), h('span', null, c.title))));
+    root.appendChild(h('div.page.howto-page', null, topBar(app, 'Codex'), h('div.howto', { 'data-codex': '1' }, tabs, body)));
+    show(cats[0].id);
   };
   const OBS_KEY = { stone: 'stones', barrier: 'barriers', core: 'core', ice: 'ice', lock: 'locks', chain: 'chains', corrupt: 'corruption', lava: 'lava', rune: 'runes' };
   const OBJ_NAMES = { score: 'Score Target', collect: 'Collection', collectMulti: 'Twin Collection', stones: 'Demolition', barriers: 'Barrier Break', corruption: 'Purification', thaw: 'Thaw', runes: 'Rune Clearing', specials: 'Artisan', cascades: 'Cascade Mastery', sequence: 'Litany', unchain: 'Liberation', lava: 'Cooling', core: 'Core Breaker', detonate: 'Detonation' };
@@ -10442,7 +10620,9 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
   };
 
   // ---------------- settings ----------------
-  S.settings = (app) => {
+  S.settings = (root, app) => {
+    if (!app || (root && typeof root.appendChild !== 'function')) { app = root; root = null; }
+    if (!root) { app.show('settings'); return; }
     const s = app.settings();
     const set = (k, v) => { s[k] = v; app.applySettings(); GD.Save.saveProfile(app.profile); };
     const slider = (k, label) => h('label.set', null, h('span', null, label), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s[k], oninput: (e) => set(k, +e.target.value), onchange: () => GD.Audio.sfx('match', { level: 2, size: 3 }) }));
@@ -10451,23 +10631,23 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
       slider('music', 'Music volume'), slider('sfx', 'Sound effects volume'), toggle('muted', 'Mute all audio'),
       h('label.set', null, h('span', null, 'Animation intensity'), h('select', { onchange: (e) => set('anim', e.target.value) },
         h('option', { value: 'full', selected: s.anim === 'full' ? true : null }, 'Full'), h('option', { value: 'reduced', selected: s.anim === 'reduced' ? true : null }, 'Reduced'))),
-      h('label.set', null, h('span', null, 'Text size'), h('select', { 'data-setting': 'textSize', onchange: (e) => { set('textSize', e.target.value); if (app.onResize) app.onResize(); } },
+      h('label.set', { 'data-text-size-row': '1' }, h('span', null, 'Text size', h('small.set-note', null, 'Larger sizes may crowd some screens.')), h('select', { 'data-setting': 'textSize', onchange: (e) => { set('textSize', e.target.value); if (app.onResize) app.onResize(); } },
         ...[['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra Large']].map(([v, l]) => h('option', { value: v, selected: (s.textSize || 'normal') === v ? true : null }, l)))),
       toggle('fastMode', 'Fast animations', 'Speeds up board animations'),
       (app.canFullscreen && app.canFullscreen() ? h('label.set', { tip: 'Fill the screen (useful in browsers without their own fullscreen control)', 'data-fullscreen-toggle': '1' }, h('span', null, 'Fullscreen'), h('input', { type: 'checkbox', checked: !!(document.fullscreenElement || document.webkitFullscreenElement) ? true : null, onchange: () => app.toggleFullscreen && app.toggleFullscreen() })) : null),
       toggle('shake', 'Screen shake'), toggle('gemSymbols', 'Gem symbols (colour-blind aid)', 'Draws a distinct symbol inside each gem type'),
-      toggle('highContrast', 'High-contrast interface'), toggle('hints', 'Show move hints when idle (10 s; 6 s on touch)'),
+      toggle('highContrast', 'High-contrast interface'), toggle('hints', 'Show move hints when idle'),
       h('div.row.center', null,
         button('Replay tutorial', () => {
-          const go = () => { if (m && m.close) m.close(); app.startTutorial(true); };
+          const go = () => app.startTutorial(true);
           if (app.run && !app.run.ended) GD.UI.confirm('Abandon current run?', 'Replaying the tutorial will abandon your current run. Shards earned so far are still banked.', 'Abandon & replay', () => { app.abandonRun(); go(); }, true);
           else go();
         }),
         button('Reset all progress', () => GD.UI.confirm('Reset everything?', 'This permanently deletes your profile, unlocks, statistics and any run in progress. The tutorial will play again on your next new run.', 'Delete everything', () => {
         GD.Save.resetAll(); app.profile = new GD.Profile(null); app.run = null; app.applySettings(); app.show('menu'); GD.UI.toast('All progress reset');
       }, true), 'danger')));
-    const m = GD.UI.modal(body, { title: 'Settings' });
-    return m;
+    const back = () => { if (app.run && !app.run.ended) app.route(); else app.show('menu'); };
+    root.appendChild(h('div.page', null, topBar(app, 'Settings', back), body));
   };
 
   // ---------------- pause ----------------
@@ -10477,7 +10657,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
     const body = h('div.pause', null,
       button('Resume', () => m.close(), 'primary'),
       button('How to Play', () => { m.close(); GD.HowTo.openModal(app); }, null, { 'data-howto': '1' }),
-      button('Settings', () => { m.close(); S.settings(app); }),
+      button('Settings', () => { m.close(); app.show('settings'); }),
       button('Save & quit to menu', () => { m.close(); app.save(); app.show('menu'); }),
       run ? button('Abandon run', () => { m.close(); GD.UI.confirm('Abandon run?', 'Your run will end as a defeat. Soul shards earned this run are kept.', 'Abandon', () => app.abandonRun(), true); }, 'danger') : null,
       run ? h('p.muted.center.small', null, 'Seed: ' + run.seed) : null,
@@ -10519,8 +10699,11 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
     const ROWH = 118, LANEW = 150, TOP = 120, W = 1180;
     const H = TOP + (map.rows + 1) * ROWH + 40;
     const pos = (n) => ({ x: (W - (map.lanes - 1) * LANEW) / 2 + (n.col + (n.type === 'boss' ? 0 : n.jx || 0)) * LANEW, y: TOP + (n.row + (n.type === 'boss' ? 0 : n.jy || 0)) * ROWH });
-    const cv = h('canvas.map-canvas');
-    const layer = h('div.map-nodes', { style: { width: W + 'px', height: H + 'px' } }, cv);
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const se = (name, attrs, parent) => { const el = document.createElementNS(svgNS, name); if (attrs) for (const k of Object.keys(attrs)) if (attrs[k] != null && attrs[k] !== '') el.setAttribute(k, String(attrs[k])); if (parent) parent.appendChild(el); return el; };
+    const svg = se('svg', { class: 'map-canvas', viewBox: '0 0 ' + W + ' ' + H, width: String(W), height: String(H), 'aria-hidden': 'true' });
+    svg.style.cssText = 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;pointer-events:none;overflow:visible;';
+    const layer = h('div.map-nodes', { style: { width: W + 'px', height: H + 'px' } }, svg);
     const controls = h('div.map-zoom');
     const scroller = h('div.map-scroll.pz', null, layer, controls);
     const info = h('div.map-info');
@@ -10534,18 +10717,15 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
            depth0 ? h('span.mw-c', null, 'Depth ' + depth0) : null]
         : 'At the dungeon entrance');
     const bossName = (GD.BOSSES.get(run.bossId) || {}).name || 'Boss';
+    const bossDef0 = GD.BOSSES.get(run.bossId);
     const bossPlaque = h('div.map-boss', { 'data-map-boss': '1' },
-      h('img.map-boss-crown', { src: GD.Art.roomIcon('boss', 160), alt: '', draggable: 'false' }),
+      h('img.map-boss-crown', { src: (bossDef0 && bossDef0.sigil === 'iron') ? GD.Art.bossArt(bossDef0, 160, 160) : GD.Art.roomIcon('boss', 160), alt: '', draggable: 'false' }),
       h('div.boss-label.map-boss-name', null, bossName));
     const mapHead = h('div.map-head', { 'data-map-head': '1' }, where, bossPlaque);
     const mapMain = h('div.map-main', null, scroller, info);
     const mapBody = h('div.map-body' + (app.settings()[legendKey] ? '' : '.legend-hidden'), null, mapHead, mapMain);
     root.appendChild(peek ? mapBody : h('div.mapscreen', null, S.runHeader(app), mapBody));
     const nodes = Object.values(map.nodes);
-    const sc = app.pixelRatio;
-    cv.width = Math.round(W * Math.min(2, sc)); cv.height = Math.round(H * Math.min(2, sc)); cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    const ctx = cv.getContext('2d');
-    const k = cv.width / W;
     const visitedEdge = (a, b) => { const i = run.visited.indexOf(a.id); return i >= 0 && run.visited[i + 1] === b.id; };
     let pzRef = null;
     // The map used to repaint this whole canvas (about 3.5 million pixels, with blurred glows) on every frame just to pulse the
@@ -10553,41 +10733,47 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
     // their own small canvas that pulses via CSS opacity, which costs nothing per frame.
     const labelPx = () => { const real = (pzRef ? pzRef.state.z : 1) * (app.stage.classList.contains('phone') && peek ? 1 : app.scale || 1); return Math.max(15, Math.min(34, 11.5 / real)); }; // layer px -> screen px
     const isLive = (n, id) => n.id === run.currentId && avail.indexOf(id) >= 0;
-    const edgeLine = (c, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len; c.beginPath(); c.moveTo(a.x + ux * 34, a.y + uy * 34); c.lineTo(b.x - ux * 34, b.y - uy * 34); c.stroke(); };
+    const edgePts = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len; return { x1: a.x + ux * 34, y1: a.y + uy * 34, x2: b.x - ux * 34, y2: b.y - uy * 34 }; };
+    const uid = peek ? 'Peek' : 'Map';
     const drawPaths = () => {
-      ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, W, H);
-      // floor bands
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      const defs = se('defs', null, svg);
+      const mkGlow = (id, blur) => { const f = se('filter', { id, x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs); se('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: String(blur), result: 'b' }, f); const m = se('feMerge', null, f); se('feMergeNode', { in: 'b' }, m); se('feMergeNode', { in: 'SourceGraphic' }, m); };
+      mkGlow('mapGlowFar' + uid, 2.5); mkGlow('mapGlowVis' + uid, 3); mkGlow('mapGlowLive' + uid, 5);
       for (let f = 0; f < 3; f++) {
         const y0 = TOP + (f * GD.Rooms.FLOOR_ROWS - 0.5) * ROWH, y1 = TOP + ((f + 1) * GD.Rooms.FLOOR_ROWS - 0.5) * ROWH;
-        const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(255,255,255,0.025)'); g.addColorStop(1, 'rgba(0,0,0,0.12)');
-        ctx.fillStyle = g; ctx.fillRect(20, y0, W - 40, y1 - y0);
-        ctx.strokeStyle = 'rgba(215,166,64,0.25)'; ctx.setLineDash([2, 8]); ctx.beginPath(); ctx.moveTo(40, y0); ctx.lineTo(W - 40, y0); ctx.stroke(); ctx.setLineDash([]);
-        const lpx = labelPx();
-        ctx.save(); ctx.translate(26 + lpx / 2, (y0 + y1) / 2); ctx.rotate(-Math.PI / 2); ctx.font = '600 ' + lpx.toFixed(1) + 'px Cinzel, serif'; ctx.fillStyle = 'rgba(215,190,140,0.6)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const gid = 'mapFloor' + uid + f;
+        const gr = se('linearGradient', { id: gid, x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+        se('stop', { offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.025' }, gr);
+        se('stop', { offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }, gr);
+        se('rect', { x: 20, y: y0, width: W - 40, height: y1 - y0, fill: 'url(#' + gid + ')' }, svg);
+        se('line', { x1: 40, y1: y0, x2: W - 40, y2: y0, stroke: 'rgba(215,166,64,0.25)', 'stroke-width': 1, 'stroke-dasharray': '2 8', fill: 'none' }, svg);
+        const lpx = labelPx(), midY = (y0 + y1) / 2, lx = 26 + lpx / 2;
         const fn = (GD.Rooms.FLOOR_NAMES_BY && GD.Rooms.FLOOR_NAMES_BY[run.dungeonId]) || GD.Rooms.FLOOR_NAMES;
-        ctx.fillText('Floor ' + (f + 1) + ' · ' + fn[f], 0, 0); ctx.restore();
+        const tx = se('text', { x: lx, y: midY, fill: 'rgba(215,190,140,0.6)', 'font-family': 'Cinzel, serif', 'font-weight': '600', 'font-size': lpx.toFixed(1), 'text-anchor': 'middle', 'dominant-baseline': 'middle', transform: 'rotate(-90 ' + lx + ' ' + midY + ')' }, svg);
+        tx.textContent = 'Floor ' + (f + 1) + ' · ' + fn[f];
       }
       for (const n of nodes) for (const id of n.next) {
         const m = map.nodes[id], a = pos(n), b = pos(m);
         const vis = visitedEdge(n, m);
         const live = !vis && isLive(n, id);
-        ctx.save();
         const real = (pzRef ? pzRef.state.z : 1) * (app.stage.classList.contains('phone') && peek ? 1 : app.scale || 1);
         const z = Math.max(0.45, real);
         const visW = Math.max(3.6, Math.min(6, 4.2 / z));
         const farW = Math.min(visW - 0.9, Math.max(2.6, Math.min(4.2, 3.1 / z)));
-        ctx.strokeStyle = vis ? 'rgba(255,214,120,0.95)' : live ? 'rgba(255,236,170,0.92)' : 'rgba(210,200,245,0.62)';
-        ctx.lineWidth = vis || live ? visW : farW;
-        if (!vis && !live) { ctx.setLineDash([6, 7]); ctx.shadowColor = 'rgba(190,175,255,0.45)'; ctx.shadowBlur = 5 * k; }
-        if (vis || live) { ctx.shadowColor = '#ffcf6a'; ctx.shadowBlur = (live ? 10 : 6) * k; }
-        edgeLine(ctx, a, b);
-        ctx.restore();
+        const pts = edgePts(a, b);
+        se('line', { x1: pts.x1, y1: pts.y1, x2: pts.x2, y2: pts.y2,
+          stroke: vis ? 'rgba(255,214,120,0.95)' : live ? 'rgba(255,236,170,0.92)' : 'rgba(210,200,245,0.62)',
+          'stroke-width': vis || live ? visW : farW, 'stroke-linecap': 'round', fill: 'none',
+          'stroke-dasharray': (!vis && !live) ? '6 7' : undefined,
+          filter: vis ? 'url(#mapGlowVis' + uid + ')' : live ? 'url(#mapGlowLive' + uid + ')' : 'url(#mapGlowFar' + uid + ')' }, svg);
       }
       // entrance — sit clearly above the first node so the label is not covered
       let minY = TOP;
       for (const n of nodes) minY = Math.min(minY, pos(n).y);
       const e = { x: W / 2, y: Math.max(22, minY - 52) };
-      ctx.font = '600 16px Cinzel, serif'; ctx.fillStyle = 'rgba(230,210,170,0.7)'; ctx.textAlign = 'center'; ctx.fillText('Dungeon Entrance', e.x, e.y);
+      const ent = se('text', { x: e.x, y: e.y, fill: 'rgba(230,210,170,0.7)', 'font-family': 'Cinzel, serif', 'font-weight': '600', 'font-size': '16', 'text-anchor': 'middle' }, svg);
+      ent.textContent = 'Dungeon Entrance';
     };
     for (const n of nodes) {
       const p = pos(n);
@@ -11196,7 +11382,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
           [['Depth reached', run.maxDepth()], ['Rooms cleared', st.rooms], ['Total score', fmt(st.score)], ['Best room', fmt(st.bestRoom)], ['Elites cleared', st.elites], ['Gold earned', fmt(st.goldEarned)], ['Cards gained', st.cardsGained], ['Relics gained', st.relicsGained]].map(([k, v]) => h('div', null, h('small', null, k), h('b', null, String(v))))),
         h('div.end-shards', null, C.shardIcon(), ` +${run.shardsBanked || 0} Soul Shards banked`),
         (run.newUnlocks || []).length ? h('div.end-unlocks', null, h('h3', null, 'Unlocked'), run.newUnlocks.map((u) => h('div', null, app.unlockText ? app.unlockText(u) : u))) : null,
-        h('div.row.center', null, button('Return to menu', () => { app.run = null; app.show('menu'); }, 'primary big'), button('New run', () => { app.run = null; app.show('setup'); }, 'big'))));
+        h('div.row.center', null, button('Main menu', () => { app.run = null; app.show('menu'); }, 'primary', { 'data-end-menu': '1' }), button('New run', () => { app.run = null; app.show('setup'); }, '', { 'data-new-run': '1' }))));
       app.run = null;
       return;
     }
@@ -11316,7 +11502,13 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
           C.bindLongPeek(el, { id: it.id });
           return el;
         }
-        return h('div.utile', null,
+        if (it.kind === 'relic') {
+          const el = C.relicEl(it.id);
+          el.classList.add('unlock-card');
+          if (!el.querySelector('.tag.pool')) el.appendChild(h('span.tag.pool', null, 'Added to future runs'));
+          return el;
+        }
+        return h('div.utile.unlock-card', null,
           h('img.medallion', { src: poolArt(it), alt: '' }),
           h('div.tx', null, h('div.nm', null, poolName(it)), h('div.ds', null, poolDesc(it)),
             h('span.tag.pool', null, 'Added to future runs')));
@@ -11353,8 +11545,8 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
     const refreshActions = () => {
       GD.UI.clear(actionsHost);
       const need = picks.length && !selected;
-      actionsHost.appendChild(button('Return to menu', () => leave(() => app.show('menu')), 'ghost big' + (need ? ' dim' : ''), { 'data-end-menu': '1' }));
-      actionsHost.appendChild(button('New run', () => leave(() => app.show('setup')), 'primary big' + (need ? ' dim' : ''), { 'data-new-run': '1' }));
+      actionsHost.appendChild(button('Main menu', () => leave(() => app.show('menu')), 'ghost' + (need ? ' dim' : ''), { 'data-end-menu': '1' }));
+      actionsHost.appendChild(button('New run', () => leave(() => app.show('setup')), 'primary' + (need ? ' dim' : ''), { 'data-new-run': '1' }));
     };
     renderPicks();
     refreshActions();
@@ -11616,6 +11808,11 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
     app.boardView = view;
     const pal = GD.META.dungeon(run.dungeonId).palette;
     view.palette = pal;
+    const applyStoneSkin = () => {
+      const stg = cfg.stages && cfg.stages[room.stageIndex];
+      view.stoneSkin = (stg && stg.setup && stg.setup.stoneSkin) || (cfg.setup && cfg.setup.stoneSkin) || null;
+    };
+    applyStoneSkin();
     try { view.bombRadius = room.resolveOpts().bombRadius; } catch (e) { /* default 1 */ }
     app.applySettings();
     view.setSnapshot(room.board.snapshot(), true);
@@ -11946,6 +12143,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
       }
       if (cfg.stages) {
         GD.UI.clear(elStage);
+        if (view && view.canvas) applyStoneSkin();
         elStage.appendChild(h('span.stg', null, `Stage ${room.stageIndex + 1}/${cfg.stages.length}`));
         cfg.stages.forEach((s, i) => elStage.appendChild(h('i.spip' + (i < room.stageIndex ? '.done' : i === room.stageIndex ? '.cur' : ''), { tip: s.name + ' — ' + s.desc })));
         const cur = cfg.stages[room.stageIndex];
@@ -12844,7 +13042,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
         row(col(h('h3', null, 'Shops'), P('Spend gold on cards, relics and consumables. You can also pay to upgrade a card or remove a weak one.')),
           col(h('h3', null, 'Events'), P('Strange encounters with choices: gamble gold or health for cards, upgrades or curses. Read the detail under each option.')),
           col(h('h3', null, 'Treasure'), P('A free chest: gold plus a choice of relics. Some hold a sealed vault puzzle for a bonus. Failing it only loses the vault.'))),
-        tip('After a room, pick one of three rewards: click to select, then press Confirm (or Skip). Elite rooms are optional and harder, but give rare rewards.'),
+        tip('After a room, pick one of three rewards: click to select, then press Confirm (or Skip). Elite rooms are optional and harder, but give better odds of rare rewards.'),
       ] },
       { id: 'meta', title: 'Progression', icon: 'crown', build: () => [
         row(col(h('h3', null, 'Soul Shards'),
@@ -13511,7 +13709,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
     if (App.boardView) App.boardView.setSettings({ anim: s.anim, shake: s.shake, symbols: s.gemSymbols, fast: s.fastMode, textScale: App.canvasTextScale() });
   };
   /** UI text scale: the Settings choice (Normal 1 / Large 1.2 / Extra Large 1.4) × a small boost on portrait phones.
-   *  --ts scales small text (≤18px), --tsm scales mid-size text (19–28px) by half as much; big headings stay put. */
+   *  --ts scales body text, --tsm scales mid-size text by half as much, --tsx is the raw setting for phone (already real-px) screens. */
   App.TEXT_SIZES = { normal: 1, large: 1.2, xl: 1.4 };
   App.SMALL_SCREEN_TEXT_BOOST = 1.15; // phones (portrait or landscape): the stage is drawn at under 60% size
   App.textScale = function () {
@@ -13550,7 +13748,7 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
     root.className = 'screen screen-' + name;
     App.screen = name; App.screenArgs = args;
     if ((name === 'room') !== !!App.roomGeom) App.fit(); // the room uses a full-screen stage shape
-    const music = { menu: 'menu', setup: 'menu', collection: 'menu', codex: 'menu', progression: 'menu', stats: 'menu', map: 'map', room: 'room', reward: 'map', shop: 'map', event: 'map', treasure: 'map', end: null };
+    const music = { menu: 'menu', setup: 'menu', collection: 'menu', codex: 'menu', progression: 'menu', stats: 'menu', settings: 'menu', map: 'map', room: 'room', reward: 'map', shop: 'map', event: 'map', treasure: 'map', end: null };
     const pal = App.run && name !== 'menu' && music[name] !== 'menu' ? GD.META.dungeon(App.run.dungeonId).palette : null;
     App.bg.setMode(name === 'menu' ? 'menu' : 'dungeon', pal || { bg1: '#0b0d18', bg2: '#17142a', accent: '#c9a2ff', fog: 'rgba(150,110,255,0.08)' });
     let track = music[name];
