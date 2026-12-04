@@ -538,7 +538,7 @@ body.reduced-anim .btn.confirm-btn.ready { animation: none; }
 #stage {
   --u: 1; --tsx: 1; --px: calc(var(--u) * 1px);
   /* Pinned top-row tokens, shared by the battle title bar and every menu header. */
-  --pin-h: 34; --pin-title: 15; --pin-btn-fs: 13; --pin-btn-pad-x: 11; --pin-btn-w: 65; --pin-radius: 8; --pin-gap: 6; --pin-top: 4; --pin-right: 8;
+  --pin-h: 34; --pin-title: 15; --pin-btn-fs: 14; --pin-btn-pad-x: 11; --pin-btn-w: 65; --pin-radius: 8; --pin-gap: 6; --pin-top: 4; --pin-right: 8;
   --pin-row-h: calc(var(--pin-h) * var(--px));
   --pin-title-fs: calc(var(--pin-title) * var(--px) * var(--tsx, 1));
   --pin-btn-h: calc(var(--pin-h) * var(--px));
@@ -2810,6 +2810,78 @@ label.set[data-text-size-row] select { margin-top: 4px; }
 /* Map paths are SVG (same layer box as the nodes) so they stay aligned in WebKit. */
 svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
 
+/* ---------- v0.5.4 ---------- */
+/* Map paths/bands/labels: HTML in the node layer (no SVG) so paths and nodes share one coordinate system on real iOS. */
+.map-paths { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.mp-band { position: absolute; background: linear-gradient(180deg, rgba(255,255,255,.025), rgba(0,0,0,.12)); }
+.mp-sep { position: absolute; height: 1px; background: repeating-linear-gradient(90deg, rgba(215,166,64,.25) 0 2px, transparent 2px 10px); }
+.mp-floor { position: absolute; writing-mode: vertical-rl; transform: translate(-50%, -50%) rotate(180deg); white-space: nowrap; font-family: Cinzel, serif; font-weight: 600; color: rgba(215,190,140,.6); line-height: 1; }
+.mp-entrance { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-family: Cinzel, serif; font-weight: 600; font-size: 16px; color: rgba(230,210,170,.7); line-height: 1; }
+.mp-edge { position: absolute; display: block; transform-origin: 0 50%; border-radius: 999px; }
+.mp-edge.vis { background: rgba(255,214,120,.95); box-shadow: 0 0 6px rgba(255,214,120,.55); }
+.mp-edge.live { background: rgba(255,236,170,.92); box-shadow: 0 0 10px rgba(255,236,170,.6); }
+.mp-edge.far { --c: rgba(210,200,245,.62); background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 13px); border-radius: 0; filter: drop-shadow(0 0 2.5px rgba(210,200,245,.35)); }
+
+/* Run-end (victory spoils): content scrolls in .end-body; stats + buttons form a flex-pinned footer right after it.
+   Removes the v0.5.3 88px phone padding and the sticky actions (misplaced under phone zoom) that left a ~150px gap. */
+.endscreen.spoils { overflow: hidden; }
+.endscreen.spoils .end-body { display: flex; flex-direction: column; gap: 12px; flex: 0 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.endscreen.spoils .foot { position: relative; bottom: auto; flex: none; }
+.phone .endscreen.spoils .cols { padding-bottom: 0; margin-bottom: 0; }
+.phone .endscreen.spoils .foot { display: flex; margin: 0; padding: 0; background: none; }
+.phone .endscreen.spoils .actions,
+.endscreen.spoils .actions {
+  position: relative; bottom: auto; margin: 0; z-index: auto;
+  padding: 6px 0 calc(4px + env(safe-area-inset-bottom, 0px));
+  background: none; width: 100%;
+}
+.phone .endscreen.spoils .foot .stats { margin: 6px 0 0; }
+
+.endscreen.spoils .foot, .phone .endscreen.spoils .foot { position: relative; bottom: auto; }
+
+.phone .endscreen.spoils .foot { flex-direction: column; gap: 6px; align-items: stretch; }
+.phone .endscreen.spoils .end-body { gap: 6px; }
+
+/* Desktop/landscape run-end: page scrolls as a whole (as before); only phones pin the stats + buttons footer. */
+#stage:not(.phone) .endscreen.spoils { overflow: auto; }
+#stage:not(.phone) .endscreen.spoils .end-body { overflow: visible; flex: 0 0 auto; }
+
+/* Bottom bars on shop / event / treasure / prep / remove-card: no position:sticky (Safari misplaces sticky inside the zoomed phone
+   screens, which put the treasure "Claim relic" bar on top of the relic choices). Each screen is a flex column; the list scrolls; the bar is a flex child. */
+.select-footer, .shopscreen .shop-leave { position: relative; bottom: auto; }
+.shopscreen, .eventscreen, .treasurescreen { display: flex; flex-direction: column; overflow: hidden; }
+.phone .shopscreen, .phone .eventscreen, .phone .treasurescreen { display: flex; flex-direction: column; overflow: hidden; }
+.shopscreen > .runbar, .eventscreen > .runbar, .treasurescreen > .runbar,
+.shopscreen > .shop-head, .shopscreen > .shop-leave { flex: none; }
+.shopscreen > .shop-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.eventscreen > .event-panel, .treasurescreen > .treasure-panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.modal.pick-remove { overflow: hidden; }
+.modal.pick-remove > .pick-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.modal.pick-remove .pick-body > .card-grid, .modal.pick-remove .pick-body > .upg-layout { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.modal.pick-remove .pick-footer { position: relative; bottom: auto; flex: none; }
+/* Setup: page = pinned top bar + scrolling options + pinned Begin row (flex, not sticky). */
+.page.setupscreen { display: flex; flex-direction: column; overflow: hidden; }
+.phone .page.setupscreen { display: flex; flex-direction: column; overflow: hidden; }
+.page.setupscreen > .topbar { flex: none; }
+.page.setupscreen > .setup { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.page.setupscreen > section.begin-row { flex: none; }
+.phone .setupscreen > section.begin-row { position: relative; bottom: auto; display: flex; align-items: center; gap: 10px; margin: 0 -12px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(10,8,22,0) 0, rgba(10,8,22,.94) 22%); }
+.event-peek { width: min(320px, 80vw); padding: 18px 20px; border-radius: 14px; background: linear-gradient(180deg, #1d1929, #0f0d16); border: 1px solid var(--gold); box-shadow: 0 16px 40px rgba(0,0,0,.6); text-align: center; }
+.event-peek b { display: block; font-family: Cinzel, serif; font-size: 20px; color: var(--gold-l); margin-bottom: 8px; }
+.event-peek p { margin: 0; font-size: 17px; line-height: 1.35; color: #e8e0d0; }
+/* Fullscreen CSS fallback (browsers without a working Fullscreen API, e.g. Tesla): fill the visual viewport. */
+html.immersive, html.immersive body { width: var(--vvw, 100vw); height: var(--vvh, 100dvh); overflow: hidden; }
+html.immersive body { position: fixed; left: 0; top: 0; }
+/* Menu pages (Settings, Statistics, Collection, Codex, How to Play, Progression): the top bar is a flex-pinned header and only the
+   body scrolls, so a tap on Back cannot make a sticky header jump (iOS scroll glitch under the zoomed phone pages). */
+.page { display: flex; flex-direction: column; overflow: hidden; }
+.phone #screen .page { display: flex; flex-direction: column; overflow: hidden; }
+.page > .topbar { position: relative; top: auto; flex: none; }
+.page > *:not(.topbar) { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.page > .tabs { flex: none; overflow: visible; }
+/* Remove-card picker: footer sits inside the modal (old sticky offsets used negative margins that pushed it past the bottom edge). */
+.modal.pick-remove .pick-footer, .phone .modal.pick-remove .pick-footer { margin-top: 8px; margin-bottom: 0; }
+
 </style>
 </head>
 <body>
@@ -2882,7 +2954,7 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
 /* GEM DUNGEON — small shared helpers. */
 (function () {
   const GD = (globalThis.GD = globalThis.GD || {});
-  GD.VERSION = '0.5.3';
+  GD.VERSION = '0.5.4';
   const U = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   U.lerp = (a, b, t) => a + (b - a) * t;
@@ -3378,7 +3450,7 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
     ice: { name: 'Frozen Gem', desc: 'Cannot be swapped and does not fall. A match on or next to it thaws the ice.' },
     lock: { name: 'Locked Gem', desc: 'Sealed by a two-hit lock. The gem itself must be matched or blasted.' },
     chain: { name: 'Chained Gem', desc: 'Falls normally but cannot be swapped. Match it to break the chain.' },
-    corrupt: { name: 'Spreading Corruption', desc: 'Destroy gems on corruption to purge it. Spreads after any move that purges none.' },
+    corrupt: { name: 'Spreading Corruption', desc: 'Destroy gems on corruption to purge it. Spreads after any move that purges none. Gems destroyed on corruption score no points themselves; other gems in the same chain or cascade score normally.' },
     lava: { name: 'Lava Tile', desc: 'Matches touching lava give no energy. Lava erupts periodically, spreading and scorching gems. Destroy gems on it to cool it.' },
     rune: { name: 'Rune Seal', desc: 'Objective marker. Match the gem resting on it to clear the seal. Blasts and cards cannot clear it unless they are Runebreaker.' },
   };
@@ -3572,7 +3644,7 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
     const rng = board.rng;
     const ga = board.gem(a[0], a[1]), gb = board.gem(b[0], b[1]);
     const res = { hits: [], blasts: [], removed: [], converted: [], name: '' };
-    const remove = (p) => { const x = board.cells[p[0]][p[1]]; if (x.gem) { res.removed.push({ r: p[0], c: p[1], id: x.gem.id, colour: x.gem.color, special: x.gem.special }); x.gem = null; } };
+    const remove = (p) => { const x = board.cells[p[0]][p[1]]; if (x.gem) { res.removed.push({ r: p[0], c: p[1], id: x.gem.id, colour: x.gem.color, special: x.gem.special, onCorrupt: x.floor === 'corrupt' }); x.gem = null; } };
     const hit = (r, c) => { if (board.inBounds(r, c)) res.hits.push({ r, c, source: 'blast' }); };
     const sa = ga.special, sb = gb.special;
     const center = b;
@@ -3654,7 +3726,7 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
       }
     }
     if (input.combo) {
-      for (const rm of input.combo.removed) wave.destroyed.push({ r: rm.r, c: rm.c, id: rm.id, colour: rm.colour, special: rm.special, source: 'blast', combo: true });
+      for (const rm of input.combo.removed) wave.destroyed.push({ r: rm.r, c: rm.c, id: rm.id, colour: rm.colour, special: rm.special, source: 'blast', combo: true, onCorrupt: !!rm.onCorrupt });
       wave.blasts.push(...input.combo.blasts);
     }
     for (const h of input.hits || []) queue.push(h);
@@ -3690,7 +3762,7 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
       if (createdMap.has(k)) continue;
       x.gem = null;
       const rec = { r: h.r, c: h.c, id: g.id, colour: g.color, special: g.special, wild: g.wild, source: h.source,
-        matchColour: h.colour, onLava: x.floor === 'lava', frost: !!g.frost };
+        matchColour: h.colour, onLava: x.floor === 'lava', onCorrupt: x.floor === 'corrupt', frost: !!g.frost };
       wave.destroyed.push(rec);
       if (x.floor) { wave.floorsCleared.push({ r: h.r, c: h.c, type: x.floor }); x.floor = null; }
       // Rune seals are objective pieces: only matches (or effects marked Runebreaker) clear them. Blasts and cards are shielded.
@@ -3946,6 +4018,8 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
   /** GLOBAL CARD COST TUNING — every active card's listed base cost (below) is multiplied by COST_MULT
    *  (rounded, min 1), then by the run difficulty's cardCostMult (rounded up per colour). Change this one number to retune. */
   const COST_MULT = 2.25; // tuned for per-match energy (3-match 1 / 4-match 2 / 5+ 3): ~2–3 casts per room on Normal
+  // v0.5.4: ~10% base card cost cut on every difficulty. Applied to the listed (rounded) cost so the cut is even across difficulties.
+  const COST_CUT = 0.9;
   const ACTIVE = [
     { id: 'ember', name: 'Ember', rarity: 'common', cost: [{ R: 2 }, { R: 2 }], target: 'cell', art: { motif: 'flame', hue: R },
       desc: (l) => l ? 'Burn a cross of 9 cells (2 in each direction) around a selected cell.' : 'Burn a selected cell and its 4 neighbours.',
@@ -4208,12 +4282,12 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
 
   GD.CARDS = { ACTIVE, PASSIVE, ALL, BY_ID,
     get: (id) => BY_ID[id],
-    COST_MULT, difficultyMult: 1,
+    COST_MULT, COST_CUT, difficultyMult: 1,
     /** Effective energy cost: base × COST_MULT (rounded) × difficulty multiplier (rounded up). m defaults to the current run's difficulty. */
     cost: (inst, m) => {
       const d = BY_ID[inst.id]; const base = d.cost ? d.cost[inst.level ? 1 : 0] : {};
       const dm = m != null ? m : GD.CARDS.difficultyMult || 1, out = {};
-      for (const k in base) { const v = Math.max(1, Math.round(base[k] * GD.CARDS.COST_MULT)); out[k] = dm > 1 ? Math.ceil(v * dm - 1e-9) : v; }
+      for (const k in base) { const v = Math.max(1, Math.round(Math.max(1, Math.round(base[k] * GD.CARDS.COST_MULT)) * GD.CARDS.COST_CUT)); out[k] = dm > 1 ? Math.ceil(v * dm - 1e-9) : v; }
       return out;
     },
     /** Runebreaker effects can clear rune seals (objective pieces that ignore other cards and blasts). */
@@ -4381,7 +4455,7 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
     { id: 'crystal', name: 'The Iron Keep', boss: 'crystal_king', palette: { bg1: '#12100e', bg2: '#1c1914', accent: '#c9b896', fog: 'rgba(180,160,120,0.08)' }, unlock: null },
     { id: 'frost', name: 'The Frozen Halls', boss: 'frost_matriarch', palette: { bg1: '#09131d', bg2: '#13283a', accent: '#bfe8ff', fog: 'rgba(190,230,255,0.08)' }, unlock: { boss: 'crystal_king', text: 'Defeat the Iron Warden' } },
     { id: 'forge', name: 'The Molten Forge', boss: 'infernal_warden', palette: { bg1: '#140a08', bg2: '#2a120c', accent: '#ff9a4a', fog: 'rgba(255,120,60,0.07)' }, unlock: { boss: 'frost_matriarch', text: 'Defeat the Frost Matriarch' } },
-    { id: 'void', name: 'The Void Spire', boss: 'void_architect', palette: { bg1: '#0c0814', bg2: '#1d1230', accent: '#c58bff', fog: 'rgba(180,120,255,0.08)' }, unlock: { boss: 'infernal_warden', text: 'Defeat the Infernal Warden' } },
+    { id: 'void', name: 'The Void Spire', boss: 'void_architect', palette: { bg1: '#0c0814', bg2: '#1d1230', accent: '#c58bff', fog: 'rgba(180,120,255,0.08)' }, unlock: { boss: 'infernal_warden', text: 'Defeat the Infernal Overlord' } },
   ];
 
   const DIFFICULTIES = [
@@ -4400,7 +4474,7 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
     { kind: 'card', id: 'volatile_core', req: { type: 'depth', n: 10 }, text: 'Reach the third floor' },
     { kind: 'card', id: 'philosophers_stone', req: { type: 'boss', id: 'crystal_king' }, text: 'Defeat the Iron Warden' },
     { kind: 'card', id: 'heart_of_mountain', req: { type: 'boss', id: 'frost_matriarch' }, text: 'Defeat the Frost Matriarch' },
-    { kind: 'card', id: 'crown_of_facets', req: { type: 'boss', id: 'infernal_warden' }, text: 'Defeat the Infernal Warden' },
+    { kind: 'card', id: 'crown_of_facets', req: { type: 'boss', id: 'infernal_warden' }, text: 'Defeat the Infernal Overlord' },
     { kind: 'card', id: 'void_collapse', req: { type: 'boss', id: 'void_architect' }, text: 'Defeat the Void Architect' },
     { kind: 'relic', id: 'storm_conduit', req: { type: 'rooms', n: 15 }, text: 'Complete 15 rooms' },
     { kind: 'relic', id: 'prism_lens', req: { type: 'specials', n: 60 }, text: 'Create 60 special gems' },
@@ -4469,7 +4543,7 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
           setup: { cells: core(4), ice: 8 }, objectives: [{ type: 'core', text: 'Shatter the Frozen Heart' }],
           actions: [{ type: 'freeze', every: 3, n: 3, max: 14, text: 'Blizzard!' }] },
       ] },
-    { id: 'infernal_warden', taunts: ["The forge hungers.", "Slag and ash — that is all you are!", "BURN IN MY FURNACE!"], lastWords: "The fires… go… out…", gloat: "Into the furnace with you.", name: 'The Infernal Warden', title: 'Keeper of the Molten Forge', hue: 0, sigil: 'flame',
+    { id: 'infernal_warden', taunts: ["The forge hungers.", "Slag and ash — that is all you are!", "BURN IN MY FURNACE!"], lastWords: "The fires… go… out…", gloat: "Into the furnace with you.", name: 'The Infernal Overlord', title: 'Keeper of the Molten Forge', hue: 0, sigil: 'flame',
       intro: 'Rivers of lava pour from his forge. Cool the flows, clear the slag, and quench the furnace before it consumes everything.',
       reward: { legacy: 'legacy_inferno', relic: 'dragons_heart' },
       stages: [
@@ -5022,7 +5096,8 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
       let pts = 0;
       const blastGems = [0, 0, 0, 0, 0], lavaCells = new Set();
       for (const d of wave.destroyed) {
-        pts += SCORE[d.source] != null ? SCORE[d.source] : 40;
+        // v0.5.4: a gem standing on corruption scores nothing itself; the other gems in the same chain/cascade score normally.
+        if (!d.onCorrupt) pts += SCORE[d.source] != null ? SCORE[d.source] : 40;
         const colour = d.source === 'match' && d.matchColour != null ? d.matchColour : d.colour;
         if (colour >= 0) this.counters.collected[colour]++;
         this.counters.gemsDestroyed++;
@@ -5998,7 +6073,7 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
     eventPick(uid) {
       if (this.phase !== 'event' || !this.pending.pick) return false;
       const mode = this.pending.pick; let ok = false, text = '';
-      if (mode === 'remove') { const c = this.findCard(uid); ok = this.allCards().length > 1 && this.removeCard(uid); if (ok) text = `${GD.CARDS.get(c.id).name} was removed.`; }
+      if (mode === 'remove') { const c = this.findCard(uid); ok = this.allCards().length > 1 && this.removeCard(uid); if (ok) text = `${GD.CARDS.get(c.id).name} was removed from your deck.`; }
       if (mode === 'upgrade') { ok = this.upgradeCard(uid); if (ok) text = `${GD.CARDS.get(this.findCard(uid).id).name} was upgraded.`; }
       if (mode === 'duplicate') { const n = this.duplicateCard(uid); ok = !!n; if (ok) text = `${GD.CARDS.get(n.id).name} was duplicated.`; }
       if (mode === 'transform') { const n = this.transformCard(uid); ok = !!n; if (ok) text = `It became ${GD.CARDS.get(n.id).name}.`; }
@@ -9483,6 +9558,22 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
       if (!list.length) { if (done) done(); return; }
       const g = list.shift();
       const inst = g.inst || g;
+      // v0.5.4: relics and consumables obtained from events are revealed too (same large reveal popup).
+      if ((g.kind === 'relic' && GD.RELICS.get(g.id)) || (g.kind === 'consumable' && GD.CONSUMABLES.get(g.id))) {
+        const isRelic = g.kind === 'relic';
+        const idef = isRelic ? GD.RELICS.get(g.id) : GD.CONSUMABLES.get(g.id);
+        const tgt = !isRelic && idef.target && idef.target !== 'none' ? ((GD.Comp.TARGET_TEXT && GD.Comp.TARGET_TEXT[idef.target]) || ('Target a ' + idef.target)) : 'Instant';
+        const iel = GD.Comp.itemCardEl(isRelic
+          ? { kind: 'relic', rarity: idef.rarity, art: GD.Art.relicArt(idef, 256), name: idef.name, kindLabel: 'Relic', desc: idef.desc, footer: 'Relic' }
+          : { kind: 'consumable', art: GD.Art.icon(idef.icon, idef.hue, 256), name: idef.name, kindLabel: 'Consumable', desc: idef.desc, footer: tgt });
+        iel.style.pointerEvents = 'none'; iel.style.cursor = 'default';
+        const im = UI.modal(h('div.card-reveal', null,
+          h('p.muted.center', null, isRelic ? 'Relic obtained' : 'Consumable obtained'),
+          h('div.row.center', null, iel),
+          h('div.row.center', null, UI.button('Continue', () => { im.close(); next(); }, 'primary', { 'data-reveal-continue': '1' }))),
+          { title: idef.name, noClose: true, cls: 'reveal-modal' });
+        return;
+      }
       const def = GD.CARDS.get(inst.id || inst); if (!def) { next(); return; }
       const card = Object.assign({ id: def.id, level: inst.level || 0 }, inst.id ? inst : { id: def.id });
       const el = GD.Comp.cardEl(card, { showUpgrade: false, text: true });
@@ -9889,6 +9980,10 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
     if (inst && inst.kind === 'relic') return C.peekRelic(inst.id, opts);
     if (inst && inst.kind === 'consumable') return C.peekConsumable(inst.id, opts);
     if (inst && inst.kind === 'legacy') return C.peekLegacy(inst.id, opts);
+    if (inst && inst.kind === 'eventChoice') {
+      // v0.5.4: long-press on any event option shows that option's title and detail, enlarged.
+      return C.peekNode(h('div.event-peek', { 'data-event-peek': '1' }, h('b', null, inst.label || ''), h('p', null, inst.detail || '')), opts);
+    }
     const def = GD.CARDS.get(inst.id);
     const stage = opts.host || document.getElementById('stage') || document.body;
     const scrim = h('div.rs-peek-scrim');
@@ -10286,7 +10381,7 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
     let mTitle = title, subLine = null;
     if (phone && opts.preview === 'upgrade') { mTitle = count > 1 ? `Upgrade ${count} cards` : 'Upgrade a card'; subLine = 'Lasts for the rest of this run'; }
     if (phone && prevPanel) prevPanel.firstChild.textContent = 'Tap a card to compare it with its upgrade.';
-    m = GD.UI.modal(h('div', null, subLine ? h('p.center.pick-sub', null, subLine) : null, opts.text ? h('p.center', null, opts.text) : null, prevPanel ? h('div.upg-layout', null, grid, prevPanel) : grid, h('div.row.center.pick-footer', null, counter, confirmBtn)), { title: mTitle, wide: true, noClose: opts.noClose, onClose: opts.onCancel, cls: (isRemove ? 'pick-remove' : '') });
+    m = GD.UI.modal(h('div.pick-body', null, subLine ? h('p.center.pick-sub', null, subLine) : null, opts.text ? h('p.center', null, opts.text) : null, prevPanel ? h('div.upg-layout', null, grid, prevPanel) : grid, h('div.row.center.pick-footer', null, counter, confirmBtn)), { title: mTitle, wide: true, noClose: opts.noClose, onClose: opts.onCancel, cls: (isRemove ? 'pick-remove' : '') });
     return m;
   };
   C.stars = (tier, max) => h('div.stars', null, Array.from({ length: max || 3 }, (_, i) => h('span.star' + (i <= tier ? '.on' : ''))));
@@ -10490,6 +10585,9 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
       body.appendChild(h('section.row.begin-row', null,
         button('Begin the Descent', () => app.newRun({ seed: sel.seed || undefined, dungeonId: sel.dungeonId, difficulty: sel.difficulty, deckId: sel.deckId, legacies: sel.legacies,
           reserveColour: sel.reserveColour, extraCard: sel.extraCard, startRelic: sel.startRelic }), 'primary big')));
+      // v0.5.4: the Begin row is a flex-pinned footer of the setup page (no sticky under phone zoom).
+      const beginRow = body.querySelector('section.begin-row');
+      if (beginRow && pageEl) { for (const old of pageEl.querySelectorAll(':scope > section.begin-row')) old.remove(); pageEl.appendChild(beginRow); }
       body.scrollTop = yBody; if (pageEl) pageEl.scrollTop = yPage;
     };
     render();
@@ -10634,7 +10732,7 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
       h('label.set', { 'data-text-size-row': '1' }, h('span', null, 'Text size', h('small.set-note', null, 'Larger sizes may crowd some screens.')), h('select', { 'data-setting': 'textSize', onchange: (e) => { set('textSize', e.target.value); if (app.onResize) app.onResize(); } },
         ...[['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra Large']].map(([v, l]) => h('option', { value: v, selected: (s.textSize || 'normal') === v ? true : null }, l)))),
       toggle('fastMode', 'Fast animations', 'Speeds up board animations'),
-      (app.canFullscreen && app.canFullscreen() ? h('label.set', { tip: 'Fill the screen (useful in browsers without their own fullscreen control)', 'data-fullscreen-toggle': '1' }, h('span', null, 'Fullscreen'), h('input', { type: 'checkbox', checked: !!(document.fullscreenElement || document.webkitFullscreenElement) ? true : null, onchange: () => app.toggleFullscreen && app.toggleFullscreen() })) : null),
+      (app.canFullscreen && app.canFullscreen() ? h('label.set', { tip: 'Fill the screen (useful in browsers without their own fullscreen control)', 'data-fullscreen-toggle': '1' }, h('span', null, 'Fullscreen'), h('input', { type: 'checkbox', checked: ((app.isFullscreen && app.isFullscreen()) || app._immersive) ? true : null, onchange: () => app.toggleFullscreen && app.toggleFullscreen() })) : null),
       toggle('shake', 'Screen shake'), toggle('gemSymbols', 'Gem symbols (colour-blind aid)', 'Draws a distinct symbol inside each gem type'),
       toggle('highContrast', 'High-contrast interface'), toggle('hints', 'Show move hints when idle'),
       h('div.row.center', null,
@@ -10699,11 +10797,11 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
     const ROWH = 118, LANEW = 150, TOP = 120, W = 1180;
     const H = TOP + (map.rows + 1) * ROWH + 40;
     const pos = (n) => ({ x: (W - (map.lanes - 1) * LANEW) / 2 + (n.col + (n.type === 'boss' ? 0 : n.jx || 0)) * LANEW, y: TOP + (n.row + (n.type === 'boss' ? 0 : n.jy || 0)) * ROWH });
-    const svgNS = 'http://www.w3.org/2000/svg';
-    const se = (name, attrs, parent) => { const el = document.createElementNS(svgNS, name); if (attrs) for (const k of Object.keys(attrs)) if (attrs[k] != null && attrs[k] !== '') el.setAttribute(k, String(attrs[k])); if (parent) parent.appendChild(el); return el; };
-    const svg = se('svg', { class: 'map-canvas', viewBox: '0 0 ' + W + ' ' + H, width: String(W), height: String(H), 'aria-hidden': 'true' });
-    svg.style.cssText = 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;pointer-events:none;overflow:visible;';
-    const layer = h('div.map-nodes', { style: { width: W + 'px', height: H + 'px' } }, svg);
+    // v0.5.4: paths, floor bands and floor labels are plain HTML elements in the same .map-nodes layer as the node buttons.
+    // (An SVG here was laid out separately from the HTML nodes under the nested stage/pan-zoom transforms on real iOS, so paths
+    // drifted off the nodes further down the map.)
+    const paths = h('div.map-paths', { 'aria-hidden': 'true' });
+    const layer = h('div.map-nodes', { style: { width: W + 'px', height: H + 'px' } }, paths);
     const controls = h('div.map-zoom');
     const scroller = h('div.map-scroll.pz', null, layer, controls);
     const info = h('div.map-info');
@@ -10731,27 +10829,20 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
     // The map used to repaint this whole canvas (about 3.5 million pixels, with blurred glows) on every frame just to pulse the
     // reachable paths. It is now painted once (and again only if the label size changes with zoom); the reachable paths live on
     // their own small canvas that pulses via CSS opacity, which costs nothing per frame.
-    const labelPx = () => { const real = (pzRef ? pzRef.state.z : 1) * (app.stage.classList.contains('phone') && peek ? 1 : app.scale || 1); return Math.max(15, Math.min(34, 11.5 / real)); }; // layer px -> screen px
+    const labelPx = () => { const real = (pzRef ? pzRef.state.z : 1) * (app.stage.classList.contains('phone') && peek ? 1 : app.scale || 1); return Math.max(15, Math.min(64, 16.5 / real)); }; // layer px -> screen px (v0.5.4: floor labels >= 14px on screen)
     const isLive = (n, id) => n.id === run.currentId && avail.indexOf(id) >= 0;
     const edgePts = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len; return { x1: a.x + ux * 34, y1: a.y + uy * 34, x2: b.x - ux * 34, y2: b.y - uy * 34 }; };
     const uid = peek ? 'Peek' : 'Map';
     const drawPaths = () => {
-      while (svg.firstChild) svg.removeChild(svg.firstChild);
-      const defs = se('defs', null, svg);
-      const mkGlow = (id, blur) => { const f = se('filter', { id, x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs); se('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: String(blur), result: 'b' }, f); const m = se('feMerge', null, f); se('feMergeNode', { in: 'b' }, m); se('feMergeNode', { in: 'SourceGraphic' }, m); };
-      mkGlow('mapGlowFar' + uid, 2.5); mkGlow('mapGlowVis' + uid, 3); mkGlow('mapGlowLive' + uid, 5);
+      GD.UI.clear(paths);
       for (let f = 0; f < 3; f++) {
         const y0 = TOP + (f * GD.Rooms.FLOOR_ROWS - 0.5) * ROWH, y1 = TOP + ((f + 1) * GD.Rooms.FLOOR_ROWS - 0.5) * ROWH;
-        const gid = 'mapFloor' + uid + f;
-        const gr = se('linearGradient', { id: gid, x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
-        se('stop', { offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.025' }, gr);
-        se('stop', { offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }, gr);
-        se('rect', { x: 20, y: y0, width: W - 40, height: y1 - y0, fill: 'url(#' + gid + ')' }, svg);
-        se('line', { x1: 40, y1: y0, x2: W - 40, y2: y0, stroke: 'rgba(215,166,64,0.25)', 'stroke-width': 1, 'stroke-dasharray': '2 8', fill: 'none' }, svg);
+        paths.appendChild(h('div.mp-band', { style: { left: '20px', top: y0 + 'px', width: (W - 40) + 'px', height: (y1 - y0) + 'px' } }));
+        paths.appendChild(h('div.mp-sep', { style: { left: '40px', top: y0 + 'px', width: (W - 80) + 'px' } }));
         const lpx = labelPx(), midY = (y0 + y1) / 2, lx = 26 + lpx / 2;
         const fn = (GD.Rooms.FLOOR_NAMES_BY && GD.Rooms.FLOOR_NAMES_BY[run.dungeonId]) || GD.Rooms.FLOOR_NAMES;
-        const tx = se('text', { x: lx, y: midY, fill: 'rgba(215,190,140,0.6)', 'font-family': 'Cinzel, serif', 'font-weight': '600', 'font-size': lpx.toFixed(1), 'text-anchor': 'middle', 'dominant-baseline': 'middle', transform: 'rotate(-90 ' + lx + ' ' + midY + ')' }, svg);
-        tx.textContent = 'Floor ' + (f + 1) + ' · ' + fn[f];
+        const tx = h('div.mp-floor', { style: { left: lx + 'px', top: midY + 'px', fontSize: lpx.toFixed(1) + 'px' } }, 'Floor ' + (f + 1) + ' \u00b7 ' + fn[f]);
+        paths.appendChild(tx);
       }
       for (const n of nodes) for (const id of n.next) {
         const m = map.nodes[id], a = pos(n), b = pos(m);
@@ -10762,18 +10853,19 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
         const visW = Math.max(3.6, Math.min(6, 4.2 / z));
         const farW = Math.min(visW - 0.9, Math.max(2.6, Math.min(4.2, 3.1 / z)));
         const pts = edgePts(a, b);
-        se('line', { x1: pts.x1, y1: pts.y1, x2: pts.x2, y2: pts.y2,
-          stroke: vis ? 'rgba(255,214,120,0.95)' : live ? 'rgba(255,236,170,0.92)' : 'rgba(210,200,245,0.62)',
-          'stroke-width': vis || live ? visW : farW, 'stroke-linecap': 'round', fill: 'none',
-          'stroke-dasharray': (!vis && !live) ? '6 7' : undefined,
-          filter: vis ? 'url(#mapGlowVis' + uid + ')' : live ? 'url(#mapGlowLive' + uid + ')' : 'url(#mapGlowFar' + uid + ')' }, svg);
+        const len = Math.hypot(pts.x2 - pts.x1, pts.y2 - pts.y1), ang = Math.atan2(pts.y2 - pts.y1, pts.x2 - pts.x1) * 180 / Math.PI;
+        const sw = vis || live ? visW : farW;
+        const kind = vis ? 'vis' : live ? 'live' : 'far';
+        const el = h('i.mp-edge.' + kind, { 'data-edge': n.id + '>' + id, 'data-from': n.id, 'data-to': id,
+          'data-x1': pts.x1.toFixed(2), 'data-y1': pts.y1.toFixed(2), 'data-x2': pts.x2.toFixed(2), 'data-y2': pts.y2.toFixed(2),
+          style: { left: pts.x1 + 'px', top: (pts.y1 - sw / 2) + 'px', width: len + 'px', height: sw + 'px', transform: 'rotate(' + ang.toFixed(3) + 'deg)' } });
+        paths.appendChild(el);
       }
       // entrance — sit clearly above the first node so the label is not covered
       let minY = TOP;
       for (const n of nodes) minY = Math.min(minY, pos(n).y);
       const e = { x: W / 2, y: Math.max(22, minY - 52) };
-      const ent = se('text', { x: e.x, y: e.y, fill: 'rgba(230,210,170,0.7)', 'font-family': 'Cinzel, serif', 'font-weight': '600', 'font-size': '16', 'text-anchor': 'middle' }, svg);
-      ent.textContent = 'Dungeon Entrance';
+      paths.appendChild(h('div.mp-entrance', { style: { left: e.x + 'px', top: e.y + 'px', fontSize: labelPx().toFixed(1) + 'px' } }, 'Dungeon Entrance'));
     };
     for (const n of nodes) {
       const p = pos(n);
@@ -11314,7 +11406,9 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
             const show = gained.filter((g) => g && (g.kind === 'card' || g.inst || g.id));
             if (show.length) GD.UI.revealCards(show);
           }, 'choice' + (ok ? '' : ' disabled'), { 'data-choice': i });
+          // Long-press works on every event option: curse choices peek the curse card, all others show the option's detail.
           if (ch.peek && (ch.peek.id || ch.peek.kind)) C.bindLongPeek(btn, ch.peek);
+          else C.bindLongPeek(btn, { kind: 'eventChoice', id: 'choice' + i, label: ch.label, detail: ch.detail || '' });
           return btn;
         })));
       } else {
@@ -11552,8 +11646,10 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
     refreshActions();
 
     const endCols = h('div.cols' + (unlocksPanel ? '' : '.solo'), null, ledgerPanel, unlocksPanel);
-    if (picks.length) scr.append(endCols, picksWrap, h('footer.foot', null, h('div.stats.end-stats', null, ...shownStats.map(([k, v]) => h('div.stat', null, h('small', null, k), h('b', null, String(v))))), actionsHost));
-    else scr.append(endCols, h('footer.foot', null, h('div.stats.end-stats', null, ...shownStats.map(([k, v]) => h('div.stat', null, h('small', null, k), h('b', null, String(v))))), actionsHost));
+    const endBody = h('div.end-body', null, endCols);
+    if (picks.length) endBody.appendChild(picksWrap);
+    if (picks.length) scr.append(endBody, h('footer.foot', null, h('div.stats.end-stats', null, ...shownStats.map(([k, v]) => h('div.stat', null, h('small', null, k), h('b', null, String(v))))), actionsHost));
+    else scr.append(endBody, h('footer.foot', null, h('div.stats.end-stats', null, ...shownStats.map(([k, v]) => h('div.stat', null, h('small', null, k), h('b', null, String(v))))), actionsHost));
     root.appendChild(scr);
     const totalLn = scr.querySelector('.ln.total');
     if (totalLn && receipt.total) {
@@ -12937,7 +13033,7 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
     ice: 'The gem cannot move. Match on or next to it to thaw it.',
     chain: 'It still falls but cannot be swapped. Match it (or blast it) to snap the chain.',
     lock: 'Two-hit seal on the gem. The gem itself must be matched or blasted.',
-    corrupt: 'Glowing magenta cells with dark veins (the gem on it looks drained). Destroy gems standing on it to purge it. If a move purges none, it spreads.',
+    corrupt: 'Glowing magenta cells with dark veins (the gem on it looks drained). Destroy gems standing on it to purge it. If a move purges none, it spreads. A gem destroyed while standing on corruption scores no points itself; the other gems in the same chain or cascade still score normally.',
     lava: 'Matches touching lava give no energy, and lava erupts now and then. Destroy gems on it to cool it.',
     rune: 'Match the gem resting on a rune to clear the seal. Runes are objective pieces: special-gem blasts and cards bounce off them (a blue ward flashes) unless the effect says Runebreaker, such as Chisel+, Sigil Breaker or Runebreaker\u2019s Seal.',
     core: 'Boss heart. Damage it with adjacent matches, blasts (2 damage) and card effects.',
@@ -13679,25 +13775,65 @@ svg.map-canvas { display: block; overflow: visible; pointer-events: none; }
   /** Keep displayed card costs in line with the active run's difficulty. */
   App.syncDifficulty = function () { const d = App.run ? GD.META.difficulty(App.run.difficulty) : null; GD.CARDS.difficultyMult = d && d.cardCostMult ? d.cardCostMult : 1; };
   App.settings = () => App.profile.settings;
+  App.isIOS = function () {
+    const ua = navigator.userAgent || '';
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  };
+  App.isTesla = function () { return /Tesla/i.test(navigator.userAgent || '') || /QtCarBrowser/i.test(navigator.userAgent || ''); };
   App.canFullscreen = function () {
+    if (App.isIOS()) return false; // iPhone/iPad: no Fullscreen API, hide the toggle
     const el = document.documentElement;
     const en = document.fullscreenEnabled || document.webkitFullscreenEnabled;
-    const req = el && (el.requestFullscreen || el.webkitRequestFullscreen);
-    const ua = navigator.userAgent || '';
-    const iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    return !!(en && req) && !iOS;
+    const req = el && (el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen);
+    if (App.isTesla()) return true; // Tesla: show the toggle; fallbacks handle browsers without the API
+    return !!(en && req);
+  };
+  App.isFullscreen = function () { return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement); };
+  /** CSS immersive fallback: fixed to the visual viewport so the page fills the visible area (used when the Fullscreen API is missing or refused). */
+  App.setImmersive = function (on) {
+    document.documentElement.classList.toggle('immersive', !!on);
+    App._immersive = !!on;
+    const sync = () => {
+      const vv = window.visualViewport;
+      document.documentElement.style.setProperty('--vvh', ((vv && vv.height) || window.innerHeight) + 'px');
+      document.documentElement.style.setProperty('--vvw', ((vv && vv.width) || window.innerWidth) + 'px');
+    };
+    sync();
+    if (on && !App._vvBound) {
+      App._vvBound = true;
+      window.addEventListener('resize', sync);
+      if (window.visualViewport) { window.visualViewport.addEventListener('resize', sync); window.visualViewport.addEventListener('scroll', sync); }
+    }
+    if (App.onResize) setTimeout(() => App.onResize(), 60);
+  };
+  /** Tesla-only last resort: Tesla's browser opens pages reached through a YouTube redirect in its fullscreen Theater view. */
+  App.teslaYouTubeFullscreen = function () {
+    if (!App.isTesla()) return false;
+    const href = location.href.split('#')[0];
+    if (!/^https?:/i.test(href)) return false;
+    try { location.href = 'https://www.youtube.com/redirect?q=' + encodeURIComponent(href); return true; } catch (_) { return false; }
   };
   App.toggleFullscreen = function () {
     if (!App.canFullscreen()) return;
     const root = document.documentElement;
-    const cur = document.fullscreenElement || document.webkitFullscreenElement;
-    if (!cur) {
-      const fn = root.requestFullscreen || root.webkitRequestFullscreen;
-      if (fn) try { fn.call(root); } catch (_) { /* ignore */ }
-    } else {
-      const fn = document.exitFullscreen || document.webkitExitFullscreen;
-      if (fn) try { fn.call(document); } catch (_) { /* ignore */ }
+    if (App.isFullscreen()) {
+      const fn = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+      if (fn) try { const r = fn.call(document); if (r && r.catch) r.catch(() => {}); } catch (_) { /* ignore */ }
+      return;
     }
+    if (App._immersive) { App.setImmersive(false); return; }
+    const fn = root.requestFullscreen || root.webkitRequestFullscreen || root.mozRequestFullScreen || root.msRequestFullscreen;
+    const fallback = () => {
+      App.setImmersive(true);
+      // Tesla-only last resort: no Fullscreen API at all -> reload through a YouTube redirect, which Tesla opens in its fullscreen Theater view.
+      if (!fn) App.teslaYouTubeFullscreen();
+    };
+    if (!fn) { fallback(); return; }
+    try {
+      const r = fn.call(root);
+      if (r && r.then) r.then(() => { setTimeout(() => { if (!App.isFullscreen()) fallback(); }, 300); }, () => fallback());
+      else setTimeout(() => { if (!App.isFullscreen()) fallback(); }, 300);
+    } catch (_) { fallback(); }
   };
   App.applySettings = function () {
     const s = App.settings();
