@@ -1962,7 +1962,7 @@ body.reduced-anim .rs-peek, body.reduced-anim .rs-peek-scrim { animation: none; 
 .rs-slot .rs-chainbar > span:not(.mq-track):not(.mq-run):not(.cn):not(.cp):not(.cgems):not(.cgold):not(.cg) { display: inline; max-width: none; white-space: nowrap; }
 .rs-slot .target-banner.mq-on,
 .rs-slot .rs-chainbar.mq-on { justify-content: flex-start; text-align: left; }
-.rs-slot .mq-track { display: inline-flex; align-items: center; animation: mq-scroll var(--mq-s, 8s) linear infinite; will-change: transform; }
+.rs-slot .mq-track { display: inline-flex; align-items: center; animation: mq-scroll var(--mq-s, 12s) linear infinite; will-change: transform; }
 .rs-slot .mq-run { display: inline-flex; align-items: center; flex: none; padding-right: 3em; white-space: nowrap; gap: inherit; }
 .rs-slot .mq-run > span:not(.cn):not(.cp):not(.cgems):not(.cgold):not(.cg) { display: inline; white-space: nowrap; }
 @keyframes mq-scroll {
@@ -2882,6 +2882,95 @@ html.immersive body { position: fixed; left: 0; top: 0; }
 /* Remove-card picker: footer sits inside the modal (old sticky offsets used negative margins that pushed it past the bottom edge). */
 .modal.pick-remove .pick-footer, .phone .modal.pick-remove .pick-footer { margin-top: 8px; margin-bottom: 0; }
 
+/* ---------- v0.5.5 ---------- */
+/* GB-12.6: selectable next rooms read as the destination — a gold chevron badge pointing at each reachable room. */
+.mnode .mdest { position: absolute; left: 50%; top: -15px; width: 0; height: 0; transform: translateX(-50%);
+  border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 11px solid #ffd76a;
+  filter: drop-shadow(0 0 4px rgba(255,210,100,.9)); pointer-events: none; z-index: 2; }
+.mnode.current .mcheck { z-index: 3; }
+/* GB-12.3: top-left dungeon name on one line; JS (S.fitRunbarName) shrinks it to the free width. */
+.runbar > .rb-left { flex: 0 1 auto; max-width: none; }
+.phone .runbar > .rb-left { flex: 0 1 auto; max-width: none; }
+.runbar .rb-dungeon, .phone .rb-dungeon { white-space: nowrap; overflow: visible; text-overflow: clip; display: block; -webkit-line-clamp: unset; line-height: 1.15; }
+.runbar > .rb-funds { flex: 1 1 auto; }
+
+/* GB-12.13: the "Added to deck" tag is a grid item on phone reward cards (text column), so it was centred on that column.
+   Span the whole card so it is centred over the highlighted card on every screen. */
+.reward-opt .added-badge, .phone .reward-opts .reward-opt > .added-badge { grid-column: 1 / -1 !important; grid-row: 1 / -1 !important; justify-self: center; align-self: center; }
+
+/* GB-12.2: phone reward options are a flex column that may scroll; don't let them shrink below their content
+   (extra-large text was clipped / overlapped the next card). */
+.phone .rewardscreen .reward-opts > .reward-opt { flex-shrink: 0; }
+
+/* GB-12.9: landscape/wide reward options keep their natural card height instead of stretching to fill the list. */
+#stage:not(.phone) .rewardscreen .reward-opts { align-items: center; align-content: center; }
+#stage:not(.phone) .rewardscreen .reward-opts > .reward-opt { align-self: center; height: auto; }
+#stage:not(.phone) .rewardscreen .reward-opts > .card.reward-opt { min-height: 320px; }
+#stage:not(.phone) .rewardscreen .reward-opts > .relic.reward-opt,
+#stage:not(.phone) .rewardscreen .reward-opts > .consumable.reward-opt { min-height: 320px; }
+
+/* GB-12.5: upgrade preview (Now / Upgraded) grows to fit its text at large text sizes. */
+.phone .upg-panel { height: auto; min-height: 0; }
+.phone .upg-preview, .phone .upg-pair { height: auto; }
+.phone .upg-side .card { flex: 1 1 auto; overflow: visible; height: auto; min-height: 0; }
+.phone .upg-layout { overflow-y: auto; }
+
+/* GB-12.14: treasure vault — gold-outlined secondary button, distinct from "Leave without opening". */
+.btn.gold-outline { background: rgba(20, 16, 28, .55); border: 2px solid #d7a640; color: #ffe2a0; box-shadow: inset 0 0 0 1px rgba(255, 226, 160, .15), 0 3px 10px rgba(0,0,0,.4); }
+.btn.gold-outline:hover { border-color: #ffe2a0; }
+
+/* GB-16: stop iOS inflating/shrinking individual labels; settings labels share one size. */
+html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.settings label.set, .settings label.set > .set-label { font-size: calc(17px * var(--ts)); }
+.phone .settings label.set, .phone .settings label.set > .set-label { font-size: calc(17px * var(--tsx, 1)); }
+.settings .set-note { font-size: calc(14px * var(--ts)); }
+.phone .settings .set-note { font-size: calc(14px * var(--tsx, 1)); }
+
+/* GB-12.1: text that ignored the text-size setting (phone rules written in real px without --tsx). */
+.phone .mapscreen .map-pick .mp-head b { font-size: calc(16 * var(--px) * var(--tsx, 1)); }
+.phone .mapscreen .map-pick .mp-desc, .phone .mapscreen .map-pick .mp-status, .phone .mapscreen .map-pick .mp-text { font-size: calc(14 * var(--px) * var(--tsx, 1)); }
+.phone .rs-intro-card h3 { font-size: calc(14 * var(--px) * min(var(--tsx, 1), 1.15)); }
+.phone .rs-intro-card .nm { font-size: calc(24 * var(--px) * min(var(--tsx, 1), 1.2)); }
+.phone .rs-intro-card .objs { font-size: calc(16 * var(--px) * min(var(--tsx, 1), 1.25)); }
+.phone .rs-intro-card .sub, .phone .rs-intro-card small { font-size: calc(15 * var(--px) * min(var(--tsx, 1), 1.2)); }
+.map-where { font-size: calc(16 * var(--px) * var(--tsx, 1)); }
+.phone .screen-map .map-where { font-size: calc(14 * var(--px) * var(--tsx, 1)); }
+.map-boss .boss-label, .map-boss-name { font-size: calc(15 * var(--px) * var(--tsx, 1)); }
+.phone .screen-map .map-boss .boss-label { font-size: calc(15 * var(--px) * var(--tsx, 1)); }
+.phone .result-panel .res-lines > div { font-size: calc(15 * var(--px) * var(--tsx, 1)); }
+.phone .result-panel .scraped-sub, .phone .result-panel p { font-size: calc(14 * var(--px) * var(--tsx, 1)); }
+.pile-lbl, .phone .pile-lbl { font-size: calc(14 * var(--px) * var(--tsx, 1)); }
+.rs .rs-btns.pile-bar .p-draw, .rs .rs-btns.pile-bar .p-disc, .phone .rs-p .rs-btns.pile-bar .p-draw, .phone .rs-p .rs-btns.pile-bar .p-disc { font-size: calc(15 * var(--px) * var(--tsx, 1)); }
+.rs-p.boss .rs-objline .glbl, .rs-p.boss .rs-objline .exp, .rs-p.boss .rs-chip { font-size: calc(14 * var(--px) * var(--tsx, 1)); }
+.endscreen.spoils .kicker, .endscreen.spoils .chip, .endscreen.spoils .panel h3, .ledger-lines, .endscreen.spoils .utile .ds, .endscreen.spoils .now-pill b, .endscreen.spoils .now-pill small, .endscreen.spoils .pick .kind, .endscreen.spoils .pick .nm, .endscreen.spoils .pick .ds, .endscreen.spoils .stat small { font-size: calc(14px * var(--ts)); }
+
+/* GB-12.10: map boss plaque on the right mirrors the floor description on the left (same side margin, same top line). */
+.map-head, .phone .screen-map .map-head { padding-left: calc(12 * var(--px)); padding-right: calc(12 * var(--px)); align-items: flex-start; }
+.phone .modal.map-peek .map-head { padding-left: 12px; padding-right: 12px; align-items: flex-start; }
+.map-boss { align-items: flex-end; justify-content: flex-start; }
+.map-boss .boss-label, .map-boss-name { text-align: right; }
+.map-where { padding-top: 0; }
+
+/* GB-12.7: goal row — let the objective text / chips use the whole row width. */
+.rs-objline .chips { flex: 1 1 auto; }
+.rs-objline .ot { flex: 1 1 auto; }
+.rs-p.boss .rs-objline .exp, .rs.boss .rs-objline .exp { margin-left: auto; }
+/* objective text stays on one line (keeps the score panel height fixed); JS shrinks it to fit the row width */
+.rs-objline .ot { white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.rs.boss .rs-objline.single .ot { max-width: none; }
+/* GB-12.3: the left block takes the free space up to the gold counter, so the name can be measured against it. */
+.runbar > .rb-left { flex: 1 1 0; }
+.phone .runbar > .rb-left { flex: 1 1 0; }
+.runbar > .rb-funds { flex: 0 1 auto; }
+/* GB-12.7: goal chips stretch across the chips area so they use the row width. */
+.rs-objline .chips > .rs-chip { flex: 1 1 auto; justify-content: center; }
+/* GB-12.3: keep Deck/Menu/funds compact (not scaled by text size) so the dungeon name can stay ≥14px on one line. */
+.phone .runbar { gap: 4px; padding: 0 3px; }
+.phone .runbar > .btn { padding: 0 6px; min-height: 36px; font-size: 14px; }
+.phone .rb-funds { gap: 2px; }
+.phone .rb-stat, .phone .rb-stat b { font-size: 14px; }
+.phone .rb-dungeon { letter-spacing: -0.04em; }
+
 </style>
 </head>
 <body>
@@ -2954,7 +3043,7 @@ html.immersive body { position: fixed; left: 0; top: 0; }
 /* GEM DUNGEON — small shared helpers. */
 (function () {
   const GD = (globalThis.GD = globalThis.GD || {});
-  GD.VERSION = '0.5.4';
+  GD.VERSION = '0.5.5';
   const U = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   U.lerp = (a, b, t) => a + (b - a) * t;
@@ -5317,10 +5406,17 @@ html.immersive body { position: fixed; left: 0; top: 0; }
     applyEffect(fn, echo, runebreaker) {
       const hits = [], transformed = [];
       const fx = this.makeFX(hits, transformed, echo, runebreaker);
+      const beforePos = new Map();
+      this.board.snapshot().forEach((c, i) => { if (c.g) beforePos.set(c.g.id, i); });
       fn(fx);
       const steps = [];
       if (fx._reshuffled) steps.push({ type: 'shuffle', snap: this.board.snapshot(), quiet: true });
-      else if (transformed.length) steps.push({ type: 'transform', cells: transformed, snap: this.board.snapshot() });
+      else if (transformed.length) {
+        // v0.5.5: if the effect moved gems to other cells (Crystal Reversal), animate them travelling like the reshuffle.
+        const snap = this.board.snapshot();
+        const moved = beforePos ? snap.some((c, i) => c.g && beforePos.has(c.g.id) && beforePos.get(c.g.id) !== i) : false;
+        steps.push({ type: 'transform', cells: transformed, snap, moved });
+      }
       // Matches set off by a card or item grant score but no energy, so cards can't refund themselves.
       // Scroll of Upheaval (and any allowMatches reshuffle) may leave matches; auto no-move reshuffle does not.
       this.cardCascade = true;
@@ -6073,10 +6169,10 @@ html.immersive body { position: fixed; left: 0; top: 0; }
     eventPick(uid) {
       if (this.phase !== 'event' || !this.pending.pick) return false;
       const mode = this.pending.pick; let ok = false, text = '';
-      if (mode === 'remove') { const c = this.findCard(uid); ok = this.allCards().length > 1 && this.removeCard(uid); if (ok) text = `${GD.CARDS.get(c.id).name} was removed from your deck.`; }
+      if (mode === 'remove') { const c = this.findCard(uid); const snap = c ? { id: c.id, level: c.level || 0 } : null; ok = this.allCards().length > 1 && this.removeCard(uid); if (ok) { text = `${GD.CARDS.get(c.id).name} was removed from your deck.`; (this._gained = this._gained || []).push({ kind: 'card', inst: snap, removed: true }); } }
       if (mode === 'upgrade') { ok = this.upgradeCard(uid); if (ok) text = `${GD.CARDS.get(this.findCard(uid).id).name} was upgraded.`; }
-      if (mode === 'duplicate') { const n = this.duplicateCard(uid); ok = !!n; if (ok) text = `${GD.CARDS.get(n.id).name} was duplicated.`; }
-      if (mode === 'transform') { const n = this.transformCard(uid); ok = !!n; if (ok) text = `It became ${GD.CARDS.get(n.id).name}.`; }
+      if (mode === 'duplicate') { const n = this.duplicateCard(uid); ok = !!n; if (ok) { text = `${GD.CARDS.get(n.id).name} was duplicated.`; (this._gained = this._gained || []).push({ kind: 'card', inst: n }); } }
+      if (mode === 'transform') { const n = this.transformCard(uid); ok = !!n; if (ok) { text = `It became ${GD.CARDS.get(n.id).name}.`; if (!(this._gained || []).some((g) => g.inst === n)) (this._gained = this._gained || []).push({ kind: 'card', inst: n }); } }
       if (ok) { this.pending.pick = null; this.pending.done = true; this.pending.result += ' ' + text; }
       return ok;
     }
@@ -7708,6 +7804,19 @@ html.immersive body { position: fixed; left: 0; top: 0; }
       } finally { this.busy = false; }
       if (this.hooks.onIdle) this.hooks.onIdle();
     }
+    /** Move each visible gem from where it is drawn to its cell in `snap` (reshuffle-style arc). */
+    async animateGemMoves(snap, dur) {
+      const T = this.tweens;
+      const target = new Map(); snap.forEach((s, i) => { if (s.g) target.set(s.g.id, [Math.floor(i / this.cols), i % this.cols]); });
+      const proms = [];
+      for (const [id, v] of this.gems) {
+        const t = target.get(id); if (!t) continue;
+        const x0 = v.x, y0 = v.y;
+        if (Math.abs(t[1] - x0) < 0.01 && Math.abs(t[0] - y0) < 0.01) continue;
+        proms.push(T.add(dur, (p) => { v.x = x0 + (t[1] - x0) * p; v.y = y0 + (t[0] - y0) * p - Math.sin(p * Math.PI) * 0.6; }, U().ease.inOutCubic));
+      }
+      if (proms.length) await Promise.all(proms);
+    }
     async playStep(st) {
       const T = this.tweens;
       switch (st.type) {
@@ -7757,6 +7866,12 @@ html.immersive body { position: fixed; left: 0; top: 0; }
         }
         case 'transform': {
           for (const [r, c] of st.cells || []) this.sparkAt(r, c, -1, 4);
+          if (st.moved) {
+            // v0.5.5: gems that changed cells (Crystal Reversal) travel to their new cells like the reshuffle consumable.
+            await this.animateGemMoves(st.snap, 0.45);
+            this.sync(st.snap, { snapPos: true, flashChanges: true }); this.sfx('special');
+            break;
+          }
           this.sync(st.snap, { flashChanges: true }); this.sfx('special'); await T.wait(0.25); break;
         }
         case 'card': case 'consumable': {
@@ -7783,7 +7898,7 @@ html.immersive body { position: fixed; left: 0; top: 0; }
           this.addBanner(st.text || 'The boss acts', null, '#ff8f8f');
           this.addCellPulse(st.cells || [], '#ff4b4b', 0.8);
           this.shake(this.cs * 0.12, 0.35); this.sfx('hazard');
-          if (st.action === 'shiftRow' || st.action === 'shiftCol') this.sync(st.snap, { snapPos: true }); else this.sync(st.snap, { flashChanges: true });
+          if (st.action === 'shiftRow' || st.action === 'shiftCol') { await this.animateGemMoves(st.snap, 0.45); this.sync(st.snap, { snapPos: true }); } else this.sync(st.snap, { flashChanges: true });
           await T.wait(0.6); break;
         }
         case 'stage': {
@@ -9579,7 +9694,7 @@ html.immersive body { position: fixed; left: 0; top: 0; }
       const el = GD.Comp.cardEl(card, { showUpgrade: false, text: true });
       el.style.pointerEvents = 'none'; el.style.cursor = 'default';
       const m = UI.modal(h('div.card-reveal', null,
-        h('p.muted.center', null, (g.upgraded || inst.upgraded) ? 'Upgraded' : 'Added to your deck'),
+        h('p.muted.center', null, g.removed ? 'Removed from your deck' : (g.upgraded || inst.upgraded) ? 'Upgraded' : 'Added to your deck'),
         h('div.row.center', null, el),
         h('div.row.center', null, UI.button('Continue', () => { m.close(); next(); }, 'primary', { 'data-reveal-continue': '1' }))),
         { title: def.name + (card.level ? '+' : ''), noClose: true, cls: 'reveal-modal' });
@@ -10338,8 +10453,8 @@ html.immersive body { position: fixed; left: 0; top: 0; }
     let m;
     const counter = h('div.pick-count', { 'data-pick-count': '1' }, count > 1 ? `Selected 0/${count}` : '');
     const finish = (uids) => { m.close(); onPick(uids); };
-    const isRemove = /to remove/i.test(title || '');
-    const confirmBtn = GD.UI.button(isRemove ? 'Remove' : 'Confirm', () => {
+    const isRemove = !!opts.remove || /to remove/i.test(title || '');
+    const confirmBtn = GD.UI.button(isRemove ? 'Confirm removal' : 'Confirm', () => {
       if (!chosen.length) return;
       if (count > 1 && chosen.length < count) {
         GD.UI.confirm('Upgrade only ' + chosen.length + '?',
@@ -10378,7 +10493,7 @@ html.immersive body { position: fixed; left: 0; top: 0; }
       return el;
     }));
     const phone = document.getElementById('stage').classList.contains('phone');
-    let mTitle = title, subLine = null;
+    let mTitle = isRemove ? 'Remove a card' : title, subLine = null;
     if (phone && opts.preview === 'upgrade') { mTitle = count > 1 ? `Upgrade ${count} cards` : 'Upgrade a card'; subLine = 'Lasts for the rest of this run'; }
     if (phone && prevPanel) prevPanel.firstChild.textContent = 'Tap a card to compare it with its upgrade.';
     m = GD.UI.modal(h('div.pick-body', null, subLine ? h('p.center.pick-sub', null, subLine) : null, opts.text ? h('p.center', null, opts.text) : null, prevPanel ? h('div.upg-layout', null, grid, prevPanel) : grid, h('div.row.center.pick-footer', null, counter, confirmBtn)), { title: mTitle, wide: true, noClose: opts.noClose, onClose: opts.onCancel, cls: (isRemove ? 'pick-remove' : '') });
@@ -10723,16 +10838,16 @@ html.immersive body { position: fixed; left: 0; top: 0; }
     if (!root) { app.show('settings'); return; }
     const s = app.settings();
     const set = (k, v) => { s[k] = v; app.applySettings(); GD.Save.saveProfile(app.profile); };
-    const slider = (k, label) => h('label.set', null, h('span', null, label), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s[k], oninput: (e) => set(k, +e.target.value), onchange: () => GD.Audio.sfx('match', { level: 2, size: 3 }) }));
-    const toggle = (k, label, tip) => h('label.set', { tip }, h('span', null, label), h('input', { type: 'checkbox', checked: s[k] ? true : null, onchange: (e) => set(k, e.target.checked) }));
+    const slider = (k, label) => h('label.set', null, h('span.set-label', null, label), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s[k], oninput: (e) => set(k, +e.target.value), onchange: () => GD.Audio.sfx('ui') }));
+    const toggle = (k, label, tip) => h('label.set', { tip }, h('span.set-label', null, label), h('input', { type: 'checkbox', checked: s[k] ? true : null, onchange: (e) => set(k, e.target.checked) }));
     const body = h('div.settings', null,
       slider('music', 'Music volume'), slider('sfx', 'Sound effects volume'), toggle('muted', 'Mute all audio'),
-      h('label.set', null, h('span', null, 'Animation intensity'), h('select', { onchange: (e) => set('anim', e.target.value) },
+      h('label.set', null, h('span.set-label', null, 'Animation intensity'), h('select', { onchange: (e) => set('anim', e.target.value) },
         h('option', { value: 'full', selected: s.anim === 'full' ? true : null }, 'Full'), h('option', { value: 'reduced', selected: s.anim === 'reduced' ? true : null }, 'Reduced'))),
-      h('label.set', { 'data-text-size-row': '1' }, h('span', null, 'Text size', h('small.set-note', null, 'Larger sizes may crowd some screens.')), h('select', { 'data-setting': 'textSize', onchange: (e) => { set('textSize', e.target.value); if (app.onResize) app.onResize(); } },
+      h('label.set', { 'data-text-size-row': '1' }, h('span.set-label', null, 'Text size', h('span.set-note', null, 'Larger sizes may crowd some screens.')), h('select', { 'data-setting': 'textSize', onchange: (e) => { set('textSize', e.target.value); if (app.onResize) app.onResize(); } },
         ...[['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra Large']].map(([v, l]) => h('option', { value: v, selected: (s.textSize || 'normal') === v ? true : null }, l)))),
       toggle('fastMode', 'Fast animations', 'Speeds up board animations'),
-      (app.canFullscreen && app.canFullscreen() ? h('label.set', { tip: 'Fill the screen (useful in browsers without their own fullscreen control)', 'data-fullscreen-toggle': '1' }, h('span', null, 'Fullscreen'), h('input', { type: 'checkbox', checked: ((app.isFullscreen && app.isFullscreen()) || app._immersive) ? true : null, onchange: () => app.toggleFullscreen && app.toggleFullscreen() })) : null),
+      (app.canFullscreen && app.canFullscreen() && !(app.fsParam && app.fsParam()) && !(app.isFullscreen && app.isFullscreen()) ? h('label.set', { tip: 'Fill the screen (useful in browsers without their own fullscreen control)', 'data-fullscreen-toggle': '1' }, h('span.set-label', null, 'Fullscreen'), h('input', { type: 'checkbox', checked: ((app.isFullscreen && app.isFullscreen()) || app._immersive) ? true : null, onchange: () => app.toggleFullscreen && app.toggleFullscreen() })) : null),
       toggle('shake', 'Screen shake'), toggle('gemSymbols', 'Gem symbols (colour-blind aid)', 'Draws a distinct symbol inside each gem type'),
       toggle('highContrast', 'High-contrast interface'), toggle('hints', 'Show move hints when idle'),
       h('div.row.center', null,
@@ -10776,7 +10891,7 @@ html.immersive body { position: fixed; left: 0; top: 0; }
 
   S.runHeader = (app, extra) => {
     const run = app.run;
-    return h('div.runbar', null,
+    const bar = h('div.runbar', null,
       h('div.rb-left', null, h('div.rb-dungeon', null, GD.META.dungeon(run.dungeonId).name), h('div.rb-sub', null, GD.META.difficulty(run.difficulty).name)),
       h('div.rb-funds', null,
         h('div.rb-stat.gold', { tip: 'Gold', 'data-fund-gold': '1' }, C.coinIcon(), h('b', { 'data-fund-gold-val': '1' }, fmt(run.gold))),
@@ -10786,7 +10901,34 @@ html.immersive body { position: fixed; left: 0; top: 0; }
       h('div.rb-cons', null, run.consumables.map((id) => { const d = GD.CONSUMABLES.get(id); return C.bindLongPeek(h('img.relic-ico', { src: GD.Art.icon(d.icon, d.hue, 96), width: 36, height: 36, alt: d.name, draggable: 'false', 'data-tiph': `<b>${GD.UI.esc(d.name)}</b><br>${GD.UI.esc(d.desc)}<br><i>Use during a room</i>` }), { kind: 'consumable', id }); })),
       extra || null,
       button('Menu', () => S.pause(app), 'small ghost'));
+    // v0.5.5: dungeon name stays on one line and shrinks to fit its share of the bar (no wrap, no ellipsis).
+    const fit = () => { if (bar.isConnected) S.fitRunbarName(bar); };
+    requestAnimationFrame(() => { fit(); requestAnimationFrame(fit); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    return bar;
   };
+  S.fitRunbarName = (bar) => {
+    const left = bar.querySelector(':scope > .rb-left'), name = left && left.querySelector('.rb-dungeon');
+    if (!name) return;
+    name.style.fontSize = '';
+    const k = name.offsetWidth ? name.getBoundingClientRect().width / name.offsetWidth : 1;
+    const scale = (isFinite(k) && k > 0.05) ? k : 1;
+    const min = 14 / scale;
+    const avail = () => left.clientWidth - 1;
+    if (avail() <= 0) return;
+    let fs = parseFloat(getComputedStyle(name).fontSize);
+    if (!(fs > 0)) return;
+    if (name.scrollWidth <= avail() + 0.5) return;
+    // Keep the name at least 14px on screen when there is room; only go smaller as a last resort.
+    fs = Math.max(min, Math.floor(fs * avail() / name.scrollWidth * 10) / 10);
+    name.style.fontSize = fs + 'px';
+    for (let i = 0; i < 5 && name.scrollWidth > avail() + 0.5; i++) {
+      fs = Math.max(8, Math.floor(fs * avail() / name.scrollWidth * 10) / 10);
+      name.style.fontSize = fs + 'px';
+    }
+  };
+
+
 
   // ---------------- map ----------------
   /** The run map. `peek` = read-only view opened from a room (title tap): no node can be entered, and it owns no
@@ -10882,7 +11024,8 @@ html.immersive body { position: fixed; left: 0; top: 0; }
           // mouse: a click enters straight away, as before
           onclick: () => { if (lastPtr !== 'mouse') { pick(n, el); return; } if (peek) return; if (!canGo) { GD.Audio.sfx('invalid'); return; } enter(n); } },
         h('img', { src: GD.Art.roomIcon(type, 96), alt: type, draggable: 'false' }),
-        visited && !isCur ? h('span.mcheck') : null);
+        visited ? h('span.mcheck', { 'aria-label': 'Completed' }) : null, // v0.5.5: the just-completed (current) room shows its tick too
+        canGo ? h('span.mdest', { 'aria-hidden': 'true' }) : null);
       layer.appendChild(el);
     }
     let lastPtr = 'mouse', picked = null;
@@ -11285,7 +11428,7 @@ html.immersive body { position: fixed; left: 0; top: 0; }
         return;
       }
       if (info.service === 'remove') {
-        C.pickCards(run.allCards(), 'Choose a card to remove from your deck', ([uid]) => { const r = run.shopRemove(uid); if (r.ok) { GD.Audio.sfx('shatter'); app.save(); draw(); startSvcs(rest); } else GD.UI.toast(r.reason === 'last' ? 'You cannot remove your last card.' : 'Cannot remove.'); });
+        C.pickCards(run.allCards(), 'Remove a card', ([uid]) => { const gone = run.findCard(uid); const snap = gone ? { id: gone.id, level: gone.level || 0 } : null; const r = run.shopRemove(uid); if (r.ok) { GD.Audio.sfx('shatter'); app.save(); draw(); startSvcs(rest); if (snap) GD.UI.revealCards([{ kind: 'card', inst: snap, removed: true }]); } else GD.UI.toast(r.reason === 'last' ? 'You cannot remove your last card.' : 'Cannot remove.'); }, { remove: true });
         return;
       }
       startSvcs(rest);
@@ -11398,12 +11541,15 @@ html.immersive body { position: fixed; left: 0; top: 0; }
             const res = run.eventChoose(i);
             if (!res) return;
             GD.Audio.sfx('pick'); app.save();
-            const gained = (run.takeGained && run.takeGained()) || [];
+            // v0.5.5: if the choice still needs a card pick (remove/upgrade/duplicate/transform), keep what was gained
+            // and reveal it after that pick is confirmed, so the reveal never covers the picker.
+            const awaitsPick = !!(run.pending && run.pending.pick);
+            const gained = awaitsPick ? (run._gained || []).slice() : ((run.takeGained && run.takeGained()) || []);
             if (run.phase === 'room') return app.route();
             const from = GD.UI.anchorFrom ? GD.UI.anchorFrom(btn) : btn;
             draw();
             if (GD.UI.playFunds) GD.UI.playFunds(snap, run, { from, items: gained });
-            const show = gained.filter((g) => g && (g.kind === 'card' || g.inst || g.id));
+            const show = awaitsPick ? [] : gained.filter((g) => g && (g.kind === 'card' || g.inst || g.id));
             if (show.length) GD.UI.revealCards(show);
           }, 'choice' + (ok ? '' : ' disabled'), { 'data-choice': i });
           // Long-press works on every event option: curse choices peek the curse card, all others show the option's detail.
@@ -11417,7 +11563,7 @@ html.immersive body { position: fixed; left: 0; top: 0; }
           const mode = pd.pick;
           const list = mode === 'upgrade' ? run.upgradeableCards() : mode === 'duplicate' ? run.deck.active : run.allCards();
           body.appendChild(button({ remove: 'Choose a card to remove', upgrade: 'Choose a card to upgrade', duplicate: 'Choose a card to duplicate', transform: 'Choose a card to transform' }[mode] || 'Choose a card', () =>
-            C.pickCards(list, 'Choose a card', ([uid]) => { if (run.eventPick(uid)) { GD.Audio.sfx('special'); app.save(); const g = (run.takeGained && run.takeGained()) || []; draw(); const show = g.filter((x) => x && (x.kind === 'card' || x.inst || x.id)); if (show.length) GD.UI.revealCards(show); } }, { preview: mode === 'upgrade' ? 'upgrade' : null }), 'primary'));
+            C.pickCards(list, mode === 'remove' ? 'Remove a card' : 'Choose a card', ([uid]) => { if (run.eventPick(uid)) { GD.Audio.sfx('special'); app.save(); const g = (run.takeGained && run.takeGained()) || []; draw(); const show = g.filter((x) => x && (x.kind === 'card' || x.inst || x.id)); if (show.length) GD.UI.revealCards(show); } }, { preview: mode === 'upgrade' ? 'upgrade' : null, remove: mode === 'remove' }), 'primary'));
         } else if (pd.reward) {
           const els = pd.reward.map((o) => C.cardEl({ id: o.id, level: o.level }, { showUpgrade: true }));
           const grp = C.selectGroup(els, (i) => { run.eventTakeReward(i); GD.Audio.sfx('pick'); app.keyHandler = null; app.save(); const g = (run.takeGained && run.takeGained()) || []; draw(); const show = g.filter((x) => x && (x.kind === 'card' || x.inst || x.id)); if (show.length) GD.UI.revealCards(show); }, { hint: 'Select a card, then press Confirm.', describe: (i) => GD.CARDS.get(pd.reward[i].id).name });
@@ -11449,9 +11595,9 @@ html.immersive body { position: fixed; left: 0; top: 0; }
         panel.appendChild(h('div.relic-row', null, els));
         panel.appendChild(h('div.select-footer', null, grp.hint, h('div.row.center', null, grp.btn)));
       } else panel.appendChild(h('p.event-result', null, pd.taken ? `You claim ${GD.RELICS.get(pd.taken).name} and ${pd.gold} gold.` : `You collect ${pd.gold} gold.`));
-      const vaultTxt = { available: 'A sealed vault lies behind the chest. Solve its rune puzzle (14 moves) for an extra reward. Failure only forfeits the vault — your run continues.', attempted: '', won: 'The vault lies open and empty.', failed: 'The vault has sealed itself forever.' }[pd.vault];
+      const vaultTxt = { available: 'A sealed vault lies behind the chest. Solve its puzzle for a bonus. Failing won\'t end your run.', attempted: '', won: 'The vault lies open and empty.', failed: 'The vault has sealed itself forever.' }[pd.vault];
       panel.appendChild(h('div.vault', null, h('p.muted', null, vaultTxt),
-        pd.vault === 'available' ? button('Attempt the Sealed Vault', () => { run.treasureVault(); app.route(); }, 'ghost', { 'data-vault': '1' }) : null));
+        pd.vault === 'available' ? button('Attempt the Sealed Vault', () => { run.treasureVault(); app.route(); }, 'gold-outline', { 'data-vault': '1' }) : null));
       panel.appendChild(button(pd.opened ? 'Continue' : 'Leave without opening', () => {
         if (!pd.opened) { run.treasureOpen(-1); }
         run.leave(); app.route();
@@ -11740,7 +11886,7 @@ html.immersive body { position: fixed; left: 0; top: 0; }
         if (document.body.classList.contains('reduced-anim') || host.closest('.reduced-anim')) return;
         // JS-driven loop so a parent transform/zoom cannot drop the CSS animation after one pass.
         const periodOf = () => {
-          const raw = getComputedStyle(host).getPropertyValue('--mq-s') || getComputedStyle(track).getPropertyValue('--mq-s') || '8s';
+          const raw = getComputedStyle(host).getPropertyValue('--mq-s') || getComputedStyle(track).getPropertyValue('--mq-s') || '12s'; // v0.5.5: ~2/3 of the old 8s-period speed
           const n = parseFloat(raw);
           if (!isFinite(n) || n <= 0) return 8000;
           return /ms$/i.test(raw.trim()) ? n : n * 1000;
@@ -12215,6 +12361,26 @@ html.immersive body { position: fixed; left: 0; top: 0; }
         elObjLine.appendChild(h('span.chips', null, caps.map(capChip)));
       }
       elObjLine.appendChild(h('span.exp', null, '▾'));
+      // v0.5.5: the objective label already flexes to the row width. Shrink only while it stays
+      // at least 14px on screen; if it still overflows, keep a trailing ellipsis (never unreadable text).
+      const ot = elObjLine.querySelector(':scope > .ot');
+      if (ot) {
+        ot.style.fontSize = '';
+        ot.style.textOverflow = 'clip';
+        const fitOt = () => {
+          if (!ot.isConnected) return;
+          const k = ot.offsetWidth ? ot.getBoundingClientRect().width / ot.offsetWidth : 1;
+          const scale = (isFinite(k) && k > 0.05) ? k : 1;
+          const min = 14 / scale;
+          let fs = parseFloat(getComputedStyle(ot).fontSize) || min;
+          for (let i = 0; i < 5 && ot.scrollWidth > ot.clientWidth + 1 && fs > min + 0.15; i++) {
+            fs = Math.max(min, Math.floor(fs * ot.clientWidth / ot.scrollWidth * 20) / 20);
+            ot.style.fontSize = fs + 'px';
+          }
+          ot.style.textOverflow = ot.scrollWidth > ot.clientWidth + 1 ? 'ellipsis' : 'clip';
+        };
+        requestAnimationFrame(fitOt);
+      }
     };
     const refreshObjectives = () => {
       GD.UI.clear(elObj);
@@ -13788,6 +13954,8 @@ html.immersive body { position: fixed; left: 0; top: 0; }
     if (App.isTesla()) return true; // Tesla: show the toggle; fallbacks handle browsers without the API
     return !!(en && req);
   };
+  /** ?fs=1 marks a page opened in Tesla's fullscreen Theater view. */
+  App.fsParam = function () { try { return new URLSearchParams(location.search).get('fs') === '1'; } catch (_) { return false; } };
   App.isFullscreen = function () { return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement); };
   /** CSS immersive fallback: fixed to the visual viewport so the page fills the visible area (used when the Fullscreen API is missing or refused). */
   App.setImmersive = function (on) {
@@ -13809,9 +13977,10 @@ html.immersive body { position: fixed; left: 0; top: 0; }
   /** Tesla-only last resort: Tesla's browser opens pages reached through a YouTube redirect in its fullscreen Theater view. */
   App.teslaYouTubeFullscreen = function () {
     if (!App.isTesla()) return false;
-    const href = location.href.split('#')[0];
-    if (!/^https?:/i.test(href)) return false;
-    try { location.href = 'https://www.youtube.com/redirect?q=' + encodeURIComponent(href); return true; } catch (_) { return false; }
+    const u = new URL(location.href.split('#')[0]);
+    if (!/^https?:$/i.test(u.protocol)) return false;
+    u.searchParams.set('fs', '1');
+    try { location.href = 'https://www.youtube.com/redirect?q=' + encodeURIComponent(u.href); return true; } catch (_) { return false; }
   };
   App.toggleFullscreen = function () {
     if (!App.canFullscreen()) return;
@@ -13824,9 +13993,10 @@ html.immersive body { position: fixed; left: 0; top: 0; }
     if (App._immersive) { App.setImmersive(false); return; }
     const fn = root.requestFullscreen || root.webkitRequestFullscreen || root.mozRequestFullScreen || root.msRequestFullscreen;
     const fallback = () => {
+      // Tesla-only last resort: the Fullscreen API is missing, threw or rejected -> reload through a YouTube redirect
+      // (target carries ?fs=1) which Tesla opens in its fullscreen Theater view. Other browsers use the CSS immersive fallback.
+      if (App.isTesla() && App.teslaYouTubeFullscreen()) return;
       App.setImmersive(true);
-      // Tesla-only last resort: no Fullscreen API at all -> reload through a YouTube redirect, which Tesla opens in its fullscreen Theater view.
-      if (!fn) App.teslaYouTubeFullscreen();
     };
     if (!fn) { fallback(); return; }
     try {
