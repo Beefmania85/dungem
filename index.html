@@ -426,7 +426,7 @@ body.reduced-anim .btn.confirm-btn.ready { animation: none; }
 
 /* ---------- How to Play ---------- */
 .howto-page { display: flex; flex-direction: column; overflow: hidden; }
-.howto { display: grid; grid-template-columns: 230px 1fr; gap: 20px; flex: 1; min-height: 0; }
+.howto { display: grid; grid-template-columns: 230px 1fr; grid-template-rows: minmax(0, 1fr); gap: 20px; flex: 1; min-height: 0; }
 .howto-modal .modal { width: 1480px; max-width: 1480px; height: 840px; max-height: 840px; display: flex; flex-direction: column; overflow: hidden; padding: 18px 24px 20px; }
 .howto-modal-body { flex: 1; min-height: 0; display: flex; } .howto-modal-body .howto { width: 100%; }
 .howto-tabs { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--panel); border: 1px solid rgba(215,166,64,.35); border-radius: 14px; align-self: start; }
@@ -434,7 +434,7 @@ body.reduced-anim .btn.confirm-btn.ready { animation: none; }
   font: 600 calc(16px * var(--ts)) Cinzel, serif; letter-spacing: .04em; text-align: left; cursor: pointer; transition: background .15s, border-color .15s; }
 .howto-tab:hover { background: rgba(255,255,255,.05); border-color: rgba(215,166,64,.35); }
 .howto-tab.on { background: linear-gradient(90deg, rgba(215,166,64,.28), rgba(215,166,64,.04)); border-color: var(--gold); color: var(--gold-l); box-shadow: 0 0 18px rgba(215,166,64,.18); }
-.howto-body { overflow-y: auto; padding: 6px 22px 22px; background: linear-gradient(180deg, rgba(22,19,34,.9), rgba(12,10,20,.92)); border: 1px solid rgba(215,166,64,.35); border-radius: 14px; }
+.howto-body { overflow-y: scroll; min-height: 0; overscroll-behavior: contain; outline: none; padding: 6px 22px 22px; background: linear-gradient(180deg, rgba(22,19,34,.9), rgba(12,10,20,.92)); border: 1px solid rgba(215,166,64,.35); border-radius: 14px; }
 .howto-title { font-family: Cinzel, serif; color: var(--gold-l); letter-spacing: .08em; margin: 12px 0 8px; font-size: calc(28px * var(--tsm)); border-bottom: 1px solid rgba(215,166,64,.3); padding-bottom: 8px; }
 .howto-body p { line-height: 1.5; color: #ddd3c4; margin: 6px 0 10px; font-size: calc(17px * var(--ts)); }
 .howto-row { display: flex; gap: 28px; align-items: flex-start; margin: 10px 0 18px; }
@@ -2984,6 +2984,54 @@ html.ios .mnode.avail.picked::before { animation: none; opacity: 0; }
 @keyframes iosnodepulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 body.reduced-anim .mnode.avail::before { animation: none; }
 
+/* ---------- v0.5.6 ---------- */
+/* Sequence objective in the collapsed bar: gem icons in order */
+.rs-objline .ot-seq { display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; overflow: hidden; }
+.rs-objline .sq { position: relative; display: inline-flex; flex: none; padding: 1px; border-radius: 6px; border: 1px solid transparent; opacity: .5; line-height: 0; }
+.rs-objline .sq img { width: 22px; height: 22px; display: block; }
+.rs-objline .sq.ok { opacity: .8; border-color: #59e39a; }
+.rs-objline .sq.next { opacity: 1; border-color: var(--gold); box-shadow: 0 0 8px rgba(215,166,64,.6); }
+.rs-objline .sq-tick { position: absolute; right: -2px; bottom: -3px; font: 700 14px/1 sans-serif; font-style: normal; color: #59e39a; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.obj-note { font-size: calc(14px * var(--ts, 1)); color: var(--muted); margin: 2px 0 0; }
+/* Buttons: text centred in Menu / Back / header buttons so larger text can't push it sideways; Back centred vertically in its header */
+.rs .rs-menu, .topbar .btn[data-back], .modal .btn[data-back], .modal .btn[data-map-back], .modal .btn[data-deck-back], .modal .btn[data-sheet-back], .btn[data-back] {
+  display: inline-flex; align-items: center; justify-content: center; text-align: center; padding-left: 0; padding-right: 0; line-height: 1; overflow: hidden; }
+.topbar .btn[data-back], .modal .btn[data-back], .modal .btn[data-map-back], .modal .btn[data-deck-back], .modal .btn[data-sheet-back] { align-self: center; margin-top: 0; margin-bottom: 0; }
+/* Rewards: at larger text sizes leave room under the last card so it scrolls fully clear of the pinned buttons */
+body.text-large .rewardscreen .reward-opts, body.text-large .phone .rewardscreen .reward-opts { padding-bottom: 28px; }
+body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .reward-opts { padding-bottom: 56px; }
+/* Map: the destination arrow only shows on the picked room (every viable room keeps its glow) */
+.mnode:not(.picked) .mdest { display: none; }
+/* Desktop victory screen: lay out in real viewport px (like the room screen) so text stays >=14px on small windows,
+   keep unlock cards card-sized, the stats on one row, and the shards panel hugging its content. Phone layout untouched. */
+#stage:not(.phone) .endscreen.spoils { zoom: var(--u); }
+#stage:not(.phone) .endscreen.spoils .cols { align-items: start; }
+#stage:not(.phone) .endscreen.spoils .unlock-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 340px)); justify-content: start; }
+#stage:not(.phone) .endscreen.spoils .foot { flex-wrap: nowrap; }
+#stage:not(.phone) .endscreen.spoils .stats { flex-wrap: nowrap; flex: 0 1 auto; }
+#stage:not(.phone) .endscreen.spoils .stat { min-width: 64px; }
+#stage:not(.phone) .endscreen.spoils .stat small, #stage:not(.phone) .endscreen.spoils .tag, #stage:not(.phone) .endscreen.spoils .unlock-grid .card [class*="card-"] { font-size: max(14px, 1em); }
+#stage:not(.phone) .endscreen.spoils { overflow: hidden; }
+#stage:not(.phone) .endscreen.spoils .end-body { overflow-y: auto; overflow-x: hidden; flex: 1 1 auto; min-height: 0; }
+#stage:not(.phone) .endscreen.spoils .foot { margin-top: 0; padding-top: 4px; }
+@media (max-height: 700px) {
+  #stage:not(.phone) .endscreen.spoils { padding-top: 8px; gap: 6px; }
+  #stage:not(.phone) .endscreen.spoils .portrait-frame { width: 84px; height: 84px; }
+  #stage:not(.phone) .endscreen.spoils .vtitle { font-size: 40px; }
+  #stage:not(.phone) .endscreen.spoils .hero { gap: 12px; }
+  #stage:not(.phone) .endscreen.spoils .stat { padding: 3px 6px; min-width: 56px; }
+  #stage:not(.phone) .endscreen.spoils .stat b { font-size: 18px; }
+}
+/* Upgrade a Card (phone): the picked card stays in its grid slot (no lift/scale) and its pill sits fully inside the grid;
+   the Now/Upgraded panel is a fixed size whatever the card text is (descriptions clamp inside). */
+.phone .upg-layout .card-grid .card.chosen { transform: none !important; }
+.phone .upg-layout .card-grid .card.chosen::after, .phone .upg-layout .card-grid .relic.chosen::after { right: 4px; top: -11px; }
+.phone .upg-panel { height: calc(232px * min(var(--tsx, 1), 1.25)); min-height: calc(232px * min(var(--tsx, 1), 1.25)); max-height: calc(232px * min(var(--tsx, 1), 1.25)); overflow: hidden; }
+.phone .upg-side .card-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; min-height: 0; }
+.phone .upg-layout .card-grid .card.chosen { overflow: visible !important; }
+.rs .rs-objline .sq img.gemi { width: calc(21 * var(--px)); height: calc(21 * var(--px)); }
+.rs .rs-objline .sq-tick { font-size: max(14px, calc(14 * var(--px))); }
+
 </style>
 </head>
 <body>
@@ -3056,7 +3104,7 @@ body.reduced-anim .mnode.avail::before { animation: none; }
 /* GEM DUNGEON — small shared helpers. */
 (function () {
   const GD = (globalThis.GD = globalThis.GD || {});
-  GD.VERSION = '0.5.5.1';
+  GD.VERSION = '0.5.6';
   const U = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   U.lerp = (a, b, t) => a + (b - a) * t;
@@ -4564,8 +4612,8 @@ body.reduced-anim .mnode.avail::before { animation: none; }
     { id: 'casual', name: 'Casual', targetMult: 0.6, moveDelta: 6, extraObstacles: 0, shardMult: 0.75, cardCostMult: 1, noEvents: true,
       desc: 'A gentler descent, winnable without playing cards. No mysterious events; challenge rooms still appear.', unlock: null },
     { id: 'normal', name: 'Normal', targetMult: 1, moveDelta: 0, extraObstacles: 0, shardMult: 1, cardCostMult: 1, desc: 'The dungeon as intended. Card costs as listed.', unlock: null },
-    { id: 'heroic', name: 'Heroic', targetMult: 1.15, moveDelta: -1, extraObstacles: 1, shardMult: 1.2, cardCostMult: 1.2, desc: 'Targets +15%, one fewer move per room, more obstacles, card costs +20%. No scraping through.', unlock: { type: 'bosses', n: 1, text: 'Defeat any boss' } },
-    { id: 'nightmare', name: 'Nightmare', targetMult: 1.3, moveDelta: -2, extraObstacles: 2, shardMult: 1.4, cardCostMult: 1.4, desc: 'Targets +30%, two fewer moves, many more obstacles, card costs +40%. No scraping through.', unlock: { type: 'heroicWin', n: 1, text: 'Win a run on Heroic' } },
+    { id: 'heroic', name: 'Heroic', targetMult: 1.15, moveDelta: -1, extraObstacles: 1, shardMult: 1.2, cardCostMult: +(1.2 * 0.88).toFixed(3), desc: 'Targets +15%, one fewer move per room, more obstacles, card costs +6%. No scraping through.', unlock: { type: 'bosses', n: 1, text: 'Defeat any boss' } },
+    { id: 'nightmare', name: 'Nightmare', targetMult: 1.3, moveDelta: -2, extraObstacles: 2, shardMult: 1.4, cardCostMult: +(1.4 * 0.88).toFixed(3), desc: 'Targets +30%, two fewer moves, many more obstacles, card costs +23%. No scraping through.', unlock: { type: 'heroicWin', n: 1, text: 'Win a run on Heroic' } },
   ];
 
   /** Content that starts locked and is unlocked by milestones (codex). */
@@ -4664,7 +4712,7 @@ body.reduced-anim .mnode.avail::before { animation: none; }
         { name: 'The Shifting Halls', desc: 'Rows slide every two moves. Create special gems amid the chaos.', moves: 20,
           setup: {}, objectives: [{ type: 'specials', n: 5 }],
           actions: [{ type: 'shiftRow', every: 2, text: 'The halls shift' }] },
-        { name: 'Bound Geometry', desc: 'Gems are bound by void chains. Free them and match the Architect\'s sequence.', moves: 24,
+        { name: 'Bound Geometry', desc: 'Gems are bound by void chains. Free them and match the Architect\'s sequence.', moves: 26,
           setup: { chains: 7, locks: 2 }, objectives: [{ type: 'unchain' }, { type: 'sequence', seq: [4, 1, 2, 0] }],
           actions: [{ type: 'shiftCol', every: 3, text: 'A column twists' }] },
         { name: "The Architect's Eye", desc: 'Only blasts from special gems and card effects can wound the Eye.', moves: 24,
@@ -4722,7 +4770,7 @@ body.reduced-anim .mnode.avail::before { animation: none; }
     runes: (d) => ({ name: 'Rune Sanctum', objectives: [{ type: 'runes' }], setup: { runes: 8 + Math.floor(d * 2 / 3) }, moves: 18 }), // runes only clear by matching (or Runebreaker)
     specials: (d) => ({ name: 'Forge of Wonders', objectives: [{ type: 'specials', n: 3 + Math.floor(d / 4) }], setup: {}, moves: 16 }),
     cascades: (d) => ({ name: 'The Cascade Well', objectives: [{ type: 'cascades', n: 5 + Math.floor(d / 2) }], setup: {}, moves: 16 }),
-    sequence: (d, rng) => { const seq = []; for (let i = 0; i < 4 + Math.floor(d / 5); i++) { let k; do { k = rng.int(5); } while (seq.length && seq[seq.length - 1] === k); seq.push(k); } return { name: 'The Litany', objectives: [{ type: 'sequence', seq }], setup: {}, moves: 16 + Math.floor(d / 5) }; },
+    sequence: (d, rng) => { const seq = []; for (let i = 0; i < 4 + Math.floor(d / 5); i++) { let k; do { k = rng.int(5); } while (seq.length && seq[seq.length - 1] === k); seq.push(k); } return { name: 'The Litany', objectives: [{ type: 'sequence', seq }], setup: {}, moves: 18 + Math.floor(d / 5) }; },
     unchain: (d) => ({ name: 'The Chained Vault', objectives: [{ type: 'unchain' }], setup: { chains: 6 + Math.floor(d / 3), locks: d >= 6 ? 2 + Math.floor((d - 6) / 4) : 0 }, moves: 16 }),
     corruption: (d) => ({ name: 'The Blighted Chapel', objectives: [{ type: 'corruption', critical: 20 + Math.floor(d / 2) }], setup: { corruption: 5 + Math.floor(d / 3) }, moves: 18 }),
     lava: (d) => ({ name: 'The Burning Gallery', objectives: [{ type: 'lava', critical: 24 }], setup: { lava: 5 + Math.floor(d / 3) }, hazards: { lavaInterval: 4, lavaSpread: 2, scorch: 1 }, moves: 18 }),
@@ -4747,13 +4795,13 @@ body.reduced-anim .mnode.avail::before { animation: none; }
     return !!(s.stones || s.ice || s.chains || s.locks || s.runes || s.corruption || s.lava || (s.barriers && s.barriers.n) || hz.lavaInterval || hz.corruptRate || hz.lavaSpread);
   }
   /** Every challenge room gets at least one obstacle or twist. Types mix across rooms; Casual stays light. */
-  function ensureChallengeTwist(cfg, d, diff, rng) {
+  function ensureChallengeTwist(cfg, d, diff, rng, noFloor) {
     if (!cfg) return cfg;
     cfg.setup = cfg.setup || {};
     if (hasChallengeTwist(cfg)) return cfg;
     const casual = diff && diff.id === 'casual';
     const kinds = ['stones', 'ice', 'chains', 'runes', 'barriers', 'corruption', 'lava'];
-    const k = rng.pick(kinds);
+    const k = rng.pick(noFloor ? kinds.filter((x) => x !== 'ice' && x !== 'corruption' && x !== 'lava') : kinds);
     const n = casual ? (d >= 6 ? 2 : 1) : (2 + Math.floor((d || 0) / 5));
     if (k === 'barriers') cfg.setup.barriers = { n: Math.max(casual ? 1 : 2, n), hp: casual || d < 8 ? 2 : 3 };
     else if (k === 'lava') { cfg.setup.lava = Math.max(1, n); cfg.hazards = Object.assign({ lavaInterval: casual ? 6 : 4, lavaSpread: 1, scorch: casual ? 0 : 1 }, cfg.hazards || {}); }
@@ -4821,8 +4869,9 @@ body.reduced-anim .mnode.avail::before { animation: none; }
   }
 
 
-  const DUNGEON_THEME = { crystal: null, frost: 'ice', forge: 'lava', void: 'corruption' };
+  const DUNGEON_THEME = { crystal: 'chains', frost: 'ice', forge: 'lava', void: 'corruption' };
   const FLOOR_KEYS = ['ice', 'lava', 'corruption'];
+  const NO_FLOOR_DUNGEON = { crystal: true }; // The Iron Keep never gets ice, lava or corruption (its theme is chains)
   const GENERIC_KEYS = ['stones', 'chains', 'locks', 'runes'];
 
   function scaleCount(n, f) { return Math.max(1, Math.round(n * f)); }
@@ -4868,18 +4917,30 @@ body.reduced-anim .mnode.avail::before { animation: none; }
       if (forceSome && total === 0) {
         const budget = diff.id === 'nightmare' ? 4 : (diff.id === 'heroic' ? 2 : 0);
         if (budget) {
-          if (theme) setup[theme] = Math.max(setup[theme] || 0, Math.round(budget * 0.6));
+          if (theme === 'chains') setup.chains = Math.max(setup.chains || 0, budget);
+          else if (theme) setup[theme] = Math.max(setup[theme] || 0, Math.round(budget * 0.6));
           else { setup.stones = 2; if (budget > 2) setup.ice = 1; if (budget > 3) setup.corruption = 1; }
           if (!theme && budget >= 4) setup.lava = 1;
-          if (theme && budget > (setup[theme] || 0)) {
+          if (theme && theme !== 'chains' && budget > (setup[theme] || 0)) {
             const rest = budget - (setup[theme] || 0);
             const other = rng.pick(FLOOR_KEYS.filter((k) => k !== theme));
             setup[other] = (setup[other] || 0) + rest;
           }
         }
       }
-      // Theme bias among ice/lava/corruption: ~60% (boss ~80%) of those counts are the theme type.
-      if (theme) {
+      // Chains theme (The Iron Keep): floor hazards the objective doesn't need become chains; ~60% (boss ~80%) of hazards are chains.
+      if (theme === 'chains') {
+        const share = isBoss ? 0.8 : 0.6;
+        for (const k of FLOOR_KEYS) {
+          if (objNeeds[k] || !setup[k]) continue;
+          setup.chains = (setup.chains || 0) + setup[k]; delete setup[k];
+        }
+        const total = (setup.stones || 0) + (setup.chains || 0) + (setup.locks || 0) + (setup.runes || 0);
+        if (total > 0 || forceSome) {
+          const want = Math.max(2, Math.round(total * share));
+          if ((setup.chains || 0) < want) setup.chains = want;
+        }
+      } else if (theme) {
         const share = isBoss ? 0.8 : 0.6;
         let floors = FLOOR_KEYS.reduce((a, k) => a + (setup[k] || 0), 0);
         if (floors === 0 && (setup.stones || setup.chains || forceSome)) {
@@ -4936,14 +4997,15 @@ body.reduced-anim .mnode.avail::before { animation: none; }
         moves: sp.moves, setup: sp.setup, objectives: [{ type: 'score', target: sp.target, par: sp.par }] }), run, node, rng);
     }
     if (node.type === 'challenge') {
-      const key = rng.pick(CHALLENGE_POOL(d, diff)); // (debug: GD.Rooms.forceTemplate overrides below)
+      const noFloor = NO_FLOOR_DUNGEON[run.dungeonId];
+      const key = rng.pick(CHALLENGE_POOL(d, diff).filter((k) => !(noFloor && (k === 'thaw' || k === 'corruption' || k === 'lava')))); // (debug: GD.Rooms.forceTemplate overrides below)
       const key2 = GD.Rooms.forceTemplate && CHALLENGES[GD.Rooms.forceTemplate] ? GD.Rooms.forceTemplate : key;
       const t = CHALLENGES[key2](d, rng);
-      ensureChallengeTwist(t, d, diff, rng);
+      ensureChallengeTwist(t, d, diff, rng, NO_FLOOR_DUNGEON[run.dungeonId]);
       return applyWorldHazards(applyDiff(Object.assign(base, { name: t.name, template: key2, moves: t.moves, setup: t.setup, hazards: t.hazards, objectives: t.objectives }), diff), run, node, rng);
     }
     if (node.type === 'elite') {
-      const e = rng.pick(ELITES);
+      const e = rng.pick(NO_FLOOR_DUNGEON[run.dungeonId] ? ELITES.filter((x) => ['The Glass Golem', 'The Gilded Sentinel'].indexOf(x.name) >= 0) : ELITES);
       const t = e.make(d, rng, diff);
       return applyWorldHazards(applyDiff(Object.assign(base, { name: e.name, moves: t.moves, setup: t.setup, hazards: t.hazards, objectives: t.objectives }), diff), run, node, rng);
     }
@@ -5219,7 +5281,7 @@ body.reduced-anim .mnode.avail::before { animation: none; }
         if (g.size >= 5) pts += 250 + 50 * (g.size - 5);
         if (g.shape === 'lt') pts += 200;
         const seqObj = this.objectives.find((o) => o.type === 'sequence');
-        if (seqObj) { const idx = this.counters.seq - seqObj.base.seq; if (idx < seqObj.seq.length && seqObj.seq[idx] === g.colour) this.counters.seq++; }
+        if (seqObj && wave.index === 0) { const idx = this.counters.seq - seqObj.base.seq; if (idx < seqObj.seq.length && seqObj.seq[idx] === g.colour) this.counters.seq++; }
       }
       for (const cr of wave.created) pts += cr.special === 'prism' ? 400 : 150;
       this.counters.specials += wave.created.length;
@@ -9654,7 +9716,10 @@ body.reduced-anim .mnode.avail::before { animation: none; }
   const UI = { h };
   UI.root = () => document.getElementById('stage');
   UI.clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
-  UI.button = (label, onclick, cls, attrs) => h('button.btn' + (cls ? '.' + cls.split(' ').join('.') : ''), Object.assign({ onclick: (e) => { if (GD.Audio) { GD.Audio.init(); GD.Audio.sfx('ui'); } onclick && onclick(e); }, onmouseenter: () => GD.Audio && GD.Audio.sfx('hover') }, attrs || {}), label);
+  // The hover chime only plays when the mouse really moved onto a button; a layout change (e.g. a text-size change sliding Back under a still cursor) must not chime.
+  UI._moveT = 0;
+  if (typeof document !== 'undefined') document.addEventListener('mousemove', (e) => { if (e.movementX || e.movementY) UI._moveT = performance.now(); }, true);
+  UI.button = (label, onclick, cls, attrs) => h('button.btn' + (cls ? '.' + cls.split(' ').join('.') : ''), Object.assign({ onclick: (e) => { if (GD.Audio) { GD.Audio.init(); GD.Audio.sfx('ui'); } onclick && onclick(e); }, onmouseenter: () => { if (GD.Audio && performance.now() - UI._moveT < 150) GD.Audio.sfx('hover'); } }, attrs || {}), label);
 
   // ---- modals ----
   const stack = [];
@@ -9791,6 +9856,14 @@ body.reduced-anim .mnode.avail::before { animation: none; }
       tip.style.left = x + 'px'; tip.style.top = y + 'px';
     };
     const hide = () => { tip.classList.remove('show'); tip.style.opacity = ''; cur = null; };
+    // Gamepad focus: show the tooltip beside the focused item.
+    UI.tipFor = (el) => {
+      hide();
+      const t = el && el.closest ? el.closest('[data-tip],[data-tiph]') : null;
+      if (!t || document.querySelector('[data-peek]')) return;
+      const r = t.getBoundingClientRect();
+      show(t, { clientX: r.right - 12, clientY: r.bottom - 12 });
+    };
     const show = (el, e) => {
       if (!el || UI._tipHold || document.querySelector('[data-peek]')) return;
       if (el.dataset.tiph) tip.innerHTML = el.dataset.tiph; else tip.textContent = el.dataset.tip;
@@ -10813,7 +10886,7 @@ body.reduced-anim .mnode.avail::before { animation: none; }
   };
   const OBS_KEY = { stone: 'stones', barrier: 'barriers', core: 'core', ice: 'ice', lock: 'locks', chain: 'chains', corrupt: 'corruption', lava: 'lava', rune: 'runes' };
   const OBJ_NAMES = { score: 'Score Target', collect: 'Collection', collectMulti: 'Twin Collection', stones: 'Demolition', barriers: 'Barrier Break', corruption: 'Purification', thaw: 'Thaw', runes: 'Rune Clearing', specials: 'Artisan', cascades: 'Cascade Mastery', sequence: 'Litany', unchain: 'Liberation', lava: 'Cooling', core: 'Core Breaker', detonate: 'Detonation' };
-  const OBJ_TEXT = { score: 'Reach a target score within the move limit.', collect: 'Destroy a number of gems of one colour.', collectMulti: 'Destroy gems of two colours.', stones: 'Destroy every stone blocker (only blasts, cards and adjacent matches break stone).', barriers: 'Shatter multi-layer reinforced barriers.', corruption: 'Purge spreading corruption before it reaches a critical mass.', thaw: 'Free every frozen gem.', runes: 'Match the gems standing on every rune-sealed cell (blasts and cards only work if Runebreaker).', specials: 'Create a number of special gems.', cascades: 'Trigger chain reactions.', sequence: 'Match colours in a specific order.', unchain: 'Free chained and locked gems.', lava: 'Clear spreading lava tiles before they reach a critical mass.', core: 'Damage and shatter a boss core.', detonate: 'Detonate special gems.' };
+  const OBJ_TEXT = { score: 'Reach a target score within the move limit.', collect: 'Destroy a number of gems of one colour.', collectMulti: 'Destroy gems of two colours.', stones: 'Destroy every stone blocker (only blasts, cards and adjacent matches break stone).', barriers: 'Shatter multi-layer reinforced barriers.', corruption: 'Purge spreading corruption before it reaches a critical mass.', thaw: 'Free every frozen gem.', runes: 'Match the gems standing on every rune-sealed cell (blasts and cards only work if Runebreaker).', specials: 'Create a number of special gems.', cascades: 'Trigger chain reactions.', sequence: 'Match colours in a specific order. Your own matches only, not cascades.', unchain: 'Free chained and locked gems.', lava: 'Clear spreading lava tiles before they reach a critical mass.', core: 'Damage and shatter a boss core.', detonate: 'Detonate special gems.' };
 
   // ---------------- permanent progression ----------------
   S.progression = (root, app) => {
@@ -12421,7 +12494,12 @@ body.reduced-anim .mnode.avail::before { animation: none; }
       }
       if (goals.length === 1) {
         const o = goals[0], crit = GD.Objectives.isFailed(room, o);
-        elObjLine.append(h('span.oi', null, objIcon(o)), h('span.ot', null, GD.Objectives.label(o)));
+        if (o.type === 'sequence') {
+          // the sequence shows as small gem icons in order: done steps ticked, the current step highlighted
+          const idx = room.counters.seq - o.base.seq;
+          elObjLine.append(h('span.oi', null, objIcon(o)), h('span.ot-seq', { 'aria-label': 'Match in sequence: ' + GD.Objectives.label(o).replace('Match in sequence: ', '') },
+            o.seq.map((k, i) => h('span.sq' + (i < idx ? '.ok' : i === idx ? '.next' : ''), null, C.gemImg(k, 22), i < idx ? h('i.sq-tick', null, '✓') : null))));
+        } else elObjLine.append(h('span.oi', null, objIcon(o)), h('span.ot', null, GD.Objectives.label(o)));
         if (cfg.stages || o.type !== 'score') elObjLine.appendChild(h('span.rs-chip' + (GD.Objectives.isDone(room, o) ? '.done' : crit ? '.crit' : ''), { 'data-obj-chip': o.type }, objShort(o)));
         caps.forEach((c) => elObjLine.appendChild(capChip(c)));
       } else if (goals.length > 1) {
@@ -12464,6 +12542,7 @@ body.reduced-anim .mnode.avail::before { animation: none; }
         row.appendChild(h('div.obj-label', null, GD.Objectives.label(o)));
         if (o.type === 'sequence') {
           const idx = room.counters.seq - o.base.seq;
+          row.appendChild(h('div.obj-note', null, 'Your own matches only, not cascades'));
           row.appendChild(h('div.seq', null, o.seq.map((k, i) => h('span.seq-g' + (i < idx ? '.ok' : i === idx ? '.next' : ''), null, C.gemImg(k, 30)))));
         } else if (T.parts) {
           row.appendChild(h('div.parts', null, T.parts(room, o).map((p) => h('div.part', null, C.gemImg(p.colour, 24), h('div.obar', null, h('div.ofill', { style: { width: (100 * p.cur / p.max) + '%' } })), h('span', null, `${p.cur}/${p.max}`)))));
@@ -13405,7 +13484,15 @@ body.reduced-anim .mnode.avail::before { animation: none; }
           const note = touch
             ? 'On a computer you can also use the mouse and keyboard: click two neighbouring gems, arrow keys to move the cursor, 1–5 to play cards, H for a hint, D for your deck, and Esc to pause or cancel.'
             : 'On a phone or tablet: tap or swipe neighbouring gems to swap, long-press a special gem or a card to preview it, and pinch or drag to move around the map.';
-          return [h('div.howto-keys', null, ...rows), h('p.muted.howto-ctrl-note', null, note)];
+          const pad = [
+            ['Left stick / D-pad', 'Move the board cursor, or move between buttons and cards'], ['A', 'Pick up / swap a gem, play a card, press a button, or use a consumable'],
+            ['B', 'Back, close a window, or cancel targeting'], ['Start', 'Open the pause menu (only Start opens it)'],
+            ['LB', 'Jump to the left panel (relics, passives, consumables); press LB or RB again to return to the board'],
+            ['RB', 'Jump to the right panel (your hand and piles); press RB or LB again to return to the board'],
+            ['X / Y (hold)', 'Enlarge and read the focused card, relic or item; release to close'],
+            ['Right stick', 'Scroll long windows such as this guide'],
+          ].map(([k, d]) => h('div.howto-key', null, h('kbd', null, k), h('span', null, d)));
+          return [h('div.howto-keys', null, ...rows), h('p.muted.howto-ctrl-note', null, note), h('h3', null, 'Controller'), h('div.howto-keys', null, ...pad)];
         })(),
       ] },
     ];
@@ -13418,7 +13505,7 @@ body.reduced-anim .mnode.avail::before { animation: none; }
     app.tickers.add(tick);
     const secs = sections(ctx);
     const tabs = h('div.howto-tabs', { role: 'tablist' });
-    const body = h('div.howto-body');
+    const body = h('div.howto-body', { 'data-gp-scroll': '1', tabindex: '0' });
     let cur = null;
     const show = (id) => {
       const sec = secs.find((s) => s.id === id) || secs[0];
@@ -13575,7 +13662,7 @@ body.reduced-anim .mnode.avail::before { animation: none; }
   const DEAD = 0.5;
   const RELEASE = 0.3;
   const REPEAT_MS = 280;
-  const SEL = 'button:not([disabled]), [data-opt], [data-claim], [data-card], [data-uid], [data-newrun], [data-adv-toggle], a[href], select, input:not([type="hidden"]), [data-gp], .item, [role="button"]';
+  const SEL = 'button:not([disabled]), [data-opt], [data-claim], [data-card], [data-uid], [data-newrun], [data-adv-toggle], a[href], select, input:not([type="hidden"]), [data-gp], [data-gp-scroll], .item, [role="button"], .opt:not(.locked), [data-reward], [data-shop], [data-choice], .relic, .consumable, .passive-chip, [data-passive], [data-relic]';
 
   const Pad = {
     app: null,
@@ -13585,8 +13672,22 @@ body.reduced-anim .mnode.avail::before { animation: none; }
     axisHeld: { x: 0, y: 0 },
     nextRepeat: 0,
     focusEl: null,
+    panel: null, // 'L' | 'R' while focus is in a side panel of the room screen
     hint: null,
   };
+  const panelOf = (el) => (el && el.closest ? (el.closest('.rs-tray') ? 'L' : el.closest('.rs-colR') ? 'R' : null) : null);
+  const isScroller = (el) => { const o = getComputedStyle(el).overflowY; return (o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight + 2; };
+  function scrollPane(dy) {
+    let el = Pad.focusEl && Pad.focusEl.closest ? Pad.focusEl : null;
+    while (el && el !== document.body && !isScroller(el)) el = el.parentElement;
+    if (!el || el === document.body) {
+      const r = root();
+      const list = r ? [r, ...r.querySelectorAll('*')].filter((e) => isScroller(e) && visible(e)) : [];
+      el = list.sort((a, b) => b.clientHeight - a.clientHeight)[0];
+    }
+    if (el) el.scrollTop += dy;
+    return !!el;
+  }
 
   function pads() {
     if (!navigator.getGamepads) return [];
@@ -13616,7 +13717,7 @@ body.reduced-anim .mnode.avail::before { animation: none; }
   function focusables() {
     const r = root();
     if (!r) return [];
-    return [...r.querySelectorAll(SEL)].filter((el) => visible(el) && !el.closest('[data-tutorial]'));
+    return [...r.querySelectorAll(SEL)].filter((el) => visible(el) && !el.closest('[data-tutorial]') && !(el.parentElement && el.parentElement.closest('.howto-body')));
   }
 
   function clearFocus() {
@@ -13624,6 +13725,8 @@ body.reduced-anim .mnode.avail::before { animation: none; }
     const view = Pad.app && Pad.app.boardView;
     if (view) view.gpFocus = false;
     Pad.focusEl = null;
+    Pad.panel = null;
+    if (GD.UI && GD.UI.hideTip) GD.UI.hideTip();
   }
 
   function setFocus(el) {
@@ -13631,8 +13734,11 @@ body.reduced-anim .mnode.avail::before { animation: none; }
     clearFocus();
     el.classList.add('gp-focus');
     Pad.focusEl = el;
+    Pad.panel = panelOf(el);
+    Pad.key = null;
     Pad.zone = el.matches('canvas, .board-wrap, [data-gp="board"]') ? 'board' : 'ui';
-    try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* ignore */ }
+    if (!el.hasAttribute('data-gp-scroll')) { try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* ignore */ } }
+    if (GD.UI && GD.UI.tipFor) GD.UI.tipFor(el);
     if (Pad.zone === 'board') {
       const view = Pad.app && Pad.app.boardView;
       if (view) { view.gpFocus = true; if (!view.cursor) view.cursor = view.selected || [3, 3]; }
@@ -13676,6 +13782,7 @@ body.reduced-anim .mnode.avail::before { animation: none; }
       return;
     }
     if (GD.UI && GD.UI.closeTopModal && GD.UI.closeTopModal()) return;
+    if (Pad.app && (Pad.app.screen === 'room' || Pad.app.screen === 'map')) return; // only Start opens the pause menu
     const ev = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
     if (Pad.app && Pad.app.onKey) Pad.app.onKey(ev);
     else document.dispatchEvent(ev);
@@ -13705,6 +13812,7 @@ body.reduced-anim .mnode.avail::before { animation: none; }
     }
     if (best) setFocus(best);
     else if (!Pad.focusEl) setFocus(list[0]);
+    else if (dy) scrollPane(dy * 90);
   }
 
   function ensureFocus() {
@@ -13721,12 +13829,29 @@ body.reduced-anim .mnode.avail::before { animation: none; }
     }
     if (Pad.focusEl && document.contains(Pad.focusEl) && visible(Pad.focusEl)) return;
     const list = focusables();
+    if (Pad.key && !(app && app.screen === 'room')) {
+      // the screen re-rendered under us: put focus back on the same option
+      const k = Pad.key; Pad.key = null;
+      const same = list.filter((e) => e.tagName === k.tag && (e.textContent || '').trim().slice(0, 40) === k.text);
+      const back = same[k.n] || same[0] || list[0];
+      if (back) { setFocus(back); return; }
+    }
     if (app && app.screen === 'room' && app.boardView) { activateBoard(); return; }
     if (list.length) setFocus(list[0]);
   }
 
+  function rememberKey() {
+    const el = Pad.focusEl;
+    if (!el) return;
+    const list = focusables();
+    const text = (el.textContent || '').trim().slice(0, 40);
+    const same = list.filter((e) => e.tagName === el.tagName && (e.textContent || '').trim().slice(0, 40) === text);
+    Pad.key = { tag: el.tagName, text, n: Math.max(0, same.indexOf(el)), i: Math.max(0, list.indexOf(el)) };
+  }
+
   function onDir(dx, dy) {
     const app = Pad.app;
+    if (Pad.focusEl && Pad.focusEl.hasAttribute && Pad.focusEl.hasAttribute('data-gp-scroll') && dy) { scrollPane(dy * 90); return; }
     if (app && app.screen === 'room' && Pad.zone === 'board' && app.boardView && !(GD.UI && GD.UI.topModal && GD.UI.topModal())) {
       const view = app.boardView;
       const r = (view.cursor || [3, 3])[0], c = (view.cursor || [3, 3])[1];
@@ -13743,27 +13868,50 @@ body.reduced-anim .mnode.avail::before { animation: none; }
     moveFocus(dx, dy);
   }
 
-  function cycleHand(dir) {
-    const hand = cards();
-    if (!hand.length) return;
-    const i = Math.max(0, hand.indexOf(Pad.focusEl));
-    const next = hand[(i + dir + hand.length * 8) % hand.length];
-    setFocus(next);
-    Pad.zone = 'hand';
+  // LB = left panel (relics, passives, consumables), RB = right panel (hand + piles).
+  // Pressing either bumper while a panel is focused returns to the board.
+  function panelJump(side) {
+    const app = Pad.app;
+    if (!app || app.screen !== 'room' || (GD.UI && GD.UI.topModal && GD.UI.topModal())) return;
+    if (Pad.panel || Pad.zone === 'hand') { activateBoard(); return; }
+    let list;
+    if (side === 'L') list = [...document.querySelectorAll('.rs-tray .rs-relics > *, .rs-tray .rs-cons > *')].filter((e) => visible(e) && !e.classList.contains('muted') && !e.classList.contains('rs-socket'));
+    else list = [...document.querySelectorAll('.rs-hand [data-uid], .rs-hand [data-card], .rs-btns button')].filter(visible);
+    if (!list.length) return;
+    setFocus(list[0]);
+    if (side === 'R') Pad.zone = 'hand';
   }
 
+  // X / Y = long-press: hold to enlarge or read the focused card, relic or item (release to close).
+  function peekStart() {
+    const el = Pad.focusEl;
+    if (!el || Pad.zone === 'board' || Pad.lp) return;
+    const t = el.closest('[data-peek-bound]') || el;
+    const r = t.getBoundingClientRect();
+    const o = { bubbles: true, cancelable: true, pointerId: 41, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+    Pad.lp = t;
+    try { t.dispatchEvent(new PointerEvent('pointerdown', o)); } catch (e) { Pad.lp = null; }
+  }
+  function peekEnd() {
+    const t = Pad.lp;
+    if (!t) return;
+    Pad.lp = null;
+    const r = t.getBoundingClientRect();
+    const o = { bubbles: true, cancelable: true, pointerId: 41, pointerType: 'touch', isPrimary: true, button: 0, buttons: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+    try { t.dispatchEvent(new PointerEvent('pointerup', o)); } catch (e) { /* ignore */ }
+  }
+
+  function startMenu() {
+    const app = Pad.app;
+    if (!app) return;
+    if (GD.UI && GD.UI.closeTopModal && GD.UI.topModal && GD.UI.topModal()) { GD.UI.closeTopModal(); return; }
+    if (app.screen === 'room' || app.screen === 'map') app.onKey(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  }
+
+  // The old on-screen controller guide is gone (the controls live in How to Play).
   function syncHint() {
-    if (!Pad.hint) {
-      Pad.hint = document.createElement('div');
-      Pad.hint.className = 'gp-hintbar';
-      Pad.hint.setAttribute('data-gp-hint', '1');
-    }
-    const slot = document.querySelector('[data-chain-slot]');
-    const host = slot || document.body;
-    if (Pad.hint.parentNode !== host) host.appendChild(Pad.hint);
-    Pad.hint.classList.toggle('in-slot', !!slot);
-    Pad.hint.hidden = !Pad.connected;
-    if (Pad.connected) Pad.hint.textContent = 'A Confirm   ·   B Back   ·   D-pad / stick move';
+    if (Pad.hint && Pad.hint.parentNode) Pad.hint.parentNode.removeChild(Pad.hint);
+    Pad.hint = null;
   }
 
   function handle(gp, now) {
@@ -13783,10 +13931,15 @@ body.reduced-anim .mnode.avail::before { animation: none; }
     }
     Pad.axisHeld = { x: dirX, y: dirY };
 
-    if (just(gp, 0)) confirm();
+    const ry = gp.axes[3] || 0;
+    if (Math.abs(ry) > 0.25) scrollPane(ry * 22);
+    if (just(gp, 0)) { rememberKey(); confirm(); }
     if (just(gp, 1)) back();
-    if (just(gp, 4)) cycleHand(-1);
-    if (just(gp, 5)) cycleHand(1);
+    if (just(gp, 4)) panelJump('L');
+    if (just(gp, 5)) panelJump('R');
+    if (just(gp, 2) || just(gp, 3)) peekStart();
+    if (Pad.lp && !pressed(gp, 2) && !pressed(gp, 3)) peekEnd();
+    if (just(gp, 9)) startMenu();
   }
 
   Pad.poll = function (now) {
@@ -13822,6 +13975,7 @@ body.reduced-anim .mnode.avail::before { animation: none; }
     else clearFocus();
   };
 
+  Pad.setFocus = setFocus; Pad.panelJump = panelJump; Pad.peekStart = peekStart; Pad.peekEnd = peekEnd; Pad.startMenu = startMenu;
   GD.Gamepad = Pad;
 })();
 
