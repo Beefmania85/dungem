@@ -2984,6 +2984,107 @@ html.ios .mnode.avail.picked::before { animation: none; opacity: 0; }
 @keyframes iosnodepulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 body.reduced-anim .mnode.avail::before { animation: none; }
 
+/* ---------- v0.5.7 (iPhone map/menu) ---------- */
+/* Full-map canvas fills the pan/zoom viewport; hit-testing is done in JS. */
+html.ios canvas.map-canvas.map-full {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  display: block; pointer-events: none; touch-action: none;
+}
+html.ios, html.ios body {
+  width: 100%; max-width: 100%;
+  overflow-x: clip;
+  overscroll-behavior: none;
+}
+html.ios #stage {
+  max-width: 100vw;
+  /* Avoid sub-pixel gaps that show as a thin left border under scale. */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+/* Back/Menu: in-flow flex item on iOS — fixed inside a scaled/zoomed ancestor flickers while scrolling. */
+html.ios .phone .topbar .btn[data-back],
+html.ios .phone .modal .btn[data-back],
+html.ios .phone .modal .btn[data-map-back],
+html.ios .phone .modal .btn[data-deck-back],
+html.ios .phone .modal .btn[data-sheet-back],
+html.ios .phone #screen:not(.screen-room):not(.screen-map) .topbar .btn[data-back],
+html.ios .phone #screen:not(.screen-room):not(.screen-map) .btn[data-back],
+html.ios .phone #modals .btn[data-back],
+html.ios .phone #modals .btn[data-map-back],
+html.ios .phone #modals .btn[data-deck-back],
+html.ios .phone #modals .btn[data-sheet-back],
+html.ios .phone .modal.map-peek [data-map-back],
+html.ios .phone #modals .modal.map-peek .btn[data-map-back],
+html.ios .phone .modal.map-peek .peek-bar .btn,
+html.ios .phone .modal.deck-modal [data-deck-back],
+html.ios .phone #modals .modal.deck-modal .btn[data-deck-back],
+html.ios .phone .modal.deck-modal .peek-bar .btn,
+html.ios .phone .modal.rs-sheet [data-sheet-back],
+html.ios .phone #modals .modal.rs-sheet .btn[data-sheet-back],
+html.ios .phone .modal.rs-sheet .peek-bar .btn,
+html.ios .phone #modals .modal.rs-sheet .peek-bar .btn {
+  position: static;
+  top: auto; right: auto;
+  margin: 0 0 0 auto;
+  z-index: 6;
+  align-self: center;
+}
+/* Opaque header, no sticky under zoom stacking; back stays aligned in the flex row. */
+html.ios .phone .page > .topbar,
+html.ios .phone .page.setupscreen > .topbar,
+html.ios .phone #screen:not(.screen-room):not(.screen-map) .topbar,
+html.ios .phone #screen:not(.screen-room):not(.screen-map) .page > .topbar,
+html.ios .phone .modal.deck-modal .peek-bar,
+html.ios .phone #modals .modal.deck-modal .peek-bar,
+html.ios .phone .modal.map-peek .peek-bar,
+html.ios .phone #modals .modal.map-peek .peek-bar,
+html.ios .phone .modal.rs-sheet .peek-bar,
+html.ios .phone #modals .modal.rs-sheet .peek-bar,
+html.ios .phone .modal.rs-sheet .rs-sheet-bar,
+html.ios .phone .setupscreen .topbar {
+  position: relative;
+  top: auto;
+  background: #120f1c;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding-right: 12px;
+  align-items: center;
+}
+html.ios .phone .modal.deck-modal .peek-bar,
+html.ios .phone #modals .modal.deck-modal .peek-bar,
+html.ios .phone .modal.rs-sheet .peek-bar,
+html.ios .phone #modals .modal.rs-sheet .peek-bar,
+html.ios .phone .modal.map-peek .peek-bar,
+html.ios .phone #modals .modal.map-peek .peek-bar {
+  padding-right: 14px;
+  margin-left: -14px; margin-right: -14px;
+  padding-left: 14px;
+}
+html.ios .phone .modal.map-peek .peek-bar,
+html.ios .phone #modals .modal.map-peek .peek-bar {
+  margin-left: -12px; margin-right: -12px;
+  padding-left: 12px; padding-right: 12px;
+}
+html.ios .phone .page > .topbar,
+html.ios .phone .page.setupscreen > .topbar,
+html.ios .phone #screen:not(.screen-room):not(.screen-map) .page > .topbar,
+html.ios .phone .setupscreen .topbar {
+  padding-right: 12px;
+}
+/* iOS menu/map compositing: no animated shadows / drop-shadows / will-change on chrome. */
+html.ios .phone .page > .topbar,
+html.ios .phone .modal .peek-bar { box-shadow: none; filter: none; }
+html.ios .modal-wrap { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.ios .phone #screen:not(.screen-room) .page,
+html.ios .phone .modal.deck-modal .deck-wrap,
+html.ios .phone .modal.rs-sheet,
+html.ios .phone .howto-body {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+html.ios .phone #screen:not(.screen-room):not(.screen-map) > *,
+html.ios .phone .modal { will-change: auto; }
+
 /* ---------- v0.5.6 ---------- */
 /* Sequence objective in the collapsed bar: gem icons in order */
 .rs-objline .ot-seq { display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; overflow: hidden; }
@@ -3104,7 +3205,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
 /* GEM DUNGEON — small shared helpers. */
 (function () {
   const GD = (globalThis.GD = globalThis.GD || {});
-  GD.VERSION = '0.5.6';
+  GD.VERSION = '0.5.7';
   const U = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   U.lerp = (a, b, t) => a + (b - a) * t;
@@ -11031,12 +11132,15 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     // v0.5.4: paths, floor bands and floor labels are plain HTML elements in the same .map-nodes layer as the node buttons.
     // (An SVG here was laid out separately from the HTML nodes under the nested stage/pan-zoom transforms on real iOS, so paths
     // drifted off the nodes further down the map.)
-    // v0.5.5.1 (GB-19.0): on iPhone/iPad the paths, floor bands, separators and floor labels are painted once onto a single
-    // canvas that lives in the same .map-nodes layer as the node buttons (so it shares the pan/zoom transform and stays
-    // aligned). Dozens of rotated/filtered HTML path elements were a compositing cost on iOS. Other platforms keep the HTML paths.
-    const iosCanvas = !!(app.isIOS && app.isIOS());
-    const paths = iosCanvas ? h('canvas.map-canvas.map-paths', { 'aria-hidden': 'true' }) : h('div.map-paths', { 'aria-hidden': 'true' });
-    const layer = h('div.map-nodes', { style: { width: W + 'px', height: H + 'px' } }, paths);
+    // v0.5.5.1 (GB-19.0): on iPhone/iPad the paths were painted onto a canvas inside the huge .map-nodes layer — still wrong angles / missing nodes.
+    // v0.5.7: on iOS draw the WHOLE map (bands, paths, nodes, ticks, arrows) into a viewport-sized canvas and pan/zoom by redrawing;
+    // hit-test taps in map coordinates. Other platforms keep the HTML paths + DOM node buttons.
+    // Phone only: iPad-as-desktop keeps the HTML map path unchanged.
+    const iosMap = !!(app.isIOS && app.isIOS() && app.stage && app.stage.classList.contains('phone'));
+    const paths = iosMap ? null : h('div.map-paths', { 'aria-hidden': 'true' });
+    const layer = iosMap
+      ? h('canvas.map-canvas.map-full', { 'aria-hidden': 'true' })
+      : h('div.map-nodes', { style: { width: W + 'px', height: H + 'px' } }, paths);
     const controls = h('div.map-zoom');
     const scroller = h('div.map-scroll.pz', null, layer, controls);
     const info = h('div.map-info');
@@ -11061,53 +11165,64 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     const nodes = Object.values(map.nodes);
     const visitedEdge = (a, b) => { const i = run.visited.indexOf(a.id); return i >= 0 && run.visited[i + 1] === b.id; };
     let pzRef = null;
-    // The map used to repaint this whole canvas (about 3.5 million pixels, with blurred glows) on every frame just to pulse the
-    // reachable paths. It is now painted once (and again only if the label size changes with zoom); the reachable paths live on
-    // their own small canvas that pulses via CSS opacity, which costs nothing per frame.
-    const labelPx = () => { const real = (pzRef ? pzRef.state.z : 1) * (app.stage.classList.contains('phone') && peek ? 1 : app.scale || 1); return Math.max(15, Math.min(64, 16.5 / real)); }; // layer px -> screen px (v0.5.4: floor labels >= 14px on screen)
+    // Floor labels scale so they stay >= ~14px on screen as the map zooms.
+    const labelPx = () => { const real = (pzRef ? pzRef.state.z : 1) * (app.stage.classList.contains('phone') && peek ? 1 : app.scale || 1); return Math.max(15, Math.min(64, 16.5 / real)); };
     const isLive = (n, id) => n.id === run.currentId && avail.indexOf(id) >= 0;
     const edgePts = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len; return { x1: a.x + ux * 34, y1: a.y + uy * 34, x2: b.x - ux * 34, y2: b.y - uy * 34 }; };
-    const uid = peek ? 'Peek' : 'Map';
-    let mctx = null, mk = 1;
-    if (iosCanvas) {
-      // Backing store at the device pixel ratio (capped at 2) times the map's typical on-screen zoom, within iOS canvas limits.
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      let k = Math.min(2.5, Math.max(1, dpr * 1.2));
-      if (W * H * k * k > 12e6) k = Math.sqrt(12e6 / (W * H));
-      paths.width = Math.round(W * k); paths.height = Math.round(H * k);
-      paths.style.width = W + 'px'; paths.style.height = H + 'px';
-      mctx = paths.getContext('2d'); mk = paths.width / W;
+    const nodeMeta = new Map(); // id -> { n, p, type, revealed, visited, isCur, canGo, size }
+    let lastPtr = 'mouse', picked = null;
+    const pickEl = h('div.map-pick'); scroller.appendChild(pickEl);
+    let mapDirty = true, mapRaf = 0, mapDpr = 1, mapVw = 1, mapVh = 1;
+    const iconImgs = {};
+    if (iosMap) {
+      for (const t of ['standard', 'challenge', 'elite', 'event', 'shop', 'treasure', 'boss', 'unknown']) {
+        const img = new Image(); img.src = GD.Art.roomIcon(t, 96); iconImgs[t] = img;
+      }
     }
-    const drawPathsCanvas = () => {
-      const ctx = mctx;
-      ctx.setTransform(mk, 0, 0, mk, 0, 0); ctx.clearRect(0, 0, W, H);
+    const syncIosCanvas = () => {
+      const vW = scroller.clientWidth || 1, vH = scroller.clientHeight || 1;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const bw = Math.max(1, Math.round(vW * dpr)), bh = Math.max(1, Math.round(vH * dpr));
+      if (layer.width !== bw || layer.height !== bh) { layer.width = bw; layer.height = bh; }
+      layer.style.width = vW + 'px'; layer.style.height = vH + 'px';
+      mapDpr = dpr; mapVw = vW; mapVh = vH;
+    };
+    const drawIosMap = () => {
+      mapDirty = false;
+      syncIosCanvas();
+      const ctx = layer.getContext('2d');
+      const st = pzRef ? pzRef.state : { x: 0, y: 0, z: 1 };
+      ctx.setTransform(mapDpr, 0, 0, mapDpr, 0, 0);
+      ctx.clearRect(0, 0, mapVw, mapVh);
+      ctx.save();
+      ctx.translate(st.x, st.y);
+      ctx.scale(st.z, st.z);
       for (let f = 0; f < 3; f++) {
         const y0 = TOP + (f * GD.Rooms.FLOOR_ROWS - 0.5) * ROWH, y1 = TOP + ((f + 1) * GD.Rooms.FLOOR_ROWS - 0.5) * ROWH;
         const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(255,255,255,0.025)'); g.addColorStop(1, 'rgba(0,0,0,0.12)');
         ctx.fillStyle = g; ctx.fillRect(20, y0, W - 40, y1 - y0);
         ctx.strokeStyle = 'rgba(215,166,64,0.25)'; ctx.lineWidth = 1; ctx.setLineDash([2, 8]); ctx.beginPath(); ctx.moveTo(40, y0 + 0.5); ctx.lineTo(W - 40, y0 + 0.5); ctx.stroke(); ctx.setLineDash([]);
         const lpx = labelPx();
-        // same as the HTML label: vertical-rl (glyphs upright, top to bottom) then rotate(180deg) about its centre
         ctx.save(); ctx.translate(26 + lpx / 2, (y0 + y1) / 2); ctx.rotate(-Math.PI / 2);
         ctx.font = '600 ' + lpx.toFixed(1) + 'px Cinzel, serif'; ctx.fillStyle = 'rgba(215,190,140,0.6)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         const fn = (GD.Rooms.FLOOR_NAMES_BY && GD.Rooms.FLOOR_NAMES_BY[run.dungeonId]) || GD.Rooms.FLOOR_NAMES;
         ctx.fillText('Floor ' + (f + 1) + ' \u00b7 ' + fn[f], 0, 0); ctx.restore();
       }
+      const real = st.z * (app.stage.classList.contains('phone') && peek ? 1 : app.scale || 1);
+      const z = Math.max(0.45, real);
+      const visW = Math.max(3.6, Math.min(6, 4.2 / z));
+      const farW = Math.min(visW - 0.9, Math.max(2.6, Math.min(4.2, 3.1 / z)));
       for (const n of nodes) for (const id of n.next) {
         const m = map.nodes[id], a = pos(n), b = pos(m);
         const vis = visitedEdge(n, m);
         const live = !vis && isLive(n, id);
-        const real = (pzRef ? pzRef.state.z : 1) * (app.stage.classList.contains('phone') && peek ? 1 : app.scale || 1);
-        const z = Math.max(0.45, real);
-        const visW = Math.max(3.6, Math.min(6, 4.2 / z));
-        const farW = Math.min(visW - 0.9, Math.max(2.6, Math.min(4.2, 3.1 / z)));
         const pts = edgePts(a, b);
         ctx.save();
         ctx.lineCap = 'round';
         ctx.strokeStyle = vis ? 'rgba(255,214,120,0.95)' : live ? 'rgba(255,236,170,0.92)' : 'rgba(210,200,245,0.62)';
         ctx.lineWidth = vis || live ? visW : farW;
-        if (!vis && !live) { ctx.setLineDash([6, 7]); ctx.shadowColor = 'rgba(210,200,245,0.35)'; ctx.shadowBlur = 2.5 * mk; }
-        else { ctx.shadowColor = vis ? 'rgba(255,214,120,0.55)' : 'rgba(255,236,170,0.6)'; ctx.shadowBlur = (live ? 10 : 6) * mk; }
+        if (!vis && !live) { ctx.setLineDash([6, 7]); ctx.shadowColor = 'rgba(210,200,245,0.35)'; ctx.shadowBlur = 2.5; }
+        else { ctx.setLineDash([]); ctx.shadowColor = vis ? 'rgba(255,214,120,0.55)' : 'rgba(255,236,170,0.6)'; ctx.shadowBlur = live ? 10 : 6; }
         ctx.beginPath(); ctx.moveTo(pts.x1, pts.y1); ctx.lineTo(pts.x2, pts.y2); ctx.stroke();
         ctx.restore();
       }
@@ -11116,9 +11231,73 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       const e = { x: W / 2, y: Math.max(22, minY - 52) };
       ctx.save(); ctx.font = '600 ' + labelPx().toFixed(1) + 'px Cinzel, serif'; ctx.fillStyle = 'rgba(230,210,170,0.7)'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       ctx.fillText('Dungeon Entrance', e.x, e.y); ctx.restore();
+      const tPulse = performance.now() / 1600 * Math.PI * 2;
+      const pulseA = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(tPulse));
+      const reduced = document.body.classList.contains('reduced-anim');
+      for (const n of nodes) {
+        const meta = nodeMeta.get(n.id); if (!meta) continue;
+        const { p, type, visited, isCur, canGo, size } = meta;
+        const isPicked = picked === n;
+        const sc = isPicked ? 1.16 : 1;
+        const img = iconImgs[type] || iconImgs.unknown;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        if (canGo && !isPicked && !reduced) {
+          ctx.save();
+          ctx.globalAlpha = pulseA;
+          ctx.strokeStyle = 'rgba(255,236,170,0.85)';
+          ctx.shadowColor = 'rgba(255,210,100,0.75)';
+          ctx.shadowBlur = 18;
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, size / 2 + 5, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        if (isCur || isPicked) {
+          ctx.save();
+          ctx.shadowColor = isPicked ? 'rgba(255,236,170,0.85)' : 'rgba(255,210,100,0.7)';
+          ctx.shadowBlur = isPicked ? 26 : 28;
+          ctx.strokeStyle = isPicked ? '#fff3c4' : '#ffd36a';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(0, 0, (size / 2) * sc, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        if (!canGo && !visited) ctx.filter = 'brightness(0.55) saturate(0.6)';
+        else if (visited && !isCur && !isPicked) ctx.filter = 'brightness(0.75) saturate(0.5)';
+        else ctx.filter = 'none';
+        const half = (size * sc) / 2;
+        if (img && img.complete && img.naturalWidth) ctx.drawImage(img, -half, -half, size * sc, size * sc);
+        else {
+          ctx.fillStyle = '#1a1a28'; ctx.beginPath(); ctx.arc(0, 0, half * 0.92, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.filter = 'none';
+        if (canGo && isPicked) {
+          ctx.save();
+          ctx.shadowColor = 'rgba(255,210,100,0.9)'; ctx.shadowBlur = 4;
+          ctx.fillStyle = '#ffd76a';
+          const top = -half - 4;
+          ctx.beginPath(); ctx.moveTo(0, top - 11); ctx.lineTo(-9, top); ctx.lineTo(9, top); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+        if (visited) {
+          const cx = half * 0.55, cy = half * 0.55, r = 11;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = '#2c6a3e'; ctx.fill();
+          ctx.strokeStyle = '#9dffb0'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.beginPath(); ctx.moveTo(cx - 4, cy); ctx.lineTo(cx - 1, cy + 4); ctx.lineTo(cx + 5, cy - 4); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    };
+    const requestIosDraw = () => {
+      if (!iosMap) return;
+      mapDirty = true;
+      if (mapRaf) return;
+      mapRaf = requestAnimationFrame(() => { mapRaf = 0; if (mapDirty) drawIosMap(); });
     };
     const drawPaths = () => {
-      if (iosCanvas) return drawPathsCanvas();
+      if (iosMap) return requestIosDraw();
       GD.UI.clear(paths);
       for (let f = 0; f < 3; f++) {
         const y0 = TOP + (f * GD.Rooms.FLOOR_ROWS - 0.5) * ROWH, y1 = TOP + ((f + 1) * GD.Rooms.FLOOR_ROWS - 0.5) * ROWH;
@@ -11146,7 +11325,6 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
           style: { left: pts.x1 + 'px', top: (pts.y1 - sw / 2) + 'px', width: len + 'px', height: sw + 'px', transform: 'rotate(' + ang.toFixed(3) + 'deg)' } });
         paths.appendChild(el);
       }
-      // entrance — sit clearly above the first node so the label is not covered
       let minY = TOP;
       for (const n of nodes) minY = Math.min(minY, pos(n).y);
       const e = { x: W / 2, y: Math.max(22, minY - 52) };
@@ -11158,26 +11336,24 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       const visited = run.visited.indexOf(n.id) >= 0, isCur = n.id === run.currentId, canGo = avail.indexOf(n.id) >= 0;
       const type = revealed ? n.type : 'unknown';
       const size = 64;
+      nodeMeta.set(n.id, { n, p, type, revealed, visited, isCur, canGo, size });
+      if (iosMap) continue;
       const info2 = GD.DMap.TYPE_INFO[n.type];
       const el = h('button.mnode.t-' + type + (visited ? '.visited' : '') + (isCur ? '.current' : '') + (canGo ? '.avail' : '') + (!canGo && !visited ? '.far' : ''),
         { style: { left: (p.x - size / 2) + 'px', top: (p.y - size / 2) + 'px', width: size + 'px', height: size + 'px' }, 'data-node': n.id, 'data-type': type,
           'data-tiph': revealed ? `<b>${info2.name}</b><br>${info2.desc}${n.type === 'elite' ? '<br><i>Optional — high risk, high reward.</i>' : ''}` : '<b>Unknown</b><br>Explore further to reveal this room.',
           onpointerdown: (e) => { lastPtr = e.pointerType || 'mouse'; },
-          // touch: the first tap shows what the room is, with an Enter button (a finger has no hover to read the tooltip with);
-          // mouse: a click enters straight away, as before
           onclick: () => { if (lastPtr !== 'mouse') { pick(n, el); return; } if (peek) return; if (!canGo) { GD.Audio.sfx('invalid'); return; } enter(n); } },
         h('img', { src: GD.Art.roomIcon(type, 96), alt: type, draggable: 'false' }),
-        visited ? h('span.mcheck', { 'aria-label': 'Completed' }) : null, // v0.5.5: the just-completed (current) room shows its tick too
+        visited ? h('span.mcheck', { 'aria-label': 'Completed' }) : null,
         canGo ? h('span.mdest', { 'aria-hidden': 'true' }) : null);
       layer.appendChild(el);
     }
-    let lastPtr = 'mouse', picked = null;
-    const pickEl = h('div.map-pick'); scroller.appendChild(pickEl);
     const pick = (n, el) => {
-      for (const x of layer.querySelectorAll('.mnode.picked')) x.classList.remove('picked');
+      if (!iosMap) for (const x of layer.querySelectorAll('.mnode.picked')) x.classList.remove('picked');
       if (GD.UI.hideTip) GD.UI.hideTip();
-      if (!n || picked === n) { picked = null; pickEl.classList.remove('show'); pz.setPadBottom(basePad()); return; }
-      picked = n; el.classList.add('picked'); GD.Audio.sfx('select');
+      if (!n || picked === n) { picked = null; pickEl.classList.remove('show'); pz.setPadBottom(basePad()); requestIosDraw(); return; }
+      picked = n; if (el) el.classList.add('picked'); GD.Audio.sfx('select');
       const revealed = run.isRevealed(n), canGo = avail.indexOf(n.id) >= 0, info = GD.DMap.TYPE_INFO[n.type];
       const visited = run.visited.indexOf(n.id) >= 0, isCur = n.id === run.currentId;
       const enterLbl = n.type === 'boss' ? 'Fight' : 'Enter';
@@ -11190,15 +11366,15 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
           h('img', { src: GD.Art.roomIcon(revealed ? n.type : 'unknown', 96), alt: '', draggable: 'false' }),
           h('b', null, title),
           enterBtn,
-          h('button.mp-x', { type: 'button', 'aria-label': 'Close', onclick: () => pick(null) }, '×')),
+          h('button.mp-x', { type: 'button', 'aria-label': 'Close', onclick: () => pick(null) }, '\u00d7')),
         h('div.mp-desc', null, desc),
         h('i.mp-status' + (canGo && !peek ? '.open' : ''), null, status));
       pickEl.classList.add('show');
-      // keep the chosen room visible above the card
       pz.setPadBottom(pickEl.offsetHeight + (parseFloat(getComputedStyle(pickEl).bottom) || 0) + 14, pos(n), 32 + 12);
+      requestIosDraw();
     };
-    const basePad = () => (phone ? controls.offsetHeight + 20 : 0); // lets the bottom of the map be panned clear of the zoom buttons
-    pickEl.addEventListener('pointerdown', (e) => e.stopPropagation()); // the card is not part of the draggable map
+    const basePad = () => (phone ? controls.offsetHeight + 20 : 0);
+    pickEl.addEventListener('pointerdown', (e) => e.stopPropagation());
     const enter = (n) => {
       if (n.type === 'boss') return S.bossIntro(app, () => go(n));
       if (n.type === 'elite') return GD.UI.confirm('Enter an Elite room?', 'Elite rooms combine several objectives and obstacles. Failing ends your run — but the rewards are rare cards, relics and extra gold. Elites are always optional.', 'Enter the Elite room', () => go(n), true);
@@ -11215,19 +11391,47 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       h('div.leg', { 'data-tip': GD.DMap.TYPE_INFO[t].desc }, h('img', { src: GD.Art.roomIcon(t, 96), width: 34, height: 34 }), GD.DMap.TYPE_INFO[t].short)),
       h('div.leg', null, h('img', { src: GD.Art.roomIcon('unknown', 96), width: 34, height: 34 }), 'Unrevealed')));
     info.appendChild(h('div.map-tip', null, h('p', null, peek ? 'You are in the highlighted room. This view is read-only.' : avail.length ? 'Choose your next room. Glowing rooms are reachable.' : ''), h('p.muted', null, `Rooms revealed ${run.revealRows()} rows ahead.`)));
-    if (iosCanvas && document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (paths.isConnected) drawPaths(); });
+    if (iosMap && document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (layer.isConnected) requestIosDraw(); });
     let lblKey = labelPx().toFixed(0);
-    const tick = () => { const key = labelPx().toFixed(0); if (key !== lblKey) { lblKey = key; drawPaths(); } }; // repaint only when zoom changes the label size
+    const tick = () => {
+      const key = labelPx().toFixed(0);
+      if (key !== lblKey) { lblKey = key; drawPaths(); }
+      else if (iosMap && avail.length && !document.body.classList.contains('reduced-anim')) requestIosDraw();
+    };
     app.tickers.add(tick);
-    drawPaths();
-    // pan & zoom (pinch / drag on touch, wheel / drag on desktop); opens centred on where you can go next
     const focusPts = (avail.length ? avail.map((id) => map.nodes[id]) : [run.currentNode()].filter(Boolean)).map(pos);
     const fp = focusPts.length ? { x: focusPts.reduce((a, p) => a + p.x, 0) / focusPts.length, y: focusPts.reduce((a, p) => a + p.y, 0) / focusPts.length } : { x: W / 2, y: TOP };
     if (run.currentNode()) { const c = pos(run.currentNode()); fp.y = (fp.y + c.y) / 2; }
     const phone = app.stage.classList.contains('phone');
-    const pz = GD.PanZoom(scroller, layer, W, H, { focus: fp, homeZ: phone && !peek ? Math.min(1.6, 38 / (64 * (app.scale || 1))) : 0 });
+    const pz = GD.PanZoom(scroller, layer, W, H, {
+      focus: fp,
+      homeZ: phone && !peek ? Math.min(1.6, 38 / (64 * (app.scale || 1))) : 0,
+      apply: iosMap ? () => requestIosDraw() : null
+    });
     pz.setPadBottom(basePad());
-    pzRef = pz; // read by the floor-label drawing above
+    pzRef = pz;
+    drawPaths();
+    if (iosMap) {
+      for (const img of Object.values(iconImgs)) {
+        if (!img.complete) img.addEventListener('load', () => requestIosDraw(), { once: true });
+      }
+      scroller.addEventListener('pointerdown', (e) => { if (!e.target.closest('.map-zoom') && !e.target.closest('.map-pick')) lastPtr = e.pointerType || 'mouse'; });
+      scroller.addEventListener('click', (e) => {
+        if (e.target.closest('.map-zoom') || e.target.closest('.map-pick')) return;
+        const [mx, my] = pz.clientToContent(e.clientX, e.clientY);
+        let best = null, bestD = 40;
+        for (const meta of nodeMeta.values()) {
+          const d = Math.hypot(meta.p.x - mx, meta.p.y - my);
+          if (d <= bestD) { bestD = d; best = meta; }
+        }
+        if (!best) { if (picked) pick(null); return; }
+        const n = best.n;
+        if (lastPtr !== 'mouse') { pick(n, null); return; }
+        if (peek) return;
+        if (!best.canGo) { GD.Audio.sfx('invalid'); return; }
+        enter(n);
+      });
+    }
     const legendBtn = button('Legend', () => {
       const on = mapBody.classList.toggle('legend-hidden') === false;
       app.settings()[legendKey] = on; GD.Save.saveProfile(app.profile);
@@ -11235,12 +11439,12 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     }, 'small ghost.legend-btn' + (app.settings()[legendKey] ? '.on' : ''), { 'aria-label': 'Show or hide the map legend', tip: 'Show / hide the legend', 'data-legend-btn': '1', 'aria-pressed': app.settings()[legendKey] ? 'true' : 'false' });
     controls.appendChild(legendBtn);
     controls.appendChild(button('+', () => pz.zoomBy(1.3), 'small ghost', { 'aria-label': 'Zoom in', tip: 'Zoom in (pinch, mouse wheel)' }));
-    controls.appendChild(button('−', () => pz.zoomBy(1 / 1.3), 'small ghost', { 'aria-label': 'Zoom out', tip: 'Zoom out' }));
+    controls.appendChild(button('\u2212', () => pz.zoomBy(1 / 1.3), 'small ghost', { 'aria-label': 'Zoom out', tip: 'Zoom out' }));
     controls.appendChild(button('Fit', () => { if (phone && Math.abs(pz.state.z - pz.homeZ()) < 0.02) pz.zoomBy(0.01); else pz.reset(); }, 'small ghost.fit', { 'aria-label': 'Recentre', tip: 'Recentre on your next rooms (double-tap the map). Press again to see the whole dungeon.' }));
-    if (peek) return () => { app.tickers.delete(tick); pz.destroy(); };
+    if (peek) return () => { app.tickers.delete(tick); if (mapRaf) cancelAnimationFrame(mapRaf); pz.destroy(); };
     S.map.current = pz;
     app.keyHandler = (e) => { if (e.key >= '1' && e.key <= '9') { const n = map.nodes[avail[+e.key - 1]]; if (n) enter(n); return true; } return false; };
-    app.cleanup = () => { app.keyHandler = null; pz.destroy(); S.map.current = null; };
+    app.cleanup = () => { app.keyHandler = null; if (mapRaf) cancelAnimationFrame(mapRaf); pz.destroy(); S.map.current = null; };
     if (!run.visited.length && !run.introShown) { run.introShown = true; GD.UI.toast('Choose a starting room at the top of the map.', null, 3500); }
   };
 
@@ -11287,10 +11491,15 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       const y0 = st.y;
       if (p) { const v = vsize(), over = st.y + (p.y + (r || 0)) * st.z - (v.h - padB); if (over > 0) st.y -= over; }
       clamp();
-      if (Math.abs(st.y - y0) > 1) { layer.style.transition = 'transform .18s ease-out'; clearTimeout(glideT); glideT = setTimeout(() => { layer.style.transition = ''; }, 220); }
+      if (Math.abs(st.y - y0) > 1 && typeof opts.apply !== 'function') { layer.style.transition = 'transform .18s ease-out'; clearTimeout(glideT); glideT = setTimeout(() => { layer.style.transition = ''; }, 220); }
       apply();
     };
-    const apply = () => { clamp(); layer.style.transform = `translate(${st.x}px, ${st.y}px) scale(${st.z})`; layer.style.setProperty("--map-z", String(st.z)); vp.dataset.zoom = st.z.toFixed(3); };
+    const apply = () => {
+      clamp();
+      if (typeof opts.apply === 'function') opts.apply(st);
+      else layer.style.transform = `translate(${st.x}px, ${st.y}px) scale(${st.z})`;
+      layer.style.setProperty("--map-z", String(st.z)); vp.dataset.zoom = st.z.toFixed(3);
+    };
     /** client px → viewport-local stage px (accounts for the stage scale and any fit scaling). */
     const local = (cx, cy) => { const r = vp.getBoundingClientRect(), k = r.width / (vp.offsetWidth || 1) || 1; return [(cx - r.left) / k, (cy - r.top) / k]; };
     const zoomAt = (nz, lx, ly) => { const z0 = st.z; nz = Math.max(minZ(), Math.min(MAXZ, nz)); st.x = lx - (lx - st.x) * (nz / z0); st.y = ly - (ly - st.y) * (nz / z0); st.z = nz; apply(); };
@@ -11343,7 +11552,8 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     vp.addEventListener('contextmenu', (e) => e.preventDefault());
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => apply()) : null; if (ro) ro.observe(vp);
     const destroy = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); if (ro) ro.disconnect(); };
-    return { state: st, reset, zoomBy: (f) => { const v = vsize(); zoomAt(st.z * f, v.w / 2, v.h / 2); }, zoomAt, centreOn, destroy, minZ, homeZ, setPadBottom };
+    const clientToContent = (cx, cy) => { const [lx, ly] = local(cx, cy); return [(lx - st.x) / st.z, (ly - st.y) / st.z]; };
+    return { state: st, reset, zoomBy: (f) => { const v = vsize(); zoomAt(st.z * f, v.w / 2, v.h / 2); }, zoomAt, centreOn, destroy, minZ, homeZ, setPadBottom, local, clientToContent };
   };
 
   S.bossIntro = (app, onGo) => {
@@ -14053,9 +14263,16 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     // The room screen fills the whole safe area (no letterbox): its layout is in real CSS px via --u, so the stage
     // only needs the viewport's shape. Other screens keep the fixed 1600×900 / 900×(1600–1800) stage.
     App.roomGeom = App.screen === 'room';
+    // v0.5.7: on iPhone (portrait phone UA) lay menu/map screens out in real CSS px (stage = viewport, scale 1)
+    // so WebKit does not stack transform:scale with CSS zoom — that nesting clipped the left edge and lagged menus.
+    // Battle/room keeps the existing roomGeom path. Non-iOS and iPad-as-desktop (vw>=600) are unchanged.
+    const iosPhone = App.isIOS() && portrait && vw < 600;
     if (App.roomGeom) {
       if (portrait) { App.W = 900; App.H = Math.max(600, Math.round(900 * vh / vw)); }
       else { App.H = 900; App.W = Math.max(1000, Math.round(900 * vw / vh)); }
+    } else if (iosPhone) {
+      App.W = Math.max(1, Math.round(vw));
+      App.H = Math.max(1, Math.round(vh));
     } else if (portrait) {
       // Tall phones get a taller portrait stage (up to 900×1800) instead of letterbox bars, so the bottom row fits.
       App.W = 900; App.H = Math.max(1600, Math.min(2110, Math.floor(900 * vh / vw)));
@@ -14067,14 +14284,18 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       App.W = Math.max(1600, Math.round(vw / sFit));
       App.H = Math.max(900, Math.round(vh / sFit));
     }
-    const s = Math.min(vw / App.W, vh / App.H);
+    let s = Math.min(vw / App.W, vh / App.H);
+    if (iosPhone && !App.roomGeom) s = 1;
     App.scale = s;
     // --u: stage units per real CSS pixel (never below 1, so big desktops scale text up a little instead of down)
     App.u = Math.max(1, 1 / s);
     App.vh = vh; App.vw = vw;
     const st = App.stage;
     st.style.width = App.W + 'px'; st.style.height = App.H + 'px';
-    st.style.transform = `translate(${ins.l + (vw - App.W * s) / 2}px, ${ins.t + (vh - App.H * s) / 2}px) scale(${s})`;
+    // Round translate to whole CSS px so a thin vertical hairline does not appear beside the stage on retina iOS.
+    const tx = Math.round(ins.l + (vw - App.W * s) / 2);
+    const ty = Math.round(ins.t + (vh - App.H * s) / 2);
+    st.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
     st.classList.toggle('portrait', portrait);
     st.classList.toggle('phone', portrait && vw < 600);
     document.documentElement.classList.toggle('ios', App.isIOS());
@@ -14159,7 +14380,12 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       Object.assign(el.style, { transformOrigin: '0 0', transform: `scale(${nz})`, width: (boxW / nz) + 'px', height: (boxH / nz) + 'px', right: 'auto', bottom: 'auto', left: '0', top: '0', overflow: 'hidden' });
     };
     // Phone prep screen scrolls natively at real-px text sizes instead of being shrunk to fit.
-    for (const el of root.querySelectorAll(FIT_SEL)) { if (App.stage.classList.contains('phone') && !el.matches('.mapscreen')) continue; applyFit(el, W, H); }
+    // v0.5.7: on iOS skip mapscreen autoFit too — another transform:scale on top of the map canvas nesting caused pan lag / clip.
+    for (const el of root.querySelectorAll(FIT_SEL)) {
+      if (App.stage.classList.contains('phone') && !el.matches('.mapscreen')) continue;
+      if (App.isIOS() && el.matches('.mapscreen')) continue;
+      applyFit(el, W, H);
+    }
     // Wide pickers (upgrade / card choose) live in #modals, not #screen.
     const modalBox = document.querySelector('#modals .modal.wide');
     if (modalBox) applyFit(modalBox, Math.min(W - 40, modalBox.offsetWidth || W - 40) || (W - 40), H - 36);
