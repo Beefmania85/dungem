@@ -2984,6 +2984,17 @@ html.ios .mnode.avail.picked::before { animation: none; opacity: 0; }
 @keyframes iosnodepulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 body.reduced-anim .mnode.avail::before { animation: none; }
 
+/* ---------- v0.5.9 (phone modal Confirm pin) ---------- */
+/* Upgrade/choose pickers share .pick-remove pinned-footer layout. Keep the subtitle out of the scroller flex. */
+.modal.pick-remove > .pick-body > .pick-sub,
+.modal.pick-remove > .pick-body > p.center { flex: none; }
+/* Phone: footer clears the home indicator; content scrolls above Confirm. */
+.phone .modal.pick-remove { overflow: hidden; }
+.phone .modal.pick-remove > .pick-body { flex: 1 1 auto; min-height: 0; }
+.phone .modal.pick-remove .pick-footer {
+  flex: none; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
 /* ---------- v0.5.7 (iPhone map/menu) ---------- */
 /* Full-map canvas fills the pan/zoom viewport; hit-testing is done in JS. */
 html.ios canvas.map-canvas.map-full {
@@ -3206,7 +3217,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
 /* GEM DUNGEON — small shared helpers. */
 (function () {
   const GD = (globalThis.GD = globalThis.GD || {});
-  GD.VERSION = '0.5.8';
+  GD.VERSION = '0.5.9';
   const U = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   U.lerp = (a, b, t) => a + (b - a) * t;
@@ -10687,7 +10698,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     let mTitle = isRemove ? 'Remove a card' : title, subLine = null;
     if (phone && opts.preview === 'upgrade') { mTitle = count > 1 ? `Upgrade ${count} cards` : 'Upgrade a card'; subLine = 'Lasts for the rest of this run'; }
     if (phone && prevPanel) prevPanel.firstChild.textContent = 'Tap a card to compare it with its upgrade.';
-    m = GD.UI.modal(h('div.pick-body', null, subLine ? h('p.center.pick-sub', null, subLine) : null, opts.text ? h('p.center', null, opts.text) : null, prevPanel ? h('div.upg-layout', null, grid, prevPanel) : grid, h('div.row.center.pick-footer', null, counter, confirmBtn)), { title: mTitle, wide: true, noClose: opts.noClose, onClose: opts.onCancel, cls: (isRemove ? 'pick-remove' : '') });
+    m = GD.UI.modal(h('div.pick-body', null, subLine ? h('p.center.pick-sub', null, subLine) : null, opts.text ? h('p.center', null, opts.text) : null, prevPanel ? h('div.upg-layout', null, grid, prevPanel) : grid, h('div.row.center.pick-footer', null, counter, confirmBtn)), { title: mTitle, wide: true, noClose: opts.noClose, onClose: opts.onCancel, cls: 'pick-remove' }); // v0.5.9: pin Confirm for upgrade/choose/remove
     return m;
   };
   C.stars = (tier, max) => h('div.stars', null, Array.from({ length: max || 3 }, (_, i) => h('span.star' + (i <= tier ? '.on' : ''))));
@@ -14390,9 +14401,22 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       if (App.isIOS() && el.matches('.mapscreen')) continue;
       applyFit(el, W, H);
     }
-    // Wide pickers (upgrade / card choose) live in #modals, not #screen.
+    // Wide pickers (upgrade / card choose / deck / howto) live in #modals, not #screen.
+    // v0.5.9: on phone, .modal { transform: none !important } cancels autoFit's scale but leaves
+    // inflated height + overflow:hidden — Confirm/Continue get clipped and cannot scroll. Skip fit
+    // and clear any leftover inline fit styles so pinned pick-footers stay visible.
     const modalBox = document.querySelector('#modals .modal.wide');
-    if (modalBox) applyFit(modalBox, Math.min(W - 40, modalBox.offsetWidth || W - 40) || (W - 40), H - 36);
+    if (modalBox) {
+      if (App.stage.classList.contains('phone')) {
+        if (modalBox.dataset.fit || modalBox.style.transform || modalBox.style.height || modalBox.style.overflow === 'hidden') {
+          modalBox.style.transform = ''; modalBox.style.width = ''; modalBox.style.height = '';
+          modalBox.style.left = ''; modalBox.style.right = ''; modalBox.style.bottom = ''; modalBox.style.top = '';
+          modalBox.style.overflow = ''; delete modalBox.dataset.fit;
+        }
+      } else {
+        applyFit(modalBox, Math.min(W - 40, modalBox.offsetWidth || W - 40) || (W - 40), H - 36);
+      }
+    }
   };
   /** Keep displayed card costs in line with the active run's difficulty. */
   App.syncDifficulty = function () { const d = App.run ? GD.META.difficulty(App.run.difficulty) : null; GD.CARDS.difficultyMult = d && d.cardCostMult ? d.cardCostMult : 1; };
