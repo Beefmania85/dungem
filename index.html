@@ -2995,9 +2995,10 @@ html.ios, html.ios body {
   overflow-x: clip;
   overscroll-behavior: none;
 }
+/* v0.5.8: never max-width the stage — layout size must stay at App.W (e.g. 900) so
+   transform:scale(s) can expand it to the full device width. max-width:100vw was clamping
+   the pre-transform box to the viewport, then scale shrunk it to ~40% with elliptical nodes. */
 html.ios #stage {
-  max-width: 100vw;
-  /* Avoid sub-pixel gaps that show as a thin left border under scale. */
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
@@ -3205,7 +3206,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
 /* GEM DUNGEON — small shared helpers. */
 (function () {
   const GD = (globalThis.GD = globalThis.GD || {});
-  GD.VERSION = '0.5.7';
+  GD.VERSION = '0.5.8';
   const U = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   U.lerp = (a, b, t) => a + (b - a) * t;
@@ -14263,14 +14264,16 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     // The room screen fills the whole safe area (no letterbox): its layout is in real CSS px via --u, so the stage
     // only needs the viewport's shape. Other screens keep the fixed 1600×900 / 900×(1600–1800) stage.
     App.roomGeom = App.screen === 'room';
-    // v0.5.7: on iPhone (portrait phone UA) lay menu/map screens out in real CSS px (stage = viewport, scale 1)
-    // so WebKit does not stack transform:scale with CSS zoom — that nesting clipped the left edge and lagged menus.
-    // Battle/room keeps the existing roomGeom path. Non-iOS and iPad-as-desktop (vw>=600) are unchanged.
+    // v0.5.7/0.5.8: on iPhone, only MENU screens use a native CSS-px stage (scale 1) so WebKit
+    // does not stack transform:scale with CSS zoom (left-edge clip / menu lag). Map and battle keep
+    // the classic 900-wide stage scaled to the viewport so they fill the full device width.
+    // Non-iOS and iPad-as-desktop (vw>=600) are unchanged.
     const iosPhone = App.isIOS() && portrait && vw < 600;
+    const iosPhoneMenus = iosPhone && !App.roomGeom && App.screen !== 'map';
     if (App.roomGeom) {
       if (portrait) { App.W = 900; App.H = Math.max(600, Math.round(900 * vh / vw)); }
       else { App.H = 900; App.W = Math.max(1000, Math.round(900 * vw / vh)); }
-    } else if (iosPhone) {
+    } else if (iosPhoneMenus) {
       App.W = Math.max(1, Math.round(vw));
       App.H = Math.max(1, Math.round(vh));
     } else if (portrait) {
@@ -14285,7 +14288,8 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       App.H = Math.max(900, Math.round(vh / sFit));
     }
     let s = Math.min(vw / App.W, vh / App.H);
-    if (iosPhone && !App.roomGeom) s = 1;
+    if (iosPhoneMenus) s = 1;
+    App._iosMenusStage = !!iosPhoneMenus;
     App.scale = s;
     // --u: stage units per real CSS pixel (never below 1, so big desktops scale text up a little instead of down)
     App.u = Math.max(1, 1 / s);
@@ -14505,7 +14509,9 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     GD.UI.clear(root);
     root.className = 'screen screen-' + name;
     App.screen = name; App.screenArgs = args;
-    if ((name === 'room') !== !!App.roomGeom) App.fit(); // the room uses a full-screen stage shape
+    // Refit when stage geometry changes: room full-screen shape, or iOS phone menus (native px) ↔ map (900-scaled).
+    const wantIosMenus = App.isIOS() && App.portrait && (App.vw || 0) < 600 && name !== 'room' && name !== 'map';
+    if ((name === 'room') !== !!App.roomGeom || wantIosMenus !== !!App._iosMenusStage) App.fit();
     const music = { menu: 'menu', setup: 'menu', collection: 'menu', codex: 'menu', progression: 'menu', stats: 'menu', settings: 'menu', map: 'map', room: 'room', reward: 'map', shop: 'map', event: 'map', treasure: 'map', end: null };
     const pal = App.run && name !== 'menu' && music[name] !== 'menu' ? GD.META.dungeon(App.run.dungeonId).palette : null;
     App.bg.setMode(name === 'menu' ? 'menu' : 'dungeon', pal || { bg1: '#0b0d18', bg2: '#17142a', accent: '#c9a2ff', fog: 'rgba(150,110,255,0.08)' });
