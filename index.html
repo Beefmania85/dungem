@@ -3217,7 +3217,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
 /* GEM DUNGEON — small shared helpers. */
 (function () {
   const GD = (globalThis.GD = globalThis.GD || {});
-  GD.VERSION = '0.5.9';
+  GD.VERSION = '0.5.10';
   const U = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   U.lerp = (a, b, t) => a + (b - a) * t;
@@ -11075,8 +11075,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       button('Settings', () => { m.close(); app.show('settings'); }),
       button('Save & quit to menu', () => { m.close(); app.save(); app.show('menu'); }),
       run ? button('Abandon run', () => { m.close(); GD.UI.confirm('Abandon run?', 'Your run will end as a defeat. Soul shards earned this run are kept.', 'Abandon', () => app.abandonRun(), true); }, 'danger') : null,
-      run ? h('p.muted.center.small', null, 'Seed: ' + run.seed) : null,
-      h('p.muted.center.small', { 'data-version': '1' }, 'DunGem v' + GD.VERSION));
+      run ? h('p.muted.center.small', null, 'Seed: ' + run.seed) : null);
     m = GD.UI.modal(body, { title: 'Paused' });
     return m;
   };
