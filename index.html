@@ -3217,7 +3217,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
 /* GEM DUNGEON — small shared helpers. */
 (function () {
   const GD = (globalThis.GD = globalThis.GD || {});
-  GD.VERSION = '0.5.10';
+  GD.VERSION = '0.5.11';
   const U = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   U.lerp = (a, b, t) => a + (b - a) * t;
@@ -10837,7 +10837,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     const last = p.lastSetup || {};
     const sel = {
       dungeonId: GD.META.DUNGEONS.find((d) => d.id === last.dungeonId && p.dungeonUnlocked(d)) ? last.dungeonId : 'crystal',
-      difficulty: GD.META.DIFFICULTIES.find((d) => d.id === last.difficulty && p.difficultyUnlocked(d)) ? last.difficulty : 'casual',
+      difficulty: GD.META.DIFFICULTIES.find((d) => d.id === last.difficulty && p.difficultyUnlocked(d)) ? last.difficulty : 'normal',
       deckId: GD.META.STARTING_DECKS.find((d) => d.id === last.deckId && p.deckUnlocked(d)) ? last.deckId : 'apprentice',
       legacies: (last.legacies || []).filter((l) => p.legacies.indexOf(l) >= 0).slice(0, p.legacySlots()),
       reserveColour: last.reserveColour != null ? last.reserveColour : 0, extraCard: null, startRelic: null, seed: '',
