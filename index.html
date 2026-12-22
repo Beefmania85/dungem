@@ -93,7 +93,7 @@ input, select { font-family: Alegreya, serif; font-size: calc(16px * var(--ts));
 .card-desc .cd-in { width: 100%; }
 .card-desc { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; font-size: calc(15px * var(--ts)); line-height: 1.25; margin-top: 4px; text-align: center; color: #e4dccd; }
 .card-target { flex: none; min-height: calc(17px * var(--ts)); margin-top: 4px; text-align: center; font-size: calc(12.5px * var(--ts)); line-height: 1.2; color: #9fb7d8; font-style: italic; }
-.card-target.passive-line { color: #9fd8b0; font-style: normal; letter-spacing: .06em; text-transform: uppercase; font-family: Cinzel, serif; font-weight: 700; font-size: calc(11.5px * var(--ts)); }
+.card-target.passive-line { color: #9fb7d8; font-style: italic; letter-spacing: 0; text-transform: none; font-family: inherit; font-weight: 400; font-size: calc(12.5px * var(--ts)); }
 .card-cost { position: absolute; top: 5px; left: 5px; z-index: 2; }
 .card-cost .cost, .atk-icon { margin: 0; background: rgba(8,6,14,.88); border: 1px solid rgba(255,255,255,.28); border-radius: 999px; box-shadow: 0 1px 4px rgba(0,0,0,.65); box-sizing: border-box; }
 .card-cost .cost { padding: 2px 7px 2px 3px; font-size: calc(15px * var(--ts)); min-height: 26px; display: flex; align-items: center; }
@@ -106,7 +106,8 @@ input, select { font-family: Alegreya, serif; font-size: calc(16px * var(--ts));
 .owned-pill { position: absolute; top: -8px; left: -8px; right: auto; bottom: auto; transform: none; z-index: 4; background: #2a2540; color: #e8e2ff; border: 1px solid #8f86ff; font-family: Cinzel, serif; font-weight: 700; font-size: calc(12px * var(--ts)); padding: 3px 9px; border-radius: 10px; white-space: nowrap; pointer-events: none; }
 .card:has(.owned-pill), .card:has(.badge) { overflow: visible; }
 .cost { display: flex; gap: 6px; justify-content: center; margin-top: 6px; font-family: Cinzel, serif; font-weight: 700; }
-.cost.free, .cost.passive-tag { font-size: calc(12px * var(--ts)); color: #9fd8b0; letter-spacing: .06em; text-transform: uppercase; }
+.cost.free { font-size: calc(12px * var(--ts)); color: #9fd8b0; letter-spacing: .06em; text-transform: uppercase; }
+.cost.passive-tag { font-size: calc(12.5px * var(--ts)); color: #9fb7d8; font-style: italic; letter-spacing: 0; text-transform: none; font-family: inherit; font-weight: 400; }
 .cost-pip { display: inline-flex; align-items: center; gap: 2px; background: rgba(0,0,0,.4); border-radius: 12px; padding: 1px 7px 1px 2px; }
 .cost-pip.short b { color: #ff8a8a; }
 .gemi { display: inline-block; vertical-align: middle; }
@@ -3217,7 +3218,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
 /* GEM DUNGEON — small shared helpers. */
 (function () {
   const GD = (globalThis.GD = globalThis.GD || {});
-  GD.VERSION = '0.5.10';
+  GD.VERSION = '0.6';
   const U = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   U.lerp = (a, b, t) => a + (b - a) * t;
@@ -4293,9 +4294,20 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       preview: (b, t, l) => area(b, t[0], t[1], l ? 2 : 1),
       effect: (fx, t, l) => fx.hitMany(area(fx.board, t[0], t[1], (l ? 2 : 1) - (fx.echo ? 1 : 0))) },
     { id: 'inferno', name: 'Inferno', rarity: 'rare', cost: [{ R: 6 }, { R: 4 }], target: 'none', art: { motif: 'inferno', hue: R },
-      desc: () => 'Destroy every Ruby on the board.',
+      desc: (l) => l ? 'Destroy every Ruby on the board and strike each cell beside those Rubies.' : 'Destroy every Ruby on the board.',
       preview: (b) => gemsWhere(b, (g) => g.color === R),
-      effect: (fx) => { let cells = gemsWhere(fx.board, (g) => g.color === R); if (fx.echo) cells = fx.rng.shuffle(cells).slice(0, 4); fx.hitMany(cells); } },
+      effect: (fx, t, l) => {
+        let cells = gemsWhere(fx.board, (g) => g.color === R); if (fx.echo) cells = fx.rng.shuffle(cells).slice(0, 4);
+        const hits = cells.slice();
+        if (l && !fx.echo) {
+          const seen = new Set(cells.map(([r, c]) => r * 16 + c));
+          for (const [r, c] of cells) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const rr = r + dr, cc = c + dc, key = rr * 16 + cc;
+            if (fx.board.inBounds(rr, cc) && !seen.has(key)) { seen.add(key); hits.push([rr, cc]); }
+          }
+        }
+        fx.hitMany(hits);
+      } },
     { id: 'tidal_wave', name: 'Tidal Wave', rarity: 'common', cost: [{ B: 4 }, { B: 4 }], target: 'row', art: { motif: 'wave', hue: B },
       desc: (l) => l ? 'Clear a selected row and the row beneath it.' : 'Clear a selected row.',
       preview: (b, t, l) => { const o = rowCells(b, t[0]); if (l) o.push(...rowCells(b, t[0] + 1 < b.rows ? t[0] + 1 : t[0] - 1)); return o; },
@@ -4305,17 +4317,27 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
         if (l) fx.hitMany(rowCells(fx.board, t[0] + 1 < fx.board.rows ? t[0] + 1 : t[0] - 1));
       } },
     { id: 'frost_lance', name: 'Frost Lance', rarity: 'common', cost: [{ B: 3 }, { B: 2 }], target: 'col', art: { motif: 'lance', hue: B },
-      desc: () => 'Clear a selected column.',
+      desc: (l) => l ? 'Clear a selected column, and thaw ice or break chains on the columns beside it.' : 'Clear a selected column.',
       preview: (b, t) => colCells(b, t[1]),
-      effect: (fx, t) => fx.hitMany(colCells(fx.board, t[1]).filter((_, i) => !fx.echo || i % 2 === 0)) },
+      effect: (fx, t, l) => {
+        fx.hitMany(colCells(fx.board, t[1]).filter((_, i) => !fx.echo || i % 2 === 0));
+        if (l && !fx.echo) for (const dc of [-1, 1]) {
+          const c = t[1] + dc; if (c < 0 || c >= fx.board.cols) continue;
+          for (const [r, cc] of colCells(fx.board, c)) {
+            const g = fx.board.gem(r, cc);
+            if (g && (g.ice || g.chain)) fx.hit(r, cc);
+          }
+        }
+      } },
     { id: 'crystal_reversal', name: 'Crystal Reversal', rarity: 'uncommon', cost: [{ B: 5 }, { B: 4 }], target: 'two', art: { motif: 'mirror', hue: B },
-      desc: () => 'Select two cells: reverse the order of gems in both of their rows (pick two cells in the same row to reverse both columns instead).',
+      desc: (l) => (l ? 'Select two cells: reverse the order of gems in both of their rows (pick two cells in the same row to reverse both columns instead), then draw a card.' : 'Select two cells: reverse the order of gems in both of their rows (pick two cells in the same row to reverse both columns instead).'),
       validate: (b, t1, t2) => t1[0] !== t2[0] || t1[1] !== t2[1],
       preview: (b, t) => rowCells(b, t[0]),
       effect: (fx, t, l, t2) => {
         const sameRow = t[0] === t2[0];
         const lines = sameRow ? [colCells(fx.board, t[1]), colCells(fx.board, t2[1])] : [rowCells(fx.board, t[0]), rowCells(fx.board, t2[0])];
         for (const line of fx.echo ? lines.slice(0, 1) : lines) fx.reverseLine(line);
+        if (l && !fx.echo) fx.draw(1);
       } },
     { id: 'meditation', name: 'Meditation', rarity: 'common', cost: [{ B: 2 }, { B: 2 }], target: 'none', art: { motif: 'eye', hue: B },
       desc: (l) => `Draw ${l ? 3 : 2} cards.`,
@@ -4333,24 +4355,25 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       preview: (b, t) => [t],
       effect: (fx, t, l) => fx.transform(t[0], t[1], { special: l ? 'bomb' : (fx.rng.chance(0.5) ? 'h' : 'v') }) },
     { id: 'earthquake', name: 'Earthquake', rarity: 'uncommon', cost: [{ G: 5 }, { G: 4 }], target: 'none', art: { motif: 'quake', hue: G },
-      desc: () => 'Strike every obstacle on the board once: cracks blockers and barriers, thaws ice, breaks chains and locks.',
+      desc: (l) => l ? 'Strike every obstacle on the board twice: cracks blockers and barriers, thaws ice, breaks chains and locks.' : 'Strike every obstacle on the board once: cracks blockers and barriers, thaws ice, breaks chains and locks.',
       preview: (b) => { const o = []; b.forEach((x, r, c) => { if (x.block || (x.gem && (x.gem.ice || x.gem.lock || x.gem.chain))) o.push([r, c]); }); return o; },
-      effect: (fx) => {
+      effect: (fx, t, l) => {
         const o = []; fx.board.forEach((x, r, c) => { if (x.block || (x.gem && (x.gem.ice || x.gem.lock || x.gem.chain))) o.push([r, c]); });
-        fx.hitMany(fx.echo ? fx.rng.shuffle(o).slice(0, 3) : o);
+        const hits = fx.echo ? fx.rng.shuffle(o).slice(0, 3) : o;
+        for (const [r, c] of hits) fx.hit(r, c, l && !fx.echo ? 2 : 1);
       } },
     { id: 'purify', name: 'Purify', rarity: 'common', cost: [{ G: 2 }, { G: 2 }], target: 'cell', art: { motif: 'lotus', hue: G },
       desc: (l) => `Cleanse a ${l ? '5×5' : '3×3'} area: removes corruption and lava, thaws ice and breaks chains.`,
       preview: (b, t, l) => area(b, t[0], t[1], l ? 2 : 1),
       effect: (fx, t, l) => { for (const [r, c] of area(fx.board, t[0], t[1], (l ? 2 : 1) - (fx.echo ? 1 : 0))) fx.cleanse(r, c); } },
     { id: 'harvest', name: 'Harvest', rarity: 'uncommon', cost: [{ G: 5 }, { G: 4 }], target: 'none', art: { motif: 'sickle', hue: G },
-      desc: () => 'Destroy every Emerald. Gain 1 gold for each one.',
+      desc: (l) => l ? 'Destroy every Emerald. Gain 2 gold for each one.' : 'Destroy every Emerald. Gain 1 gold for each one.',
       preview: (b) => gemsWhere(b, (g) => g.color === G),
-      effect: (fx) => { let cells = gemsWhere(fx.board, (g) => g.color === G); if (fx.echo) cells = cells.slice(0, 3); fx.hitMany(cells); fx.gold(cells.length); } },
+      effect: (fx, t, l) => { let cells = gemsWhere(fx.board, (g) => g.color === G); if (fx.echo) cells = cells.slice(0, 3); fx.hitMany(cells); fx.gold(cells.length * (l && !fx.echo ? 2 : 1)); } },
     { id: 'golden_touch', name: 'Golden Touch', rarity: 'rare', cost: [{ Y: 4 }, { Y: 3 }], target: 'none', art: { motif: 'hand', hue: Y },
-      desc: () => 'Turn every Topaz into a Wild gem that matches any colour.',
+      desc: (l) => l ? 'Turn every Topaz into a Wild gem that matches any colour, and gain 3 Yellow energy.' : 'Turn every Topaz into a Wild gem that matches any colour.',
       preview: (b) => gemsWhere(b, (g) => g.color === Y && !g.special),
-      effect: (fx) => { let cells = gemsWhere(fx.board, (g) => g.color === Y && !g.special); if (fx.echo) cells = cells.slice(0, 2); for (const [r, c] of cells) fx.transform(r, c, { wild: true }); } },
+      effect: (fx, t, l) => { let cells = gemsWhere(fx.board, (g) => g.color === Y && !g.special); if (fx.echo) cells = cells.slice(0, 2); for (const [r, c] of cells) fx.transform(r, c, { wild: true }); if (l && !fx.echo) fx.energy(Y, 3); } },
     { id: 'chisel', name: 'Chisel', rarity: 'common', cost: [{ Y: 2 }, { Y: 1 }], target: 'cell', art: { motif: 'chisel', hue: Y }, runebreaker: [false, true],
       desc: (l) => 'Strike a single cell: destroys a gem or deals 1 hit to an obstacle.' + (l ? ' Runebreaker.' : ''),
       preview: (b, t) => [t],
@@ -4374,7 +4397,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       desc: (l) => `Lightning strikes ${l ? 14 : 10} random cells.`,
       effect: (fx, t, l) => { const all = []; fx.board.forEach((x, r, c) => all.push([r, c])); fx.hitMany(fx.rng.shuffle(all).slice(0, fx.echo ? 4 : (l ? 14 : 10))); } },
     { id: 'prismatic_shift', name: 'Prismatic Shift', rarity: 'uncommon', cost: [{ P: 3 }, { P: 2 }], target: 'two', art: { motif: 'prism', hue: P },
-      desc: () => 'Select a gem, then a gem of another colour: every gem of the first colour becomes the second colour.',
+      desc: (l) => l ? 'Select a gem, then a gem of another colour: every gem of the first colour becomes the second colour. Gain 3 Purple energy.' : 'Select a gem, then a gem of another colour: every gem of the first colour becomes the second colour.',
       brief: () => 'Turn every gem of one colour into another.',
       validate: (b, t1, t2) => { const a = colourOf(b, t1), c = colourOf(b, t2); return a >= 0 && c >= 0 && a !== c; },
       preview: (b, t) => { const k = colourOf(b, t); return gemsWhere(b, (g) => g.color === k); },
@@ -4383,16 +4406,17 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
         let cells = gemsWhere(fx.board, (g) => g.color === from && !g.special);
         if (fx.echo) cells = cells.slice(0, 3);
         for (const [r, c] of cells) fx.transform(r, c, { color: to });
+        if (l && !fx.echo) fx.energy(P, 3);
       } },
     { id: 'arcane_forge', name: 'Arcane Forge', rarity: 'uncommon', cost: [{ P: 4 }, { P: 3 }], target: 'gem', art: { motif: 'anvil', hue: P },
-      desc: () => 'Transform a selected gem into an Arcane Bomb.',
+      desc: (l) => l ? 'Transform a selected gem into an Arcane Bomb, then draw a card.' : 'Transform a selected gem into an Arcane Bomb.',
       preview: (b, t) => area(b, t[0], t[1], 1),
-      effect: (fx, t) => fx.transform(t[0], t[1], { special: fx.echo ? 'h' : 'bomb' }) },
+      effect: (fx, t, l) => { fx.transform(t[0], t[1], { special: fx.echo ? 'h' : 'bomb' }); if (l && !fx.echo) fx.draw(1); } },
     { id: 'void_collapse', name: 'Void Collapse', rarity: 'legendary', cost: [{ P: 6 }, { P: 5 }], target: 'cell', art: { motif: 'void', hue: P },
-      desc: () => 'Consume a 3×3 area, then trigger a chain reaction: every gem connected to the void by matching colour is consumed too.',
-      preview: (b, t) => area(b, t[0], t[1], 1),
-      effect: (fx, t) => {
-        const b = fx.board; const start = area(b, t[0], t[1], 1);
+      desc: (l) => l ? 'Consume a 5×5 area, then trigger a chain reaction: every gem connected to the void by matching colour is consumed too.' : 'Consume a 3×3 area, then trigger a chain reaction: every gem connected to the void by matching colour is consumed too.',
+      preview: (b, t, l) => area(b, t[0], t[1], l ? 2 : 1),
+      effect: (fx, t, l) => {
+        const b = fx.board; const start = area(b, t[0], t[1], l && !fx.echo ? 2 : 1);
         const seen = new Set(start.map(([r, c]) => r * 16 + c));
         const out = start.slice();
         if (!fx.echo) {
@@ -4417,14 +4441,137 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       desc: (l) => `Gain ${l ? 3 : 2} moves.`,
       effect: (fx, t, l) => fx.addMoves(fx.echo ? 1 : (l ? 3 : 2)) },
     { id: 'philosophers_stone', name: "Philosopher's Stone", rarity: 'legendary', cost: [{ Y: 5, P: 3 }, { Y: 4, P: 2 }], target: 'gem', art: { motif: 'stone', hue: Y },
-      desc: () => 'Transform a selected gem into a Prismatic Crystal.',
+      desc: (l) => l ? 'Transform a selected gem into a Prismatic Crystal, and gain 2 energy of your lowest pool.' : 'Transform a selected gem into a Prismatic Crystal.',
       preview: (b, t) => [t],
-      effect: (fx, t) => fx.transform(t[0], t[1], fx.echo ? { special: 'bomb' } : { special: 'prism', color: -1 }) },
+      effect: (fx, t, l) => {
+        fx.transform(t[0], t[1], fx.echo ? { special: 'bomb' } : { special: 'prism', color: -1 });
+        if (l && !fx.echo && fx.room) { let lo = 0; for (let k = 1; k < 5; k++) if (fx.room.energy[k] < fx.room.energy[lo]) lo = k; fx.energy(lo, 2); }
+      } },
     { id: 'starfall', name: 'Starfall', rarity: 'rare', cost: [{ R: 3, Y: 3 }, { R: 3, Y: 3 }], target: 'none', art: { motif: 'stars', hue: R },
       desc: (l) => `${l ? 5 : 3} random gems become Line Breakers.`,
       effect: (fx, t, l) => {
         const cand = fx.rng.shuffle(gemsWhere(fx.board, (g) => !g.special && g.color >= 0 && !g.ice && !g.lock));
         for (const [r, c] of cand.slice(0, fx.echo ? 1 : (l ? 5 : 3))) fx.transform(r, c, { special: fx.rng.chance(0.5) ? 'h' : 'v' });
+      } },
+    { id: 'cinder_sweep', name: 'Cinder Sweep', rarity: 'uncommon', cost: [{ R: 4 }, { R: 3 }], target: 'row', art: { motif: 'sweep', hue: R },
+      desc: (l) => l ? 'Hit a selected row, then two extra neighbours of each Ruby in that row.' : 'Hit a selected row, then one extra neighbour of each Ruby.',
+      preview: (b, t) => rowCells(b, t[0]),
+      effect: (fx, t, l) => {
+        const row = rowCells(fx.board, t[0]);
+        const hits = row.slice();
+        const seen = new Set(row.map(([r, c]) => r * 16 + c));
+        const rubies = row.filter(([r, c]) => { const g = fx.board.gem(r, c); return g && g.color === R; });
+        const extraN = fx.echo ? 0 : (l ? 2 : 1);
+        for (const [r, c] of rubies) {
+          const cand = [];
+          for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const rr = r + dr, cc = c + dc, key = rr * 16 + cc;
+            if (fx.board.inBounds(rr, cc) && !seen.has(key)) cand.push([rr, cc, key]);
+          }
+          for (const [rr, cc, key] of fx.rng.shuffle(cand).slice(0, extraN)) { seen.add(key); hits.push([rr, cc]); }
+        }
+        fx.hitMany(fx.echo ? hits.filter((_, i) => i % 2 === 0) : hits);
+      } },
+    { id: 'undertow', name: 'Undertow', rarity: 'uncommon', cost: [{ B: 3 }, { B: 2 }], target: 'col', art: { motif: 'undertow', hue: B },
+      desc: (l) => l ? 'Reverse a selected column and the column beside it.' : 'Reverse a selected column.',
+      preview: (b, t, l) => { const o = colCells(b, t[1]); if (l) { const c2 = t[1] + 1 < b.cols ? t[1] + 1 : t[1] - 1; if (c2 >= 0) o.push(...colCells(b, c2)); } return o; },
+      effect: (fx, t, l) => {
+        fx.reverseLine(colCells(fx.board, t[1]));
+        if (l && !fx.echo) { const c2 = t[1] + 1 < fx.board.cols ? t[1] + 1 : t[1] - 1; if (c2 >= 0) fx.reverseLine(colCells(fx.board, c2)); }
+      } },
+    { id: 'root_snare', name: 'Root Snare', rarity: 'common', cost: [{ G: 2 }, { G: 2 }], target: 'cell', art: { motif: 'snare', hue: G },
+      desc: (l) => l ? 'Strike a selected cell and the diagonals two steps out.' : 'Strike a selected cell and its four diagonals.',
+      preview: (b, t, l) => {
+        const out = [t], len = l ? 2 : 1;
+        for (let i = 1; i <= len; i++) for (const [dr, dc] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) if (b.inBounds(t[0] + dr * i, t[1] + dc * i)) out.push([t[0] + dr * i, t[1] + dc * i]);
+        return out;
+      },
+      effect: (fx, t, l) => {
+        const len = fx.echo ? 0 : (l ? 2 : 1);
+        const out = [t];
+        for (let i = 1; i <= len; i++) for (const [dr, dc] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) if (fx.board.inBounds(t[0] + dr * i, t[1] + dc * i)) out.push([t[0] + dr * i, t[1] + dc * i]);
+        fx.hitMany(out);
+      } },
+    { id: 'spark_needle', name: 'Spark Needle', rarity: 'common', cost: [{ Y: 3 }, { Y: 2 }], target: 'cell', art: { motif: 'needle', hue: Y },
+      desc: (l) => l ? 'Strike a selected cell, then three random Topazes.' : 'Strike a selected cell, then two random Topazes.',
+      preview: (b, t) => [t],
+      effect: (fx, t, l) => {
+        fx.hit(t[0], t[1]);
+        const tops = fx.rng.shuffle(gemsWhere(fx.board, (g, r, c) => g.color === Y && (r !== t[0] || c !== t[1])));
+        fx.hitMany(tops.slice(0, fx.echo ? 1 : (l ? 3 : 2)));
+      } },
+    { id: 'hex', name: 'Hex', rarity: 'common', cost: [{ P: 2 }, { P: 1 }], target: 'two', art: { motif: 'hex', hue: P },
+      desc: (l) => l ? 'Select a gem, then a neighbouring gem: the first gem and its other neighbours of that colour take the neighbour\'s colour.' : 'Select a gem, then a neighbouring gem: the first gem takes the neighbour\'s colour.',
+      validate: (b, t1, t2) => {
+        if (t1[0] === t2[0] && t1[1] === t2[1]) return false;
+        if (Math.abs(t1[0] - t2[0]) + Math.abs(t1[1] - t2[1]) !== 1) return false;
+        const a = colourOf(b, t1), c = colourOf(b, t2);
+        return a >= 0 && c >= 0 && a !== c;
+      },
+      preview: (b, t) => [t],
+      effect: (fx, t, l, t2) => {
+        const from = colourOf(fx.board, t), to = colourOf(fx.board, t2);
+        if (from < 0 || to < 0) return;
+        fx.transform(t[0], t[1], { color: to });
+        if (l && !fx.echo) {
+          for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const r = t[0] + dr, c = t[1] + dc;
+            if (r === t2[0] && c === t2[1]) continue;
+            const g = fx.board.gem(r, c);
+            if (g && !fx.board.cells[r][c].block && g.color === from && !g.special) fx.transform(r, c, { color: to });
+          }
+        }
+      } },
+    { id: 'quench', name: 'Quench', rarity: 'rare', cost: [{ B: 4 }, { B: 4 }], target: 'row', art: { motif: 'quench', hue: B },
+      desc: (l) => l ? 'Cleanse a selected row and the two rows beside it: removes corruption and lava, thaws ice and breaks chains. Gems stay.' : 'Cleanse a selected row and the row beside it: removes corruption and lava, thaws ice and breaks chains. Gems stay.',
+      preview: (b, t, l) => {
+        const rows = [t[0]];
+        const add = (r) => { if (r >= 0 && r < b.rows && rows.indexOf(r) < 0) rows.push(r); };
+        add(t[0] + 1 < b.rows ? t[0] + 1 : t[0] - 1);
+        if (l) add(t[0] - 1 >= 0 ? t[0] - 1 : t[0] + 2);
+        return rows.flatMap((r) => rowCells(b, r));
+      },
+      effect: (fx, t, l) => {
+        const rows = [t[0]];
+        const add = (r) => { if (r >= 0 && r < fx.board.rows && rows.indexOf(r) < 0) rows.push(r); };
+        if (!fx.echo) {
+          add(t[0] + 1 < fx.board.rows ? t[0] + 1 : t[0] - 1);
+          if (l) add(t[0] - 1 >= 0 ? t[0] - 1 : t[0] + 2);
+        }
+        for (const r of rows) for (const [rr, c] of rowCells(fx.board, r)) fx.cleanse(rr, c);
+      } },
+    { id: 'overgrowth', name: 'Overgrowth', rarity: 'rare', cost: [{ G: 4 }, { G: 3 }], target: 'none', art: { motif: 'overgrowth', hue: G },
+      desc: () => 'Turn every Emerald into a Wild gem that matches any colour.',
+      preview: (b) => gemsWhere(b, (g) => g.color === G && !g.special),
+      effect: (fx) => { let cells = gemsWhere(fx.board, (g) => g.color === G && !g.special); if (fx.echo) cells = cells.slice(0, 2); for (const [r, c] of cells) fx.transform(r, c, { wild: true }); } },
+    { id: 'fuse', name: 'Fuse', rarity: 'rare', cost: [{ Y: 3, B: 3 }, { Y: 2, B: 2 }], target: 'two', art: { motif: 'fuse', hue: Y },
+      desc: (l) => l ? 'Turn two selected gems into Arcane Bombs.' : 'Turn two selected gems into Line Breakers.',
+      validate: (b, t1, t2) => {
+        if (t1[0] === t2[0] && t1[1] === t2[1]) return false;
+        const ok = (t) => { const g = b.gem(t[0], t[1]); return g && !b.cells[t[0]][t[1]].block && g.color >= 0 && !g.special; };
+        return ok(t1) && ok(t2);
+      },
+      preview: (b, t) => [t],
+      effect: (fx, t, l, t2) => {
+        const spec = (l && !fx.echo) ? 'bomb' : (fx.rng.chance(0.5) ? 'h' : 'v');
+        fx.transform(t[0], t[1], { special: spec });
+        if (t2) fx.transform(t2[0], t2[1], { special: (l && !fx.echo) ? 'bomb' : (fx.rng.chance(0.5) ? 'h' : 'v') });
+      } },
+    { id: 'shatter_chorus', name: 'Shatter Chorus', rarity: 'legendary', cost: [{ P: 6, R: 4 }, { P: 5, R: 3 }], target: 'none', art: { motif: 'chorus', hue: P },
+      desc: (l) => l ? 'Detonate every special gem on the board, and strike one neighbour of each.' : 'Detonate every special gem on the board.',
+      preview: (b) => gemsWhere(b, (g) => !!g.special),
+      effect: (fx, t, l) => {
+        let cells = gemsWhere(fx.board, (g) => !!g.special);
+        if (fx.echo) cells = fx.rng.shuffle(cells).slice(0, 2);
+        const hits = cells.slice();
+        if (l && !fx.echo) {
+          const seen = new Set(cells.map(([r, c]) => r * 16 + c));
+          for (const [r, c] of cells) {
+            const n = fx.rng.pick([[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dr, dc]) => [r + dr, c + dc]).filter(([rr, cc]) => fx.board.inBounds(rr, cc) && !seen.has(rr * 16 + cc)));
+            if (n) { seen.add(n[0] * 16 + n[1]); hits.push(n); }
+          }
+        }
+        fx.hitMany(hits);
       } },
   ];
 
@@ -4529,6 +4676,48 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
         if (!room.flags.playedSinceMove) { let lo = 0; for (let k = 1; k < 5; k++) if (room.energy[k] < room.energy[lo]) lo = k; room.gainEnergy(lo, l ? 2 : 1, 'passive'); room.trigger('battle_meditation'); }
         room.flags.playedSinceMove = false;
       }, onCardPlayed(room) { room.flags.playedSinceMove = true; } } },
+    { id: 'sapphire_vein', name: 'Sapphire Vein', rarity: 'common', art: { motif: 'vein', hue: B },
+      desc: (l) => `Each Sapphire match has a ${l ? 35 : 20}% chance to destroy one additional Sapphire.`,
+      hooks: { onGroups(room, wave, groups, queue, l) {
+        for (const g of groups) if (g.colour === B && room.rng.chance(l ? 0.35 : 0.2)) {
+          const inG = new Set(g.cells.map(([r, c]) => r * 16 + c));
+          const cand = []; room.board.forEach((x, r, c) => { if (x.gem && x.gem.color === B && !x.block && !inG.has(r * 16 + c)) cand.push([r, c]); });
+          const p = room.rng.pick(cand); if (p) { queue.push({ r: p[0], c: p[1], source: 'effect' }); room.trigger('sapphire_vein', p); }
+        }
+      } } },
+    { id: 'verdant_reserve', name: 'Verdant Reserve', rarity: 'common', art: { motif: 'reserve', hue: G },
+      desc: (l) => `Begin each room with ${l ? 6 : 4} Green energy.`,
+      hooks: { roomStart(room, l) { room.gainEnergy(G, l ? 6 : 4, 'start'); } } },
+    { id: 'topaz_tithe', name: 'Topaz Tithe', rarity: 'uncommon', art: { motif: 'tithe', hue: Y },
+      desc: (l) => `Every ${l ? 4 : 5} Topaz matched, gain 1 Yellow energy.`,
+      hooks: { onWave(room, wave, l) {
+        const n = wave.destroyed.filter((d) => d.colour === Y && d.source === 'match').length;
+        room.flags.tithe = (room.flags.tithe || 0) + n;
+        const step = l ? 4 : 5;
+        while (room.flags.tithe >= step) { room.flags.tithe -= step; room.gainEnergy(Y, 1, 'passive'); room.trigger('topaz_tithe'); }
+      } } },
+    { id: 'chain_reader', name: 'Chain Reader', rarity: 'uncommon', art: { motif: 'reader', hue: B },
+      desc: (l) => `After a 4+ match, draw a card (${l ? 'twice' : 'once'} per room).`,
+      hooks: { afterMove(room, info, l) {
+        const big = (info.waves || []).some((w) => (w.groups || []).some((g) => g.size >= 4));
+        if (big && once(room, 'cr', l ? 2 : 1)) { if (room.drawCards(1)) room.trigger('chain_reader'); }
+      } } },
+    { id: 'rune_debt', name: 'Rune Debt', rarity: 'uncommon', art: { motif: 'debt', hue: P },
+      desc: (l) => `Clearing a rune seal grants ${l ? 2 : 1} Purple energy.`,
+      hooks: { onWave(room, wave, l) { if (wave.runesCleared && wave.runesCleared.length) { room.gainEnergy(P, (l ? 2 : 1) * wave.runesCleared.length, 'passive'); room.trigger('rune_debt'); } } } },
+    { id: 'ash_ward', name: 'Ash Ward', rarity: 'rare', art: { motif: 'ward', hue: R },
+      desc: (l) => `The first lava or corruption tile purged each move grants a move refund, max ${l ? 3 : 2} per room.`,
+      hooks: { afterMove(room, info, l) { if (room.moveCtx && room.moveCtx.hazardPurged && once(room, 'aw', l ? 3 : 2)) { room.addMoves(1); room.trigger('ash_ward'); } },
+        afterCard(room, l) { if (room.moveCtx && room.moveCtx.hazardPurged && once(room, 'aw', l ? 3 : 2)) { room.addMoves(1); room.trigger('ash_ward'); } } } },
+    { id: 'quiet_prism', name: 'Quiet Prism', rarity: 'rare', art: { motif: 'quiet', hue: P },
+      desc: (l) => `Creating a Prismatic Crystal draws a card and grants ${l ? 3 : 2} energy of your lowest pool.`,
+      hooks: { onWave(room, wave, l) {
+        for (const cr of wave.created) if (cr.special === 'prism') {
+          room.drawCards(1);
+          let lo = 0; for (let k = 1; k < 5; k++) if (room.energy[k] < room.energy[lo]) lo = k;
+          room.gainEnergy(lo, l ? 3 : 2, 'passive'); room.trigger('quiet_prism');
+        }
+      } } },
     // Curses: passive drawbacks gained from risky events — removable at shops.
     { id: 'fractured_focus', name: 'Fractured Focus', rarity: 'curse', art: { motif: 'curse', hue: P },
       desc: () => 'Curse. Begin each room with 1 fewer move.',
@@ -4655,6 +4844,38 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       desc: 'Blockers, barriers and boss cores take 1 extra damage from every hit.', hooks: { blockBonus: () => 1 } },
     { id: 'silver_clover', name: 'Silver Clover', rarity: 'uncommon', icon: 'clover', hue: G,
       desc: 'Performance bonus thresholds are lowered (115% and 135% instead of 125% and 150%).', perfBonus: true, hooks: {} },
+    { id: 'emerald_heart', name: 'Emerald Heart', rarity: 'common', icon: 'heart', hue: G,
+      desc: 'Emerald matches generate +1 additional Green energy.',
+      hooks: { onWave(room, wave) { for (const g of wave.groups) if (g.colour === G) { room.gainEnergy(G, 1, 'relic'); room.trigger('emerald_heart'); } } } },
+    { id: 'topaz_idol', name: 'Topaz Idol', rarity: 'uncommon', icon: 'shard', hue: Y,
+      desc: 'Topaz matches of 4 or more grant 4 gold.',
+      hooks: { onWave(room, wave) { for (const g of wave.groups) if (g.colour === Y && g.size >= 4) { room.addGold(4); room.trigger('topaz_idol'); } } } },
+    { id: 'rime_pick', name: 'Rime Pick', rarity: 'uncommon', icon: 'pick', hue: B,
+      desc: 'Thawing ice also strikes one adjacent obstacle.',
+      hooks: { afterFall(room, wave) {
+        const hits = [];
+        for (const t of wave.thawed || []) {
+          const cand = [];
+          for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const r = t.r + dr, c = t.c + dc, x = room.board.cell(r, c);
+            if (x && (x.block || x.floor || (x.gem && (x.gem.ice || x.gem.chain || x.gem.lock)))) cand.push({ r, c, source: 'effect' });
+          }
+          const p = room.rng.pick(cand); if (p) { hits.push(p); room.trigger('rime_pick', [p.r, p.c]); }
+        }
+        return hits.length ? hits : null;
+      } } },
+    { id: 'cleansing_charm', name: 'Cleansing Charm', rarity: 'rare', icon: 'pendant', hue: G,
+      desc: 'The first corruption or lava tile you clear each move grants 1 energy of a random colour.',
+      hooks: { onHazardClear(room) {
+        if (!room.moveCtx || room.moveCtx.charmUsed) return;
+        room.moveCtx.charmUsed = true;
+        room.gainEnergy(room.rng.int(5), 1, 'relic');
+        room.trigger('cleansing_charm');
+      } } },
+    { id: 'second_flask', name: 'Second Flask', rarity: 'uncommon', icon: 'flask', hue: Y,
+      desc: 'Carry 4 consumables.', flask: 1, hooks: {} },
+    { id: 'keen_ledger', name: 'Keen Ledger', rarity: 'rare', icon: 'ledger', hue: B,
+      desc: 'Shops offer one extra relic.', shopRelics: 1, hooks: {} },
     { id: 'kings_shard', name: "King's Shard", rarity: 'boss', icon: 'shard', hue: P,
       desc: 'Begin each room with a Prismatic Crystal on the board.',
       hooks: { roomStart(room) {
@@ -4673,6 +4894,15 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     { id: 'gem_hammer', name: "Gemcutter's Hammer", rarity: 'common', price: 30, icon: 'hammer', hue: R, target: 'cell', desc: 'Strike a cell twice: shatters a gem or deals 2 hits to an obstacle.', use: (fx, t) => fx.hit(t[0], t[1], 2) },
     { id: 'scroll_insight', name: 'Scroll of Insight', rarity: 'common', price: 30, icon: 'scroll', hue: P, target: 'none', desc: 'Draw 2 cards.', use: (fx) => fx.draw(2) },
     { id: 'alchemist_bomb', name: 'Volatile Flask', rarity: 'uncommon', price: 40, icon: 'potion', hue: P, target: 'gem', desc: 'Turn a selected gem into an Arcane Bomb.', use: (fx, t) => fx.transform(t[0], t[1], { special: 'bomb' }) },
+    { id: 'cleansing_draught', name: 'Cleansing Draught', rarity: 'common', price: 30, icon: 'potion', hue: G, target: 'cell', desc: 'Cleanse a 3×3 area: removes corruption and lava, thaws ice and breaks chains. Gems stay.', use: (fx, t) => { for (const [r, c] of GD.CARDS.helpers.area(fx.board, t[0], t[1], 1)) fx.cleanse(r, c); } },
+    { id: 'wild_seed', name: 'Wild Seed', rarity: 'common', price: 30, icon: 'seed', hue: G, target: 'gem', desc: 'Turn a selected gem into a Wild gem that matches any colour.', use: (fx, t) => fx.transform(t[0], t[1], { wild: true }) },
+    { id: 'prism_dust', name: 'Prism Dust', rarity: 'uncommon', price: 45, icon: 'lens', hue: P, target: 'gem', desc: 'Turn a selected gem into a Prismatic Crystal.', use: (fx, t) => fx.transform(t[0], t[1], { special: 'prism', color: -1 }) },
+    { id: 'key_unbinding', name: 'Key of Unbinding', rarity: 'uncommon', price: 40, icon: 'whetstone', hue: Y, target: 'cell', desc: 'Break ice, chains and locks in a 3×3 area. Does not clear rune seals.', use: (fx, t) => {
+      for (const [r, c] of GD.CARDS.helpers.area(fx.board, t[0], t[1], 1)) {
+        const x = fx.board.cell(r, c); if (!x || !x.gem) continue;
+        if (x.gem.ice || x.gem.chain || x.gem.lock) fx.transform(r, c, { ice: 0, chain: 0, lock: 0 });
+      }
+    } },
   ];
   const C_BY = {}; CONSUMABLES.forEach((c) => { C_BY[c.id] = c; });
   GD.CONSUMABLES = { ALL: CONSUMABLES, BY_ID: C_BY, get: (id) => C_BY[id], MAX: 3 };
@@ -4739,6 +4969,14 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     { kind: 'card', id: 'heart_of_mountain', req: { type: 'boss', id: 'frost_matriarch' }, text: 'Defeat the Frost Matriarch' },
     { kind: 'card', id: 'crown_of_facets', req: { type: 'boss', id: 'infernal_warden' }, text: 'Defeat the Infernal Overlord' },
     { kind: 'card', id: 'void_collapse', req: { type: 'boss', id: 'void_architect' }, text: 'Defeat the Void Architect' },
+    { kind: 'card', id: 'quench', req: { type: 'depth', n: 5 }, text: 'Reach the second floor' },
+    { kind: 'card', id: 'overgrowth', req: { type: 'depth', n: 5 }, text: 'Reach the second floor' },
+    { kind: 'card', id: 'fuse', req: { type: 'depth', n: 10 }, text: 'Reach the third floor' },
+    { kind: 'card', id: 'ash_ward', req: { type: 'depth', n: 10 }, text: 'Reach the third floor' },
+    { kind: 'card', id: 'quiet_prism', req: { type: 'depth', n: 10 }, text: 'Reach the third floor' },
+    { kind: 'card', id: 'shatter_chorus', req: { type: 'boss', id: 'infernal_warden' }, text: 'Defeat the Infernal Overlord' },
+    { kind: 'relic', id: 'cleansing_charm', req: { type: 'rooms', n: 15 }, text: 'Complete 15 rooms' },
+    { kind: 'relic', id: 'keen_ledger', req: { type: 'rooms', n: 15 }, text: 'Complete 15 rooms' },
     { kind: 'relic', id: 'storm_conduit', req: { type: 'rooms', n: 15 }, text: 'Complete 15 rooms' },
     { kind: 'relic', id: 'prism_lens', req: { type: 'specials', n: 60 }, text: 'Create 60 special gems' },
     { kind: 'relic', id: 'kings_shard', req: { type: 'boss', id: 'crystal_king' }, text: 'Defeat the Iron Warden' },
@@ -4887,19 +5125,27 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     unchain: (d) => ({ name: 'The Chained Vault', objectives: [{ type: 'unchain' }], setup: { chains: 6 + Math.floor(d / 3), locks: d >= 6 ? 2 + Math.floor((d - 6) / 4) : 0 }, moves: 16 }),
     corruption: (d) => ({ name: 'The Blighted Chapel', objectives: [{ type: 'corruption', critical: 20 + Math.floor(d / 2) }], setup: { corruption: 5 + Math.floor(d / 3) }, moves: 18 }),
     lava: (d) => ({ name: 'The Burning Gallery', objectives: [{ type: 'lava', critical: 24 }], setup: { lava: 5 + Math.floor(d / 3) }, hazards: { lavaInterval: 4, lavaSpread: 2, scorch: 1 }, moves: 18 }),
+    detonate: (d) => ({ name: 'Detonation Drill', objectives: [{ type: 'detonate', n: 3 + Math.floor(d / 3) }], setup: {}, moves: 16 }),
+    hold: (d, rng) => {
+      const lava = rng.chance(0.5);
+      return { name: 'Hold the Line',
+        objectives: [{ type: 'limit', floor: lava ? 'lava' : 'corrupt', critical: lava ? 22 : 18 }, rng.chance(0.5) ? { type: 'score', target: 7000 + 350 * d, par: 10000 + 450 * d } : { type: 'collect', colour: rng.int(5), n: 18 + d }],
+        setup: lava ? { lava: 4 + Math.floor(d / 3) } : { corruption: 4 + Math.floor(d / 3) },
+        hazards: lava ? { lavaInterval: 4, lavaSpread: 2, scorch: 1 } : { corruptRate: 1 }, moves: 18 };
+    },
   };
   const CHALLENGE_POOL = (d, diff) => {
     const casual = diff && diff.id === 'casual';
-    const pool = ['collect', 'collectMulti', 'stones', 'runes', 'specials', 'cascades', 'sequence'];
+    const pool = ['collect', 'collectMulti', 'stones', 'runes', 'specials', 'cascades', 'sequence', 'detonate'];
     // Every difficulty can roll obstacle/twist challenges; Casual gets them a little earlier at lighter counts.
     if (casual) {
       if (d >= 2) pool.push('thaw', 'unchain');
-      if (d >= 4) pool.push('barriers', 'corruption');
+      if (d >= 4) pool.push('barriers', 'corruption', 'hold');
       if (d >= 6) pool.push('lava');
       return pool;
     }
     if (d >= 2) pool.push('thaw', 'unchain');
-    if (d >= 4) pool.push('barriers', 'corruption');
+    if (d >= 4) pool.push('barriers', 'corruption', 'hold');
     if (d >= 7) pool.push('lava');
     return pool;
   };
@@ -4931,6 +5177,9 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     { name: 'The Rimewraith', make: (d) => ({ objectives: [{ type: 'thaw' }, { type: 'unchain' }], setup: { ice: 10 + Math.floor(d / 2), chains: 5, locks: 2 }, moves: 20 }) },
     { name: 'The Cinder Tyrant', make: (d) => ({ objectives: [{ type: 'lava', critical: 26 }, { type: 'runes' }], setup: { lava: 6 + Math.floor(d / 3), runes: 8 }, hazards: { lavaInterval: 3, lavaSpread: 2, scorch: 1 }, moves: 22 }) },
     { name: 'The Gilded Sentinel', make: (d, rng, diff) => { const sp = standardParams(d, diff); return { objectives: [{ type: 'score', target: r100(sp.target * 0.9), par: r100(sp.par * 0.9) }, { type: 'stones' }], setup: { stones: 6 + Math.floor(d / 3), chains: 4 }, moves: sp.moves + 1 }; } },
+    { name: 'The Iron Choir', make: (d) => ({ objectives: [{ type: 'runes' }, { type: 'stones' }], setup: { runes: 8 + Math.floor(d / 2), stones: 6 + Math.floor(d / 3) }, moves: 20 }) },
+    { name: 'The Chain Auditor', make: (d, rng) => ({ objectives: [{ type: 'unchain' }, { type: 'collect', colour: rng.int(5), n: 20 + d }], setup: { chains: 7 + Math.floor(d / 3), locks: d >= 5 ? 2 : 1 }, moves: 20 }) },
+    { name: 'The Ash Warden', make: (d) => ({ objectives: [{ type: 'limit', floor: 'lava', critical: 24 }, { type: 'specials', n: 3 + Math.floor(d / 5) }], setup: { lava: 6 + Math.floor(d / 3) }, hazards: { lavaInterval: 4, lavaSpread: 2, scorch: 1 }, moves: 21 }) },
   ];
 
   function applyDiff(cfg, diff) {
@@ -5114,11 +5363,16 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       const key = rng.pick(CHALLENGE_POOL(d, diff).filter((k) => !(noFloor && (k === 'thaw' || k === 'corruption' || k === 'lava')))); // (debug: GD.Rooms.forceTemplate overrides below)
       const key2 = GD.Rooms.forceTemplate && CHALLENGES[GD.Rooms.forceTemplate] ? GD.Rooms.forceTemplate : key;
       const t = CHALLENGES[key2](d, rng);
+      if (noFloor && key2 === 'hold') {
+        t.objectives = [{ type: 'limit', floor: 'barrier', critical: 10 + Math.floor(d / 3) }, t.objectives[1] || { type: 'score', target: 7000 + 350 * d, par: 10000 + 450 * d }];
+        t.setup = { barriers: { n: 4 + Math.floor(d / 3), hp: 2 } };
+        t.hazards = {};
+      }
       ensureChallengeTwist(t, d, diff, rng, NO_FLOOR_DUNGEON[run.dungeonId]);
       return applyWorldHazards(applyDiff(Object.assign(base, { name: t.name, template: key2, moves: t.moves, setup: t.setup, hazards: t.hazards, objectives: t.objectives }), diff), run, node, rng);
     }
     if (node.type === 'elite') {
-      const e = rng.pick(NO_FLOOR_DUNGEON[run.dungeonId] ? ELITES.filter((x) => ['The Glass Golem', 'The Gilded Sentinel'].indexOf(x.name) >= 0) : ELITES);
+      const e = rng.pick(NO_FLOOR_DUNGEON[run.dungeonId] ? ELITES.filter((x) => ['The Glass Golem', 'The Gilded Sentinel', 'The Iron Choir', 'The Chain Auditor'].indexOf(x.name) >= 0) : ELITES);
       const t = e.make(d, rng, diff);
       return applyWorldHazards(applyDiff(Object.assign(base, { name: e.name, moves: t.moves, setup: t.setup, hazards: t.hazards, objectives: t.objectives }), diff), run, node, rng);
     }
@@ -5225,6 +5479,39 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
           apply: (run) => { const pool = GD.CARDS.ALL.filter((c) => c.rarity === 'legendary' && run.isUnlocked('card', c.id) && !run.ownsPassive(c.id)); const c = run.rng.pick(pool); if (c) run.addCard(c.id); run.addCard('leaden_hand'); return { text: c ? `${c.name} burns into your mind. Your hands feel heavy.` : 'The idol laughs.' }; } },
         { label: 'Smash the idol', detail: 'Gain 45 gold from its gem eyes.', apply: (run) => { run.gainGold(45, true); return { text: 'The idol shatters. You pocket its eyes.' }; } },
       ] },
+    { id: 'sunken_cache', name: 'Sunken Cache', art: 'chest', hue: 1,
+      text: 'A waterlogged chest sits half-buried in silt. Something inside still glints.',
+      choices: [
+        { label: 'Buy a draught (35 gold)', detail: 'Receive a random consumable.', req: (run) => run.gold >= 35 && run.consumables.length < run.consumableMax(),
+          apply: (run) => { run.gold -= 35; const c = run.rng.pick(GD.CONSUMABLES.ALL); run.addConsumable(c.id); return { text: `You prise the lid and take ${c.name}.` }; } },
+        { label: 'Gamble 40 gold', detail: '50%: gain a random relic. 50%: lose the wager.', req: (run) => run.gold >= 40,
+          apply: (run) => { run.gold -= 40; if (run.rng.chance(0.5)) { const r = GD.Rewards.pickRelic(run, run.rng, 'challenge'); if (r) { run.addRelic(r.id); return { text: `The silt gives up ${r.name}.` }; } } return { text: 'The chest floods. Your gold is gone.' }; } },
+        { label: 'Leave', detail: 'Leave the cache buried.', apply: () => ({ text: 'You leave the chest to the silt.' }) },
+      ] },
+    { id: 'moss_shrine', name: 'Moss Shrine', art: 'altar', hue: 2,
+      text: 'Green moss climbs a quiet shrine. The air smells of rain and old roots.',
+      choices: [
+        { label: 'Offer a curse', detail: 'Remove a curse from your deck.', req: (run) => run.allCards().some((c) => GD.CARDS.get(c.id).rarity === 'curse'),
+          apply: () => ({ text: 'The moss waits for an offering.', pick: 'curse' }) },
+        { label: 'Tend a Green card', detail: 'Upgrade a Green card for the rest of this run.', req: (run) => run.upgradeableCards().some((c) => { const d = GD.CARDS.get(c.id); return d.art && d.art.hue === 2; }),
+          apply: () => ({ text: 'Choose a Green card.', pick: 'green' }) },
+        { label: 'Leave', detail: 'Leave the shrine undisturbed.', apply: () => ({ text: 'You bow and walk on.' }) },
+      ] },
+    { id: 'echoing_vault', name: 'Echoing Vault', art: 'trial', hue: 3,
+      text: 'A quieter board flickers into being. "A gentler trial. Succeed, and two of your cards will remember."',
+      choices: [
+        { label: 'Enter the vault', detail: 'Play an easier puzzle. Success: upgrade two cards. Failure: no penalty.', apply: () => ({ text: 'The board awaits.', trial: { origin: 'echo_vault', easier: true, name: 'Echoing Vault' } }) },
+        { label: 'Leave', detail: 'Decline the echo.', apply: () => ({ text: 'The board fades.' }) },
+      ] },
+    { id: 'gem_broker', name: 'Gem Broker', art: 'ghost', hue: 3,
+      text: 'A broker fans out a set of contracts. "Same rarity, or gold. Your choice."',
+      choices: [
+        { label: 'Trade a card', detail: 'Trade a card for a different card of the same rarity.', req: (run) => run.allCards().length > 1,
+          apply: () => ({ text: 'Choose a card to trade.', pick: 'trade' }) },
+        { label: 'Sell a card', detail: 'Sell a card for gold.', req: (run) => run.allCards().length > 1,
+          apply: () => ({ text: 'Choose a card to sell.', pick: 'sell' }) },
+        { label: 'Leave', detail: 'Keep your deck as it is.', apply: () => ({ text: 'You decline the contracts.' }) },
+      ] },
     { id: 'lost_cartographer', name: 'The Lost Cartographer', art: 'map', hue: 3,
       text: 'An old delver, half-mad, clutches a stack of maps. "I know the way! For a price..."',
       choices: [
@@ -5286,6 +5573,10 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     }
     sumHook(name) { return this.fire(name).reduce((a, b) => a + (+b || 0), 0); }
     trigger(id, cell) { this.events.push({ type: 'trigger', id, cell }); }
+    noteHazardClear(type) {
+      if (this.moveCtx) this.moveCtx.hazardPurged = (this.moveCtx.hazardPurged || 0) + 1;
+      this.fire('onHazardClear', type);
+    }
 
     stageCfg() { return this.config.stages ? this.config.stages[this.stageIndex] : this.config; }
     isScoreRoom() { return !this.config.stages && this.objectives.every((o) => o.type === 'score'); }
@@ -5405,6 +5696,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       this.counters.biggestCascade = Math.max(this.counters.biggestCascade, wave.index);
       if (this.moveCtx) {
         this.moveCtx.corruptCleared += wave.floorsCleared.filter((f) => f.type === 'corrupt').length;
+        for (const f of wave.floorsCleared) if (f.type === 'corrupt' || f.type === 'lava') this.noteHazardClear(f.type);
       }
       this.fire('onWave', wave);
       const sm = 1 + this.sumHook('scoreMult');
@@ -5425,7 +5717,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       const combo = bd.isSpecialCombo(a, b);
       bd.rawSwap(a, b);
       const steps = [{ type: 'swap', a, b, snap: bd.snapshot() }];
-      this.moveCtx = { corruptCleared: 0 };
+      this.moveCtx = { corruptCleared: 0, hazardPurged: 0 };
       const r = this.runCascade(combo ? { combo: { a, b }, swapCells: [b, a] } : { swapCells: [b, a] });
       steps.push(...r.steps);
       const info = { cascades: Math.max(0, r.waves.length - 1), waves: r.waves, combo };
@@ -5578,7 +5870,11 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
         cleanse(r, c) {
           const x = bd.cell(r, c); if (!x) return;
           let did = false;
-          if (x.floor) { if (x.floor === 'corrupt' && room.moveCtx) room.moveCtx.corruptCleared++; x.floor = null; did = true; }
+          if (x.floor) {
+            if (x.floor === 'corrupt' && room.moveCtx) room.moveCtx.corruptCleared++;
+            if ((x.floor === 'corrupt' || x.floor === 'lava') && room.noteHazardClear) room.noteHazardClear(x.floor);
+            x.floor = null; did = true;
+          }
           if (x.gem && (x.gem.ice || x.gem.chain)) { x.gem.ice = 0; x.gem.chain = 0; did = true; }
           if (did) { transformed.push([r, c]); room.addScore(60); }
         },
@@ -5625,7 +5921,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       this.fire('onCardPlayed', inst, cost);
       const steps = [{ type: 'card', uid, id: inst.id, target: t1, target2: t2,
         cells: def.preview && t1 ? def.preview(this.board, t1, inst.level) : [], snap: this.board.snapshot() }];
-      this.moveCtx = this.moveCtx || { corruptCleared: 0 };
+      this.moveCtx = this.moveCtx || { corruptCleared: 0, hazardPurged: 0 };
       const rb = GD.CARDS.isRunebreaker(inst);
       steps.push(...this.applyEffect((fx) => def.effect(fx, t1, inst.level || 0, t2), false, rb));
       const echoChance = this.sumHook('echoChance');
@@ -5639,8 +5935,10 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       if (retained) this.events.push({ type: 'retain', uid });
       if (this.flags.drawAfterPlay) { this.flags.drawAfterPlay = 0; this.drawCards(1); }
       this.counters.cardsPlayed++;
+      this.fire('afterCard');
       this.checkState(steps, true);
       this.ensureMoves(steps);
+      this.moveCtx = null;
       return { ok: true, steps, events: this.events, retained };
     }
     useConsumable(index, t1) {
@@ -5891,7 +6189,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     shop: { common: 45, uncommon: 35, rare: 16, legendary: 4 },
   };
   const OPTION_WEIGHTS = {
-    standard: { card: 72, upgrade: 14, gold: 8, consumable: 6, relic: 0 },
+    standard: { card: 68, upgrade: 14, gold: 8, consumable: 6, relic: 4 },
     challenge: { card: 60, upgrade: 18, relic: 8, consumable: 8, gold: 6 },
     elite: { card: 62, upgrade: 22, consumable: 10, gold: 6, relic: 0 },
     boss: { card: 60, upgrade: 40, relic: 0, consumable: 0, gold: 0 },
@@ -6017,7 +6315,8 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     if (cards.length) { const sale = rng.pick(cards); sale.price = Math.round(sale.price * 0.5); sale.sale = true; }
     const relics = [];
     const usedR = new Set();
-    for (let i = 0; i < 2; i++) { const r = pickRelic(run, rng, 'challenge', usedR); if (r) { usedR.add(r.id); relics.push({ kind: 'relic', id: r.id, price: Math.round(RELIC_PRICES[r.rarity] * jitter() * m), sold: false }); } }
+    const nRelics = 2 + run.relicBonus('shopRelics');
+    for (let i = 0; i < nRelics; i++) { const r = pickRelic(run, rng, 'challenge', usedR); if (r) { usedR.add(r.id); relics.push({ kind: 'relic', id: r.id, price: Math.round(RELIC_PRICES[r.rarity] * jitter() * m), sold: false }); } }
     const cons = rng.shuffle(GD.CONSUMABLES.ALL.slice()).slice(0, 3).map((c) => ({ kind: 'consumable', id: c.id, price: Math.round(c.price * jitter() * m), sold: false }));
     return { cards, relics, consumables: cons, upgradePrice: Math.round(65 * m), removePrice: Math.round((50 + 25 * run.removals) * m), upgradesBought: 0, removed: false };
   }
@@ -6169,7 +6468,8 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       return n ? this.addCard(n.id) : null;
     }
     addRelic(id) { if (!GD.RELICS.get(id) || this.relics.indexOf(id) >= 0) return false; this.relics.push(id); this.discover('relics', id); this.stats.relicsGained++; (this._gained = this._gained || []).push({ kind: 'relic', id }); return true; }
-    addConsumable(id) { if (this.consumables.length >= GD.CONSUMABLES.MAX || !GD.CONSUMABLES.get(id)) return false; this.consumables.push(id); (this._gained = this._gained || []).push({ kind: 'consumable', id }); return true; }
+    consumableMax() { return GD.CONSUMABLES.MAX + this.relicBonus('flask'); }
+    addConsumable(id) { if (this.consumables.length >= this.consumableMax() || !GD.CONSUMABLES.get(id)) return false; this.consumables.push(id); (this._gained = this._gained || []).push({ kind: 'consumable', id }); return true; }
     gainGold(n, applyMult) { const g = Math.round(n * (applyMult ? this.goldMult() : 1)); this.gold += g; this.stats.goldEarned += g; return g; }
 
     // ---------- navigation ----------
@@ -6256,6 +6556,13 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
           return this.pending;
         }
         let table = cfg.type;
+        if (cfg.origin === 'echo_vault') {
+          const names = [];
+          for (let i = 0; i < 2; i++) { const c = this.upgradeRandom(); if (c) names.push(GD.CARDS.get(c.id).name + (c.level ? '+' : '')); }
+          this.phase = 'event';
+          this.pending = { type: 'event', id: 'echoing_vault', result: names.length ? 'The vault yields its echoes. Upgraded: ' + names.join(' and ') + '.' : 'The vault is silent. No card could be upgraded.', pick: null, reward: null, done: true, choice: 0 };
+          return this.pending;
+        }
         if (cfg.type === 'vault' || cfg.origin === 'trial') table = 'special';
         const extra = !this.firstRewardDone && this.permLevel('ancient_knowledge') > 0;
         const options = GD.Rewards.generate(this, table, res.tier, { depth: cfg.depth, extraChoice: extra });
@@ -6308,7 +6615,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       const shop = this.pending.shop; const item = shop[section] && shop[section][index];
       if (!item || item.sold) return { ok: false, reason: 'sold' };
       if (this.gold < item.price) return { ok: false, reason: 'gold' };
-      if (item.kind === 'consumable' && this.consumables.length >= GD.CONSUMABLES.MAX) return { ok: false, reason: 'full' };
+      if (item.kind === 'consumable' && this.consumables.length >= this.consumableMax()) return { ok: false, reason: 'full' };
       if (item.kind === 'card') this.addCard(item.id);
       else if (item.kind === 'relic') this.addRelic(item.id);
       else if (item.kind === 'consumable') this.addConsumable(item.id);
@@ -6347,8 +6654,10 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       if (res.reward && res.reward.length) { this.pending.reward = res.reward; res.reward.forEach((o) => this.discover('cards', o.id)); }
       if (res.trial) {
         const node = this.currentNode();
-        const cfg = GD.Rooms.makeRoom(this, { id: node.id + ':trial', depth: Math.min(14, node.depth + 2), type: 'challenge' });
-        cfg.failRule = 'forfeit'; cfg.origin = 'trial'; cfg.name = 'Trial of Echoes';
+        const spec = res.trial === true ? {} : res.trial;
+        const depth = spec.easier ? Math.max(0, node.depth - 1) : Math.min(14, node.depth + 2);
+        const cfg = GD.Rooms.makeRoom(this, { id: node.id + ':trial', depth, type: 'challenge' });
+        cfg.failRule = 'forfeit'; cfg.origin = spec.origin || 'trial'; cfg.name = spec.name || 'Trial of Echoes';
         this.startRoom(cfg, 'map');
       }
       if (!this.pending.pick && !this.pending.reward && !res.trial) this.pending.done = true;
@@ -6361,6 +6670,21 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       if (mode === 'upgrade') { ok = this.upgradeCard(uid); if (ok) text = `${GD.CARDS.get(this.findCard(uid).id).name} was upgraded.`; }
       if (mode === 'duplicate') { const n = this.duplicateCard(uid); ok = !!n; if (ok) { text = `${GD.CARDS.get(n.id).name} was duplicated.`; (this._gained = this._gained || []).push({ kind: 'card', inst: n }); } }
       if (mode === 'transform') { const n = this.transformCard(uid); ok = !!n; if (ok) { text = `It became ${GD.CARDS.get(n.id).name}.`; if (!(this._gained || []).some((g) => g.inst === n)) (this._gained = this._gained || []).push({ kind: 'card', inst: n }); } }
+      if (mode === 'curse') { const c = this.findCard(uid); ok = !!(c && GD.CARDS.get(c.id).rarity === 'curse' && this.allCards().length > 1 && this.removeCard(uid)); if (ok) text = `${GD.CARDS.get(c.id).name} dissolves into the moss.`; }
+      if (mode === 'green') { const c = this.findCard(uid); const d = c && GD.CARDS.get(c.id); ok = !!(d && d.art && d.art.hue === 2 && this.upgradeCard(uid)); if (ok) text = `${d.name} is upgraded.`; }
+      if (mode === 'trade') {
+        const c = this.findCard(uid); const rar = c && GD.CARDS.get(c.id).rarity;
+        const pool = GD.CARDS.ALL.filter((x) => x.rarity === rar && x.id !== c.id && this.isUnlocked('card', x.id) && !(x.type === 'passive' && this.ownsPassive(x.id)));
+        const next = pool.length ? this.rng.pick(pool) : null;
+        ok = !!(c && next && this.allCards().length > 1 && this.removeCard(uid));
+        if (ok) { this.addCard(next.id); text = `${GD.CARDS.get(c.id).name} became ${next.name}.`; }
+      }
+      if (mode === 'sell') {
+        const c = this.findCard(uid); const rar = c && GD.CARDS.get(c.id).rarity;
+        const pay = { common: 25, uncommon: 40, rare: 60, legendary: 90, curse: 10 }[rar] || 20;
+        ok = !!(c && this.allCards().length > 1 && this.removeCard(uid));
+        if (ok) { this.gainGold(pay, true); text = `Sold ${GD.CARDS.get(c.id).name} for ${pay} gold.`; }
+      }
       if (ok) { this.pending.pick = null; this.pending.done = true; this.pending.result += ' ' + text; }
       return ok;
     }
@@ -7243,6 +7567,22 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     focus: (ctx, w, h, c) => { P.runeCircle(ctx, w / 2, h / 2, h * 0.44, rgba(c.light, 0.5)); P.orb(ctx, w / 2, h / 2, h * 0.12, c); for (let i = 0; i < 5; i++) P.orb(ctx, w / 2 + Math.cos(i * 1.256) * h * 0.28, h / 2 + Math.sin(i * 1.256) * h * 0.28, 5, GD.GEMS[i]); },
     runebreak: (ctx, w, h, c) => { P.runeCircle(ctx, w / 2, h * 0.55, h * 0.36, rgba(c.light, 0.85)); P.rays(ctx, w / 2, h * 0.55, h * 0.12, h * 0.42, 14, rgba(c.light, 0.5), 2); P.hammer(ctx, w * 0.58, h * 0.4, h * 0.4); },
     curse: (ctx, w, h, c) => { P.skullMask(ctx, w / 2, h * 0.55, h * 0.3, c); P.chain(ctx, 0, h * 0.2, w, h * 0.85, 9, '#5a5e6a'); },
+    sweep: (ctx, w, h, c) => { for (let i = 0; i < 5; i++) P.flame(ctx, w * (0.16 + i * 0.17), h * 0.58, h * (0.42 + (i % 2) * 0.1), c, (i - 2) * 0.03); for (let i = 0; i < 5; i++) P.gem(ctx, 0, w * (0.16 + i * 0.17), h * 0.82, 16); },
+    undertow: (ctx, w, h, c) => { for (let i = 0; i < 4; i++) P.gem(ctx, 1, w * 0.5, h * (0.18 + i * 0.2), 28); ctx.strokeStyle = rgba(c.light, 0.7); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w * 0.28, h * 0.22); ctx.lineTo(w * 0.28, h * 0.82); ctx.lineTo(w * 0.22, h * 0.7); ctx.moveTo(w * 0.28, h * 0.82); ctx.lineTo(w * 0.34, h * 0.7); ctx.stroke(); },
+    snare: (ctx, w, h, c) => { P.gem(ctx, 2, w / 2, h / 2, h * 0.28); for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { ctx.strokeStyle = c.dark; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(w / 2, h / 2); ctx.lineTo(w / 2 + dx * w * 0.28, h / 2 + dy * h * 0.28); ctx.stroke(); P.leaf(ctx, w / 2 + dx * w * 0.28, h / 2 + dy * h * 0.28, 14, dx * dy, c); } },
+    needle: (ctx, w, h, c) => { glow(ctx, c.glow, 16); ctx.fillStyle = metal(ctx, 0, 0, w, 0, { light: '#fff6d0', base: c.light, dark: c.base }); ctx.beginPath(); ctx.moveTo(w * 0.18, h * 0.78); ctx.lineTo(w * 0.82, h * 0.22); ctx.lineTo(w * 0.76, h * 0.16); ctx.lineTo(w * 0.12, h * 0.72); ctx.closePath(); ctx.fill(); noGlow(ctx); P.gem(ctx, 3, w * 0.28, h * 0.32, 26); P.gem(ctx, 3, w * 0.72, h * 0.7, 24); },
+    hex: (ctx, w, h, c) => { P.runeCircle(ctx, w / 2, h / 2, h * 0.4, rgba(c.light, 0.7)); P.gem(ctx, 4, w * 0.38, h * 0.52, h * 0.32); P.gem(ctx, 0, w * 0.64, h * 0.48, h * 0.28); },
+    quench: (ctx, w, h, c) => { P.wave(ctx, w * 0.5, h * 0.42, w * 0.8, h * 0.28, c); ctx.fillStyle = rgba(c.base, 0.55); ctx.beginPath(); ctx.ellipse(w / 2, h * 0.74, w * 0.38, h * 0.12, 0, 0, TAU); ctx.fill(); P.gem(ctx, 1, w / 2, h * 0.34, h * 0.28); },
+    overgrowth: (ctx, w, h, c) => { for (let i = 0; i < 6; i++) P.leaf(ctx, w * (0.2 + (i % 3) * 0.28), h * (0.35 + Math.floor(i / 3) * 0.28), 18, i, c); P.gem(ctx, 2, w * 0.32, h * 0.55, 28); P.gem(ctx, -1, w * 0.68, h * 0.48, 34); },
+    fuse: (ctx, w, h, c, rng) => { P.gem(ctx, 3, w * 0.32, h * 0.5, h * 0.34); P.gem(ctx, 1, w * 0.68, h * 0.5, h * 0.34); P.bolt(ctx, w * 0.4, h * 0.5, w * 0.6, h * 0.5, c, 3, rng); },
+    chorus: (ctx, w, h, c) => { for (let i = 0; i < 5; i++) { const a = i * 1.256 - 1.2; P.gem(ctx, i, w / 2 + Math.cos(a) * w * 0.28, h / 2 + Math.sin(a) * h * 0.28, 22); } P.orb(ctx, w / 2, h / 2, h * 0.14, c); P.rays(ctx, w / 2, h / 2, h * 0.2, h * 0.42, 16, rgba(c.light, 0.45), 2); },
+    vein: (ctx, w, h, c) => { for (let i = 1; i <= 4; i++) P.ring(ctx, w / 2, h / 2, i * h * 0.11, rgba(c.light, 0.6 - i * 0.12), 2); P.gem(ctx, 1, w / 2, h / 2, h * 0.4); P.gem(ctx, 1, w * 0.8, h * 0.3, 22); ctx.strokeStyle = rgba(c.light, 0.55); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(w * 0.18, h * 0.62); ctx.quadraticCurveTo(w * 0.5, h * 0.42, w * 0.82, h * 0.58); ctx.stroke(); },
+    reserve: (ctx, w, h, c) => { ctx.fillStyle = rgba(c.base, 0.6); ctx.beginPath(); ctx.ellipse(w / 2, h * 0.7, w * 0.4, h * 0.16, 0, 0, TAU); ctx.fill(); for (let i = 1; i < 4; i++) { ctx.strokeStyle = rgba(c.light, 0.5 - i * 0.1); ctx.beginPath(); ctx.ellipse(w / 2, h * 0.7, w * 0.1 * i, h * 0.04 * i, 0, 0, TAU); ctx.stroke(); } P.gem(ctx, 2, w / 2, h * 0.38, h * 0.36); },
+    tithe: (ctx, w, h) => { P.gem(ctx, 3, w * 0.5, h * 0.38, h * 0.36); P.coin(ctx, w * 0.32, h * 0.72, 16); P.coin(ctx, w * 0.5, h * 0.76, 16); P.coin(ctx, w * 0.68, h * 0.72, 16); },
+    reader: (ctx, w, h, c) => { P.book(ctx, w / 2, h * 0.55, w * 0.32, c); P.gem(ctx, 1, w * 0.28, h * 0.28, 22); P.gem(ctx, 1, w * 0.72, h * 0.28, 22); },
+    debt: (ctx, w, h, c) => { P.runeCircle(ctx, w / 2, h * 0.52, h * 0.38, rgba(c.light, 0.85)); P.gem(ctx, 4, w / 2, h * 0.52, h * 0.28); P.rays(ctx, w / 2, h * 0.52, h * 0.2, h * 0.4, 12, rgba(c.light, 0.4), 2); },
+    ward: (ctx, w, h, c) => { P.flame(ctx, w * 0.38, h * 0.58, h * 0.42, c); ctx.fillStyle = 'rgba(180,90,255,0.55)'; ctx.beginPath(); ctx.ellipse(w * 0.66, h * 0.62, w * 0.16, h * 0.2, 0, 0, TAU); ctx.fill(); P.ring(ctx, w / 2, h * 0.55, h * 0.4, rgba(c.light, 0.45), 2); },
+    quiet: (ctx, w, h) => { P.gem(ctx, -1, w / 2, h * 0.5, h * 0.55); P.rays(ctx, w / 2, h / 2, h * 0.3, h * 0.42, 18, 'rgba(255,240,200,0.35)', 1.5); },
   };
 
   function cardArt(def) {
@@ -10143,7 +10483,15 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     Reversal: 'Rever\u00ADsal',
     Polisher: 'Pol\u00ADisher',
     Cascade: 'Cas\u00ADcade',
-    Collapse: 'Col\u00ADlapse'
+    Collapse: 'Col\u00ADlapse',
+    Undertow: 'Under\u00ADtow',
+    Overgrowth: 'Over\u00ADgrowth',
+    Shatter: 'Shat\u00ADter',
+    Chorus: 'Cho\u00ADrus',
+    Sapphire: 'Sap\u00ADphire',
+    Verdant: 'Ver\u00ADdant',
+    Reserve: 'Re\u00ADserve',
+    Needle: 'Nee\u00ADdle'
   };
   C.nameText = (name, level) => (name || '').replace(/[A-Za-z]+/g, (w) => C.NAME_BREAKS[w] || w) + (level ? '+' : '');
   C.nameEl = (tag, name, level) => h(tag, null, h('span.nm-txt', null, C.nameText(name, level)));
@@ -10171,9 +10519,11 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     earthquake: 'area', purify: 'area', harvest: 'area', golden_touch: 'area', chisel: 'single',
     chain_lightning: 'random', sigil_breaker: 'plus', transmute: 'bolt', thunderstorm: 'random',
     prismatic_shift: 'two', arcane_forge: 'single', void_collapse: 'area', recollection: 'bolt',
-    time_warp: 'bolt', philosophers_stone: 'single', starfall: 'random'
+    time_warp: 'bolt', philosophers_stone: 'single', starfall: 'random',
+    cinder_sweep: 'row', undertow: 'col', root_snare: 'two', spark_needle: 'random', hex: 'two',
+    quench: 'rows', overgrowth: 'area', fuse: 'two', shatter_chorus: 'area'
   };
-  const ATK_UP = { tidal_wave: 'rows', wild_growth: 'area', sigil_breaker: 'area', meteor_strike: 'area', purify: 'area' };
+  const ATK_UP = { tidal_wave: 'rows', wild_growth: 'area', sigil_breaker: 'area', meteor_strike: 'area', purify: 'area', quench: 'area', undertow: 'col', cinder_sweep: 'rows' };
   const ATK_BY_TARGET = { cell: 'single', row: 'row', col: 'col', two: 'two', gem: 'single', none: 'bolt' };
   C.attackShape = (def, level) => {
     if (!def || def.type !== 'active') return null;
@@ -10263,7 +10613,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
   };
   /** Close any open card/consumable/relic peek. Safe to call when none is open. */
   C.dismissPeek = () => { if (C._peekClose) C._peekClose(); };
-  C._mountPeek = (stage, scrim, pk) => {
+  C._mountPeek = (stage, scrim, pk, sticky) => {
     C.dismissPeek();
     if (GD.UI.hideTip) GD.UI.hideTip();
     stage.append(scrim, pk);
@@ -10278,8 +10628,11 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       scrim.remove();
     };
     const onRel = () => close();
-    document.addEventListener('pointerup', onRel, true);
-    document.addEventListener('pointercancel', onRel, true);
+    // Hold-to-peek closes on release. A desktop click-peek stays open until the scrim is pressed.
+    if (!sticky) {
+      document.addEventListener('pointerup', onRel, true);
+      document.addEventListener('pointercancel', onRel, true);
+    }
     // The scrim blocks the board; a tap anywhere (including a lost long-press release) dismisses.
     scrim.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); close(); }, true);
     C._peekClose = close;
@@ -10290,7 +10643,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     const stage = opts.host || document.getElementById('stage') || document.body;
     const scrim = h('div.rs-peek-scrim');
     const pk = h('div.rs-peek', { 'data-peek': '1' }, face);
-    return C._mountPeek(stage, scrim, pk);
+    return C._mountPeek(stage, scrim, pk, opts.sticky);
   };
   C.peekFace = (inst, opts) => {
     opts = opts || {};
@@ -10316,12 +10669,17 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       }
     }
     const pk = h('div.rs-peek.r-' + def.rarity + (inst.level ? '.upgraded' : ''), { 'data-peek': '1' }, ...kids);
-    return C._mountPeek(stage, scrim, pk);
+    return C._mountPeek(stage, scrim, pk, opts.sticky);
   };
-  /** Long-press opens peek; a short tap still fires the element's click/select handler. */
+  C.desktopPointer = () => {
+    try { return !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches); } catch (e) { return false; }
+  };
+  /** Long-press opens peek; a short tap still fires the element's click/select handler.
+   *  On desktop, a click on a passive chip or relic opens the full card until dismissed. */
   C.bindLongPeek = (el, inst, opts) => {
     if (!el || !inst || !inst.id || el.dataset.peekBound) return el;
     el.dataset.peekBound = '1';
+    opts = opts || {};
     let lp = null, swallow = false;
     const end = () => {
       if (!lp) return;
@@ -10366,7 +10724,13 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     });
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     el.addEventListener('click', (e) => {
-      if (swallow || (lp && lp.close)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); swallow = false; }
+      if (swallow || (lp && lp.close)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); swallow = false; return; }
+      const inspectOnly = opts.clickPeek || el.classList.contains('pchip') || el.classList.contains('relic-ico') || (el.classList.contains('relic') && !el.closest('.shopscreen, .reward-opts, .start-relics, .shop-relics'));
+      if (inspectOnly && C.desktopPointer() && !document.querySelector('[data-peek]')) {
+        e.preventDefault(); e.stopPropagation();
+        C.peekFace(inst, Object.assign({}, opts, { sticky: true }));
+        if (GD.Audio) GD.Audio.sfx('select');
+      }
     }, true);
     return el;
   };
@@ -10428,8 +10792,9 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
   };
   C.passiveChip = (inst) => {
     const def = GD.CARDS.get(inst.id);
-    return h('div.pchip.r-' + def.rarity, { 'data-passive': inst.id, 'data-tiph': `<b>${GD.UI.esc(def.name + (inst.level ? '+' : ''))}</b><br><i>${def.rarity === 'curse' ? 'Curse' : 'Passive'}</i><br>${GD.UI.esc(def.desc(inst.level || 0))}` },
+    const el = h('div.pchip.r-' + def.rarity, { 'data-passive': inst.id, 'data-tiph': `<b>${GD.UI.esc(def.name + (inst.level ? '+' : ''))}</b><br><i>${def.rarity === 'curse' ? 'Curse' : 'Passive'}</i><br>${GD.UI.esc(def.desc(inst.level || 0))}` },
       h('img', { src: GD.Art.cardArt(def), alt: '', draggable: 'false' }));
+    return C.bindLongPeek(el, { id: inst.id, level: inst.level || 0 }, { clickPeek: true });
   };
   C.legacyIcon = (id) => {
     const l = GD.META.legacy(id);
@@ -10837,7 +11202,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     const last = p.lastSetup || {};
     const sel = {
       dungeonId: GD.META.DUNGEONS.find((d) => d.id === last.dungeonId && p.dungeonUnlocked(d)) ? last.dungeonId : 'crystal',
-      difficulty: GD.META.DIFFICULTIES.find((d) => d.id === last.difficulty && p.difficultyUnlocked(d)) ? last.difficulty : 'casual',
+      difficulty: GD.META.DIFFICULTIES.find((d) => d.id === last.difficulty && p.difficultyUnlocked(d)) ? last.difficulty : 'normal',
       deckId: GD.META.STARTING_DECKS.find((d) => d.id === last.deckId && p.deckUnlocked(d)) ? last.deckId : 'apprentice',
       legacies: (last.legacies || []).filter((l) => p.legacies.indexOf(l) >= 0).slice(0, p.legacySlots()),
       reserveColour: last.reserveColour != null ? last.reserveColour : 0, extraCard: null, startRelic: null, seed: '',
@@ -11610,7 +11975,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
         C.pickCards(list, `Choose ${o.count > 1 ? o.count + ' cards' : 'a card'} to upgrade for the rest of this run`, (uids) => { run.chooseReward(i, uids); done(); }, { count: o.count, preview: 'upgrade' });
         return;
       }
-      if (o.kind === 'consumable' && run.consumables.length >= GD.CONSUMABLES.MAX) { GD.UI.toast('Your consumable satchel is full (3).'); return; }
+      if (o.kind === 'consumable' && run.consumables.length >= run.consumableMax()) { GD.UI.toast('Your consumable satchel is full (' + run.consumableMax() + ').'); return; }
       if (run.chooseReward(i)) { GD.Audio.sfx('pick'); done(optEls[i], o); }
     };
     const done = (chosenEl, o) => {
@@ -11694,7 +12059,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       if (rec.sec === 'consumables') {
         const it = shop.consumables[rec.i]; if (!it || it.sold) return null;
         const def = GD.CONSUMABLES.get(it.id);
-        const max = GD.CONSUMABLES.MAX, n = run.consumables.length, full = n >= max;
+        const max = run.consumableMax(), n = run.consumables.length, full = n >= max;
         return {
           rec, name: def.name, meta: 'Consumable · ' + n + '/' + max + ' satchel slots',
           art: GD.Art.icon(def.icon, def.hue, 128), artCls: 'icon-shot', desc: def.desc, kwText: def.desc,
@@ -11926,8 +12291,8 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
         body.appendChild(h('p.event-result', null, pd.result));
         if (pd.pick) {
           const mode = pd.pick;
-          const list = mode === 'upgrade' ? run.upgradeableCards() : mode === 'duplicate' ? run.deck.active : run.allCards();
-          body.appendChild(button({ remove: 'Choose a card to remove', upgrade: 'Choose a card to upgrade', duplicate: 'Choose a card to duplicate', transform: 'Choose a card to transform' }[mode] || 'Choose a card', () =>
+          const list = mode === 'upgrade' ? run.upgradeableCards() : mode === 'green' ? run.upgradeableCards().filter((c) => { const d = GD.CARDS.get(c.id); return d.art && d.art.hue === 2; }) : mode === 'curse' ? run.allCards().filter((c) => GD.CARDS.get(c.id).rarity === 'curse') : mode === 'duplicate' ? run.deck.active : run.allCards();
+          body.appendChild(button({ remove: 'Choose a card to remove', upgrade: 'Choose a card to upgrade', duplicate: 'Choose a card to duplicate', transform: 'Choose a card to transform', curse: 'Choose a curse to remove', green: 'Choose a Green card to upgrade', trade: 'Choose a card to trade', sell: 'Choose a card to sell' }[mode] || 'Choose a card', () =>
             C.pickCards(list, mode === 'remove' ? 'Remove a card' : 'Choose a card', ([uid]) => { if (run.eventPick(uid)) { GD.Audio.sfx('special'); app.save(); const g = (run.takeGained && run.takeGained()) || []; draw(); const show = g.filter((x) => x && (x.kind === 'card' || x.inst || x.id)); if (show.length) GD.UI.revealCards(show); } }, { preview: mode === 'upgrade' ? 'upgrade' : null, remove: mode === 'remove' }), 'primary'));
         } else if (pd.reward) {
           const els = pd.reward.map((o) => C.cardEl({ id: o.id, level: o.level }, { showUpgrade: true }));
@@ -13390,7 +13755,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       if (k === 'ArrowRight') { view.keyMove(0, 1); e.preventDefault(); return true; }
       if (k === ' ' || k === 'Enter') { view.keyActivate(); e.preventDefault(); return true; }
       if (k >= '1' && k <= '5') { const uid = room.deck.hand[+k - 1]; if (uid != null) clickCard(uid); return true; }
-      if (k === 'q' || k === 'w' || k === 'e') { const i = 'qwe'.indexOf(k); if (run.consumables[i]) useConsumable(i); return true; }
+      if (k === 'q' || k === 'w' || k === 'e' || k === 'r') { const i = 'qwer'.indexOf(k); if (run.consumables[i]) useConsumable(i); return true; }
       if (k === 'h' || k === 'H') { if (view.hintCells) clearHint(); else showHint(); return true; }
       if (k === 'v') { claim(); return true; }
       if (k === 'd') { C.deckModal(run, 'Deck', room, { tab: 'cards' }); return true; }
@@ -13664,7 +14029,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
               tip('Look at a card\u2019s colours before you choose a reward. A deck that matches the energy you make most often runs smoothly.'))),
           row(h('div.howto-cards', null, C.relicEl(rel.id), C.consumableEl ? C.consumableEl(con.id) : null),
             col(h('h3', null, 'Relics & consumables'),
-              P('Relics are permanent bonuses for the rest of the run, such as extra energy, stronger bombs or more gold. They come from elites, bosses, treasure rooms and shops.'),
+              P('Relics are permanent bonuses for the rest of the run, such as extra energy, stronger bombs or more gold. They come from elites, bosses, treasure rooms, shops, and sometimes ordinary rooms.'),
               P('Consumables are one-use potions and scrolls (you can carry up to 3). Use them from the tray above the board or with Q/W/E. When there are more relics than fit, tap “+N” to see them all. Some need a target on the board.'))),
         ];
       } },
