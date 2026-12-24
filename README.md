@@ -1,2 +1,2 @@
 DunGem - A Match-3 Roguelite
-v0.6
+v0.6.1

@@ -126,7 +126,7 @@ input, select { font-family: Alegreya, serif; font-size: calc(16px * var(--ts));
 .sold { opacity: .25; pointer-events: none; filter: grayscale(1); }
 .locked-cover { position: absolute; inset: 0; background: rgba(5,4,10,.82); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: Cinzel, serif; color: var(--gold-l); text-align: center; padding: 10px; }
 .locked-cover small { font-family: Alegreya, serif; color: var(--muted); margin-top: 6px; }
-.card.unknown, .relic.unknown { cursor: default; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: .6; }
+.card.unknown, .relic.unknown, .consumable.unknown { cursor: default; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: .6; }
 .q { font-family: Cinzel, serif; font-size: 64px; color: #5d5670; }
 
 /* ---------- relics ---------- */
@@ -2134,10 +2134,12 @@ body.reduced-anim .mq-track, .reduced-anim .mq-track { animation: none; }
 /* Collection → Relics: 2-up grid matching the Cards tab. */
 .phone .relic-grid { gap: 10px; }
 .phone .relic-grid .relic,
-.phone .relic-grid .relic.unknown { width: calc(50% - 5px); min-height: 268px; padding: 8px 8px 10px; box-sizing: border-box; }
-.phone .relic-grid .relic img { width: 80px; height: 80px; }
-.phone .relic-grid .relic-name { font-size: calc(14.5px * var(--tsx, 1)); }
-.phone .relic-grid .relic-rar, .phone .relic-grid .relic-desc { font-size: calc(14px * var(--tsx, 1)); }
+.phone .relic-grid .relic.unknown,
+.phone .relic-grid .consumable,
+.phone .relic-grid .consumable.unknown { width: calc(50% - 5px); min-height: 268px; padding: 8px 8px 10px; box-sizing: border-box; }
+.phone .relic-grid .relic img, .phone .relic-grid .consumable img { width: 80px; height: 80px; }
+.phone .relic-grid .relic-name, .phone .relic-grid .consumable .relic-name { font-size: calc(14.5px * var(--tsx, 1)); }
+.phone .relic-grid .relic-rar, .phone .relic-grid .relic-desc, .phone .relic-grid .consumable .relic-rar, .phone .relic-grid .consumable .relic-desc { font-size: calc(14px * var(--tsx, 1)); }
 
 /* How to Play → Obstacles: original side-by-side row; pictures all stay the intrinsic demo size (long text used to shrink them). */
 .howto-ob .howto-fig { flex: none; flex-shrink: 0; width: 116px; }
@@ -3218,7 +3220,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
 /* GEM DUNGEON — small shared helpers. */
 (function () {
   const GD = (globalThis.GD = globalThis.GD || {});
-  GD.VERSION = '0.6';
+  GD.VERSION = '0.6.1';
   const U = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   U.lerp = (a, b, t) => a + (b - a) * t;
@@ -5134,6 +5136,22 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
         hazards: lava ? { lavaInterval: 4, lavaSpread: 2, scorch: 1 } : { corruptRate: 1 }, moves: 18 };
     },
   };
+  const CHALLENGE_CODEX = [
+    { id: 'collect', name: 'Gem Harvest', desc: 'Destroy a number of gems of one colour.' },
+    { id: 'collectMulti', name: 'Twin Tithes', desc: 'Destroy gems of two colours.' },
+    { id: 'stones', name: 'The Rubble Hall', desc: 'Destroy every stone blocker.' },
+    { id: 'barriers', name: 'Iron Barricade', desc: 'Shatter the reinforced barriers.' },
+    { id: 'thaw', name: 'The Frozen Crypt', desc: 'Free every frozen gem.' },
+    { id: 'runes', name: 'Rune Sanctum', desc: 'Clear every rune-sealed cell.' },
+    { id: 'specials', name: 'Forge of Wonders', desc: 'Create a number of special gems.' },
+    { id: 'cascades', name: 'The Cascade Well', desc: 'Trigger chain reactions.' },
+    { id: 'sequence', name: 'The Litany', desc: 'Match colours in a specific order.' },
+    { id: 'unchain', name: 'The Chained Vault', desc: 'Free chained and locked gems.' },
+    { id: 'corruption', name: 'The Blighted Chapel', desc: 'Purge spreading corruption before it reaches a critical mass.' },
+    { id: 'lava', name: 'The Burning Gallery', desc: 'Cool spreading lava before it reaches a critical mass.' },
+    { id: 'detonate', name: 'Detonation Drill', desc: 'Detonate a number of special gems.' },
+    { id: 'hold', name: 'Hold the Line', desc: 'Keep lava, corruption, or iron plates below a critical mass, then complete a second goal.' },
+  ];
   const CHALLENGE_POOL = (d, diff) => {
     const casual = diff && diff.id === 'casual';
     const pool = ['collect', 'collectMulti', 'stones', 'runes', 'specials', 'cascades', 'sequence', 'detonate'];
@@ -5171,15 +5189,15 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
   }
   /** Elite rooms combine two mechanics with heavier obstacles. */
   const ELITES = [
-    { name: 'The Petrified Warden', make: (d, rng) => ({ objectives: [{ type: 'stones' }, { type: 'collect', colour: rng.int(5), n: 22 + d }], setup: { stones: 9 + Math.floor(d / 3), ice: 3 }, moves: 20 }) },
-    { name: 'The Blight Mother', make: (d) => ({ objectives: [{ type: 'corruption', critical: 22 + Math.floor(d / 3) }, { type: 'specials', n: 3 + Math.floor(d / 5) }], setup: { corruption: 7 + Math.floor(d / 3) }, hazards: { corruptRate: 1 }, moves: 20 }) },
-    { name: 'The Glass Golem', make: (d) => ({ objectives: [{ type: 'barriers' }, { type: 'cascades', n: 4 + Math.floor(d / 3) }], setup: { barriers: { n: 7 + Math.floor(d / 3), hp: 3 } }, moves: 21 }) },
-    { name: 'The Rimewraith', make: (d) => ({ objectives: [{ type: 'thaw' }, { type: 'unchain' }], setup: { ice: 10 + Math.floor(d / 2), chains: 5, locks: 2 }, moves: 20 }) },
-    { name: 'The Cinder Tyrant', make: (d) => ({ objectives: [{ type: 'lava', critical: 26 }, { type: 'runes' }], setup: { lava: 6 + Math.floor(d / 3), runes: 8 }, hazards: { lavaInterval: 3, lavaSpread: 2, scorch: 1 }, moves: 22 }) },
-    { name: 'The Gilded Sentinel', make: (d, rng, diff) => { const sp = standardParams(d, diff); return { objectives: [{ type: 'score', target: r100(sp.target * 0.9), par: r100(sp.par * 0.9) }, { type: 'stones' }], setup: { stones: 6 + Math.floor(d / 3), chains: 4 }, moves: sp.moves + 1 }; } },
-    { name: 'The Iron Choir', make: (d) => ({ objectives: [{ type: 'runes' }, { type: 'stones' }], setup: { runes: 8 + Math.floor(d / 2), stones: 6 + Math.floor(d / 3) }, moves: 20 }) },
-    { name: 'The Chain Auditor', make: (d, rng) => ({ objectives: [{ type: 'unchain' }, { type: 'collect', colour: rng.int(5), n: 20 + d }], setup: { chains: 7 + Math.floor(d / 3), locks: d >= 5 ? 2 : 1 }, moves: 20 }) },
-    { name: 'The Ash Warden', make: (d) => ({ objectives: [{ type: 'limit', floor: 'lava', critical: 24 }, { type: 'specials', n: 3 + Math.floor(d / 5) }], setup: { lava: 6 + Math.floor(d / 3) }, hazards: { lavaInterval: 4, lavaSpread: 2, scorch: 1 }, moves: 21 }) },
+    { id: 'petrified_warden', name: 'The Petrified Warden', desc: 'Destroy every stone while collecting gems of one colour. Ice is mixed in.', make: (d, rng) => ({ objectives: [{ type: 'stones' }, { type: 'collect', colour: rng.int(5), n: 22 + d }], setup: { stones: 9 + Math.floor(d / 3), ice: 3 }, moves: 20 }) },
+    { id: 'blight_mother', name: 'The Blight Mother', desc: 'Purge spreading corruption and create special gems.', make: (d) => ({ objectives: [{ type: 'corruption', critical: 22 + Math.floor(d / 3) }, { type: 'specials', n: 3 + Math.floor(d / 5) }], setup: { corruption: 7 + Math.floor(d / 3) }, hazards: { corruptRate: 1 }, moves: 20 }) },
+    { id: 'glass_golem', name: 'The Glass Golem', desc: 'Shatter reinforced barriers and trigger cascades.', make: (d) => ({ objectives: [{ type: 'barriers' }, { type: 'cascades', n: 4 + Math.floor(d / 3) }], setup: { barriers: { n: 7 + Math.floor(d / 3), hp: 3 } }, moves: 21 }) },
+    { id: 'rimewraith', name: 'The Rimewraith', desc: 'Thaw frozen gems and free chained and locked gems.', make: (d) => ({ objectives: [{ type: 'thaw' }, { type: 'unchain' }], setup: { ice: 10 + Math.floor(d / 2), chains: 5, locks: 2 }, moves: 20 }) },
+    { id: 'cinder_tyrant', name: 'The Cinder Tyrant', desc: 'Cool spreading lava and clear rune seals.', make: (d) => ({ objectives: [{ type: 'lava', critical: 26 }, { type: 'runes' }], setup: { lava: 6 + Math.floor(d / 3), runes: 8 }, hazards: { lavaInterval: 3, lavaSpread: 2, scorch: 1 }, moves: 22 }) },
+    { id: 'gilded_sentinel', name: 'The Gilded Sentinel', desc: 'Reach a score target and destroy every stone. Chains are mixed in.', make: (d, rng, diff) => { const sp = standardParams(d, diff); return { objectives: [{ type: 'score', target: r100(sp.target * 0.9), par: r100(sp.par * 0.9) }, { type: 'stones' }], setup: { stones: 6 + Math.floor(d / 3), chains: 4 }, moves: sp.moves + 1 }; } },
+    { id: 'iron_choir', name: 'The Iron Choir', desc: 'Clear rune seals and destroy every stone.', make: (d) => ({ objectives: [{ type: 'runes' }, { type: 'stones' }], setup: { runes: 8 + Math.floor(d / 2), stones: 6 + Math.floor(d / 3) }, moves: 20 }) },
+    { id: 'chain_auditor', name: 'The Chain Auditor', desc: 'Free chained and locked gems while collecting gems of one colour.', make: (d, rng) => ({ objectives: [{ type: 'unchain' }, { type: 'collect', colour: rng.int(5), n: 20 + d }], setup: { chains: 7 + Math.floor(d / 3), locks: d >= 5 ? 2 : 1 }, moves: 20 }) },
+    { id: 'ash_warden', name: 'The Ash Warden', desc: 'Keep lava below a critical mass while creating special gems.', make: (d) => ({ objectives: [{ type: 'limit', floor: 'lava', critical: 24 }, { type: 'specials', n: 3 + Math.floor(d / 5) }], setup: { lava: 6 + Math.floor(d / 3) }, hazards: { lavaInterval: 4, lavaSpread: 2, scorch: 1 }, moves: 21 }) },
   ];
 
   function applyDiff(cfg, diff) {
@@ -5374,7 +5392,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     if (node.type === 'elite') {
       const e = rng.pick(NO_FLOOR_DUNGEON[run.dungeonId] ? ELITES.filter((x) => ['The Glass Golem', 'The Gilded Sentinel', 'The Iron Choir', 'The Chain Auditor'].indexOf(x.name) >= 0) : ELITES);
       const t = e.make(d, rng, diff);
-      return applyWorldHazards(applyDiff(Object.assign(base, { name: e.name, moves: t.moves, setup: t.setup, hazards: t.hazards, objectives: t.objectives }), diff), run, node, rng);
+      return applyWorldHazards(applyDiff(Object.assign(base, { name: e.name, elite: e.id, moves: t.moves, setup: t.setup, hazards: t.hazards, objectives: t.objectives }), diff), run, node, rng);
     }
     if (node.type === 'vault') { // optional treasure puzzle — failure only forfeits the bonus
       return applyWorldHazards(Object.assign(base, { name: 'The Sealed Vault', moves: 14, setup: { runes: 12, stones: 3 }, objectives: [{ type: 'runes' }], failRule: 'forfeit' }), run, node, rng);
@@ -5394,7 +5412,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       objectives: [{ type: 'score', target: 4000, par: 6000 }] };
   }
 
-  GD.Rooms = { makeRoom, makeTutorialRoom, standardParams, CHALLENGES, ELITES, CHALLENGE_POOL, hasChallengeTwist, ensureChallengeTwist, floorOf, FLOOR_ROWS, FLOOR_NAMES, FLOOR_NAMES_BY, BASE_RATE, TARGET_RELIEF, DUNGEON_THEME, applyWorldHazards };
+  GD.Rooms = { makeRoom, makeTutorialRoom, standardParams, CHALLENGES, CHALLENGE_CODEX, ELITES, CHALLENGE_POOL, hasChallengeTwist, ensureChallengeTwist, floorOf, FLOOR_ROWS, FLOOR_NAMES, FLOOR_NAMES_BY, BASE_RATE, TARGET_RELIEF, DUNGEON_THEME, applyWorldHazards };
 })();
 
 /* ===== src/data/events.js ===== */
@@ -6469,7 +6487,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     }
     addRelic(id) { if (!GD.RELICS.get(id) || this.relics.indexOf(id) >= 0) return false; this.relics.push(id); this.discover('relics', id); this.stats.relicsGained++; (this._gained = this._gained || []).push({ kind: 'relic', id }); return true; }
     consumableMax() { return GD.CONSUMABLES.MAX + this.relicBonus('flask'); }
-    addConsumable(id) { if (this.consumables.length >= this.consumableMax() || !GD.CONSUMABLES.get(id)) return false; this.consumables.push(id); (this._gained = this._gained || []).push({ kind: 'consumable', id }); return true; }
+    addConsumable(id) { if (this.consumables.length >= this.consumableMax() || !GD.CONSUMABLES.get(id)) return false; this.consumables.push(id); this.discover('consumables', id); (this._gained = this._gained || []).push({ kind: 'consumable', id }); return true; }
     gainGold(n, applyMult) { const g = Math.round(n * (applyMult ? this.goldMult() : 1)); this.gold += g; this.stats.goldEarned += g; return g; }
 
     // ---------- navigation ----------
@@ -6486,6 +6504,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
         if (this.profile) this.profile.stats.shopsVisited++;
         for (const it of this.pending.shop.cards) this.discover('cards', it.id);
         for (const it of this.pending.shop.relics) this.discover('relics', it.id);
+        for (const it of this.pending.shop.consumables) this.discover('consumables', it.id);
       } else if (node.type === 'event') {
         const pool = GD.EVENTS.ALL.filter((e) => this.eventsSeen.indexOf(e.id) < 0);
         const ev = this.rng.pick(pool.length ? pool : GD.EVENTS.ALL);
@@ -6508,6 +6527,8 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       this.phase = 'room';
       if (this.profile) {
         const st = config.stages ? config.stages : [config];
+        if (config.template) this.discover('challenges', config.template);
+        if (config.elite) this.discover('elites', config.elite);
         for (const s of st) {
           for (const o of s.objectives || []) this.discover('objectives', o.type);
           for (const k in s.setup || {}) if (s.setup[k] && k !== 'cells' && k !== 'colourWeights') this.discover('obstacles', k);
@@ -6567,7 +6588,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
         const extra = !this.firstRewardDone && this.permLevel('ancient_knowledge') > 0;
         const options = GD.Rewards.generate(this, table, res.tier, { depth: cfg.depth, extraChoice: extra });
         this.firstRewardDone = true;
-        for (const o of options) { if (o.kind === 'card') this.discover('cards', o.id); if (o.kind === 'relic') this.discover('relics', o.id); }
+        for (const o of options) { if (o.kind === 'card') this.discover('cards', o.id); if (o.kind === 'relic') this.discover('relics', o.id); if (o.kind === 'consumable') this.discover('consumables', o.id); }
         this.phase = 'reward';
         this.pending = { type: 'reward', options, gold, shards, tier: res.tier, scraped: !!res.scraped, score: room.score, efficiency: res.efficiency, roomType: cfg.type,
           name: cfg.name, boss: null, chosen: false };
@@ -6732,7 +6753,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
   class Profile {
     static defaults() {
       return { version: 1, shards: 0, upgrades: {}, legacies: [], bossesDefeated: {}, heroicWins: 0,
-        codex: { cards: {}, relics: {}, events: {}, bosses: {}, obstacles: {}, objectives: {} },
+        codex: { cards: {}, relics: {}, consumables: {}, events: {}, bosses: {}, obstacles: {}, objectives: {}, challenges: {}, elites: {} },
         stats: Object.assign({}, DEFAULT_STATS), settings: Object.assign({}, DEFAULT_SETTINGS), unlockSeen: [],
         lastSetup: null, history: [], grantedUnlocks: [], nextUpgradeDiscount: 0, seals: [], deckUnlockV2: false, tutorialDone: false };
     }
@@ -11281,15 +11302,27 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     const body = h('div.collection');
     const seen = tab === 'relics'
       ? GD.RELICS.ALL.filter((r) => p.codex.relics[r.id]).length
-      : GD.CARDS.ALL.filter((c) => p.codex.cards[c.id]).length;
-    const total = tab === 'relics' ? GD.RELICS.ALL.length : GD.CARDS.ALL.length;
+      : tab === 'consumables'
+        ? GD.CONSUMABLES.ALL.filter((c) => p.codex.consumables[c.id]).length
+        : GD.CARDS.ALL.filter((c) => p.codex.cards[c.id]).length;
+    const total = tab === 'relics' ? GD.RELICS.ALL.length : tab === 'consumables' ? GD.CONSUMABLES.ALL.length : GD.CARDS.ALL.length;
     root.appendChild(h('div.page', null, topBar(app, 'Card Collection', null, { info: 'Discovered ' + seen + '/' + total }),
-      h('div.tabs', null, button('Cards', () => app.show('collection', 'cards'), tab !== 'relics' ? 'tab on' : 'tab'), button('Relics', () => app.show('collection', 'relics'), tab === 'relics' ? 'tab on' : 'tab')), body));
+      h('div.tabs', null,
+        button('Cards', () => app.show('collection', 'cards'), tab !== 'relics' && tab !== 'consumables' ? 'tab on' : 'tab'),
+        button('Relics', () => app.show('collection', 'relics'), tab === 'relics' ? 'tab on' : 'tab'),
+        button('Consumables', () => app.show('collection', 'consumables'), tab === 'consumables' ? 'tab on' : 'tab')), body));
     if (tab === 'relics') {
       body.appendChild(h('div.relic-grid', null, GD.RELICS.ALL.map((r) => {
         const locked = !p.isUnlocked('relic', r.id);
         if (!p.codex.relics[r.id] && !locked) return h('div.relic.unknown', null, h('div.q', null, '?'), h('div.relic-name', null, 'Undiscovered'), h('div.relic-rar', null, 'Relic', ' · ', C.rarEl(r.rarity)));
         return C.relicEl(r.id, { locked: locked ? p.unlockText('relic', r.id) : null });
+      })));
+      return;
+    }
+    if (tab === 'consumables') {
+      body.appendChild(h('div.relic-grid', null, GD.CONSUMABLES.ALL.map((c) => {
+        if (!p.codex.consumables[c.id]) return h('div.consumable.unknown', null, h('div.q', null, '?'), h('div.relic-name', null, 'Undiscovered'), h('div.relic-rar', null, 'Consumable', ' · ', C.rarEl(c.rarity || 'common')));
+        return C.consumableEl(c.id);
       })));
       return;
     }
@@ -11318,7 +11351,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     const thumb = (rows) => C.boardThumb(rows, 48);
     const icon = (name, hue) => h('img.codex-art', { src: GD.Art.icon(name, hue == null ? 3 : hue, 96), width: 48, height: 48, alt: '' });
     const OBS_THUMB = { stone: ['#'], barrier: ['X'], ice: ['Ri'], chain: ['Rc'], lock: ['Rl'], corrupt: ['RC'], lava: ['RL'], rune: ['Rr'], core: ['K'] };
-    const OBJ_ICON = { score: ['coin', 3], collect: ['shard', 0], collectMulti: ['shard', 4], stones: ['pick', 3], barriers: ['pick', 1], corruption: ['pendant', 4], thaw: ['flask', 1], runes: ['hammer', 4], specials: ['lens', 4], cascades: ['rod', 3], sequence: ['compass', 3], unchain: ['whetstone', 1], lava: ['flask', 0], core: ['heart', 0], detonate: ['hammer', 0] };
+    const OBJ_ICON = { score: ['coin', 3], collect: ['shard', 0], collectMulti: ['shard', 4], stones: ['pick', 3], barriers: ['pick', 1], corruption: ['pendant', 4], thaw: ['flask', 1], runes: ['hammer', 4], specials: ['lens', 4], cascades: ['rod', 3], sequence: ['compass', 3], unchain: ['whetstone', 1], lava: ['flask', 0], core: ['heart', 0], detonate: ['hammer', 0], limit: ['flask', 0] };
     const gems = () => [
       sec('Gems', GD.GEMS.map((g, i) => entry(true, g.name, `${g.colour} energy. Shape: ${g.shape}. ${g.theme || ''}`, C.gemImg(i, 48)))),
       sec('Special Gems & Combinations', [
@@ -11328,12 +11361,15 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
         entry(true, 'Combinations', 'Swap two specials together: Crossfire (line+line), Grand Cross (line+bomb), Arcane Cataclysm (bomb+bomb), Prismatic Storm/Barrage (prism+line/bomb), Cataclysm (prism+prism).', thumb(['R- Ro']))]),
     ];
     const obstacles = () => [sec('Obstacles', Object.keys(OBS).map((k) => entry(!!p.codex.obstacles[OBS_KEY[k]] || (k === 'core' && !!p.codex.objectives.core), OBS[k].name, OBS[k].desc, OBS_THUMB[k] ? thumb(OBS_THUMB[k]) : null)))];
-    const objectives = () => [sec('Objectives', Object.keys(GD.Objectives.TYPES).filter((k) => k !== 'limit').map((k) => {
+    const objectives = () => [sec('Objectives', Object.keys(GD.Objectives.TYPES).map((k) => {
       const ic = OBJ_ICON[k];
       const img = OBS_THUMB[k] ? thumb(OBS_THUMB[k]) : ic ? icon(ic[0], ic[1]) : icon('shard', 3);
       return entry(!!p.codex.objectives[k] || k === 'score', OBJ_NAMES[k] || k, OBJ_TEXT[k] || '', img);
     }))];
     const events = () => [sec('Events', GD.EVENTS.ALL.map((e) => entry(!!p.codex.events[e.id], e.name, e.text, h('img.codex-wide', { src: GD.Art.eventArt(e, 120, 72), width: 72, height: 48, alt: '' }))))];
+    const consumables = () => [sec('Consumables', GD.CONSUMABLES.ALL.map((c) => entry(!!p.codex.consumables[c.id], c.name, c.desc, icon(c.icon, c.hue))))];
+    const challenges = () => [sec('Challenges', GD.Rooms.CHALLENGE_CODEX.map((c) => entry(!!p.codex.challenges[c.id], c.name, c.desc, icon('compass', 3))))];
+    const elites = () => [sec('Elites', GD.Rooms.ELITES.map((e) => entry(!!p.codex.elites[e.id], e.name, e.desc, icon('hammer', 0))))];
     const bosses = () => [
       sec('Bosses', GD.BOSSES.ALL.map((b) => entry(!!p.codex.bosses[b.id], b.name + ' — ' + b.title, b.intro + ' Defeated ' + (p.bossesDefeated[b.id] || 0) + ' times.', h('img.codex-wide', { src: GD.Art.bossArt(b, 120, 72), width: 72, height: 48, alt: '' })))),
       sec('Boss Legacies', GD.META.LEGACIES.map((l) => entry(p.legacies.indexOf(l.id) >= 0, l.name, l.desc + ' Earned by defeating this dungeon’s boss on Heroic or Nightmare.', h('img.codex-art', { src: C.legacyArt(l.id, 96), width: 48, height: 48, alt: '' })))),
@@ -11342,6 +11378,9 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       { id: 'gems', title: 'Gems', icon: 'shard', build: gems },
       { id: 'obstacles', title: 'Obstacles', icon: 'pick', build: obstacles },
       { id: 'objectives', title: 'Objectives', icon: 'compass', build: objectives },
+      { id: 'consumables', title: 'Consumables', icon: 'flask', build: consumables },
+      { id: 'challenges', title: 'Challenges', icon: 'compass', build: challenges },
+      { id: 'elites', title: 'Elites', icon: 'hammer', build: elites },
       { id: 'events', title: 'Events', icon: 'lens', build: events },
       { id: 'bosses', title: 'Bosses', icon: 'hammer', build: bosses },
     ];
@@ -11363,8 +11402,8 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     show(cats[0].id);
   };
   const OBS_KEY = { stone: 'stones', barrier: 'barriers', core: 'core', ice: 'ice', lock: 'locks', chain: 'chains', corrupt: 'corruption', lava: 'lava', rune: 'runes' };
-  const OBJ_NAMES = { score: 'Score Target', collect: 'Collection', collectMulti: 'Twin Collection', stones: 'Demolition', barriers: 'Barrier Break', corruption: 'Purification', thaw: 'Thaw', runes: 'Rune Clearing', specials: 'Artisan', cascades: 'Cascade Mastery', sequence: 'Litany', unchain: 'Liberation', lava: 'Cooling', core: 'Core Breaker', detonate: 'Detonation' };
-  const OBJ_TEXT = { score: 'Reach a target score within the move limit.', collect: 'Destroy a number of gems of one colour.', collectMulti: 'Destroy gems of two colours.', stones: 'Destroy every stone blocker (only blasts, cards and adjacent matches break stone).', barriers: 'Shatter multi-layer reinforced barriers.', corruption: 'Purge spreading corruption before it reaches a critical mass.', thaw: 'Free every frozen gem.', runes: 'Match the gems standing on every rune-sealed cell (blasts and cards only work if Runebreaker).', specials: 'Create a number of special gems.', cascades: 'Trigger chain reactions.', sequence: 'Match colours in a specific order. Your own matches only, not cascades.', unchain: 'Free chained and locked gems.', lava: 'Clear spreading lava tiles before they reach a critical mass.', core: 'Damage and shatter a boss core.', detonate: 'Detonate special gems.' };
+  const OBJ_NAMES = { score: 'Score Target', collect: 'Collection', collectMulti: 'Twin Collection', stones: 'Demolition', barriers: 'Barrier Break', corruption: 'Purification', thaw: 'Thaw', runes: 'Rune Clearing', specials: 'Artisan', cascades: 'Cascade Mastery', sequence: 'Litany', unchain: 'Liberation', lava: 'Cooling', core: 'Core Breaker', detonate: 'Detonation', limit: 'Hold the Line' };
+  const OBJ_TEXT = { score: 'Reach a target score within the move limit.', collect: 'Destroy a number of gems of one colour.', collectMulti: 'Destroy gems of two colours.', stones: 'Destroy every stone blocker (only blasts, cards and adjacent matches break stone).', barriers: 'Shatter multi-layer reinforced barriers.', corruption: 'Purge spreading corruption before it reaches a critical mass.', thaw: 'Free every frozen gem.', runes: 'Match the gems standing on every rune-sealed cell (blasts and cards only work if Runebreaker).', specials: 'Create a number of special gems.', cascades: 'Trigger chain reactions.', sequence: 'Match colours in a specific order. Your own matches only, not cascades.', unchain: 'Free chained and locked gems.', lava: 'Clear spreading lava tiles before they reach a critical mass.', core: 'Damage and shatter a boss core.', detonate: 'Detonate special gems.', limit: 'Keep lava, corruption, or iron plates below a critical mass.' };
 
   // ---------------- permanent progression ----------------
   S.progression = (root, app) => {
@@ -13944,7 +13983,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
   const KEYS = [
     ['Mouse', 'Drag a gem onto a neighbour, or click one gem then another'],
     ['Arrow keys', 'Move the board cursor'], ['Space / Enter', 'Pick up / swap the gem under the cursor'],
-    ['1 – 5', 'Play the card in that hand slot'], ['Q / W / E', 'Use consumable 1 / 2 / 3'],
+    ['1 – 5', 'Play the card in that hand slot'], ['Q / W / E / R', 'Use consumable 1 / 2 / 3 / 4'],
     ['H / Hint button', 'Show (or hide) the best move'], ['V', 'Claim Victory (once the target is reached)'], ['D', 'View your deck'], ['Right-click', 'Cancel card targeting'], ['Esc', 'Pause menu / close a window / cancel targeting'],
     ['Map: 1 – 9 or click', 'Enter a reachable room (wheel zooms, drag pans)'], ['Rewards: ← → or 1 – 3, Enter', 'Select a reward, then Confirm'],
   ];
@@ -14030,7 +14069,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
           row(h('div.howto-cards', null, C.relicEl(rel.id), C.consumableEl ? C.consumableEl(con.id) : null),
             col(h('h3', null, 'Relics & consumables'),
               P('Relics are permanent bonuses for the rest of the run, such as extra energy, stronger bombs or more gold. They come from elites, bosses, treasure rooms, shops, and sometimes ordinary rooms.'),
-              P('Consumables are one-use potions and scrolls (you can carry up to 3). Use them from the tray above the board or with Q/W/E. When there are more relics than fit, tap “+N” to see them all. Some need a target on the board.'))),
+              P('Consumables are one-use potions and scrolls (you can carry up to 3, or 4 with Second Flask). Use them from the tray above the board or with Q/W/E/R. When there are more relics than fit, tap “+N” to see them all. Some need a target on the board.'))),
         ];
       } },
       { id: 'map', title: 'Map & Rooms', icon: 'compass', build: () => [
