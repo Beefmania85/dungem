@@ -8518,20 +8518,33 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
           path('M-25 -21 Q-32 -35 -18 -41Z M36 -28 L42 -43 L43 -32Z M-42 24 L-49 11 L-41 16Z', '#ffdd54');
           break;
         case 'ice':
-          // A lance has a cold dark edge, clear blue facet, and a white cutting edge.
+          // Frost on a struck cell: a dark ice plate, a six-armed crystal, and flying chips.
+          ctx.shadowBlur = 2;
+          path('M0 -46 L40 -23 L40 23 L0 46 L-40 23 L-40 -23Z', '#0a3d86cc', '#9af6ff', 3);
+          path('M0 -28 L24 -14 L24 14 L0 28 L-24 14 L-24 -14Z', '#1a78d4aa', '#e8ffff', 2);
+          ctx.shadowColor = '#003a86';
+          for (let i = 0; i < 6; i++) {
+            ctx.rotate(TAU / 6);
+            path('M0 0 V-34 M-9 -22 L0 -14 L9 -22 M-6 -30 L0 -24 L6 -30', null, '#f4ffff', 3.2);
+          }
+          path('M-48 18 L-36 8 L-40 24Z M46 -16 L54 -28 L50 -8Z M18 44 L30 36 L22 50Z', '#d8fbff');
+          P.star(ctx, 0, 0, 11, 4, white, .22);
+          break;
+        case 'lance':
+          // One spear for the whole column, not a stamp on every gem.
+          ctx.shadowBlur = 3;
           for (const side of [-1, 1]) {
-            ctx.save(); ctx.scale(side, 1);
-            path('M-7 37 L9 -14 L43 -45 L33 -5Z', '#227bdb', '#97f7ff', 2);
-            path('M-7 37 L43 -45 L27 -6Z', '#64eaff');
-            path('M-7 37 L9 -14 L43 -45 L18 -10Z', '#edffff');
-            path('M22 30 L45 4 L40 24Z M29 44 L43 32 L38 43Z', '#bcffff');
+            ctx.save(); ctx.scale(side, side < 0 ? .72 : 1);
+            path('M-8 42 L10 -16 L46 -50 L34 -4Z', '#0d4aa8', '#97f7ff', 2);
+            path('M-8 42 L46 -50 L28 -4Z', '#4ad4ff');
+            path('M-8 42 L10 -16 L46 -50 L18 -8Z', '#c8f8ff');
             ctx.restore();
           }
-          path('M0 60 L-20 -5 L0 -63 L20 -5Z', blend(-62, 50, '#a1ffff', '#168bce', '#91ffff'), '#e2ffff', 2);
-          path('M0 60 L-20 -5 L0 -63 L-6 -8Z', '#eeffff');
-          path('M0 -63 L20 -5 L0 7Z', '#55dfff');
-          path('M0 60 L0 7 L20 -5Z', '#caffff');
-          P.star(ctx, 0, -7, 25, 4, white, .18);
+          path('M0 68 L-18 -4 L0 -72 L18 -4Z', blend(-70, 56, '#d8ffff', '#0f5fbe', '#8ef0ff'), '#f2ffff', 2.4);
+          path('M0 68 L-18 -4 L0 -72 L-5 -6Z', '#f7ffff');
+          path('M0 -72 L18 -4 L0 8Z', '#3ec8ff');
+          path('M0 68 L0 8 L18 -4Z', '#b8f6ff');
+          P.star(ctx, 0, -8, 16, 4, white, .2);
           break;
         case 'wave':
           path('M-50 0 C-16 0 -2 -46 32 -33 Q-2 -23 12 -5 Q24 6 50 0 L50 29 Q27 20 12 29 Q-12 39 -50 29Z',
@@ -8598,14 +8611,17 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
   // geometry stable from frame to frame and independent of both random streams.
   function discharge(from, to, i) {
     const [y, x] = from, dy = to[0] - y, dx = to[1] - x;
-    const len = Math.hypot(dx, dy), n = Math.ceil(len * 4), arc = new Path2D();
+    const len = Math.hypot(dx, dy), n = Math.ceil(len * 5), arc = new Path2D();
     arc.moveTo(x, y);
     for (let j = 1; j < n; j++) {
-      const f = j / n, off = (.24 * Math.sin(f * Math.PI) * (i % 2 ? 1 : -1) + .14 * Math.sin(j * 2.8 + i * 7)) / len;
+      const phase = j*j + 13*i;
+      const f = (j + .38*Math.sin(phase)) / n;
+      const off = (.29 * Math.sin(f * Math.PI) * (i % 2 ? 1 : -1) + .15 * Math.cos(phase*2.3)) / len;
       const a = x + dx*f - dy*off, b = y + dy*f + dx*off;
       arc.lineTo(a, b);
-      if (j % 8 === 3) {
-        arc.lineTo(a + .12, b - .2); arc.lineTo(a + .28, b - .16); arc.lineTo(a + .33, b - .42); arc.moveTo(a,b);
+      if (j % 11 === 3) {
+        const side = j % 2 ? 1 : -1;
+        arc.lineTo(a + .12*side, b - .2); arc.lineTo(a + .28*side, b - .16); arc.lineTo(a + .33*side, b - .42); arc.moveTo(a,b);
       }
     }
     arc.lineTo(to[1], to[0]);
@@ -8616,6 +8632,7 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
     const id = st.id, family = spellFamily[id], def = GD.CARDS.get(id) || GD.CONSUMABLES.get(id);
     const hue = def.art ? def.art.hue : def.hue, cells = st.cells || [];
     const proc = def.type === 'passive', centered = !cells.length;
+    const lance = id === 'frost_lance' ? spellSprite('lance', hue) : null;
     const life = proc ? .38 : centered ? .65 : view.settings.fast ? .39 : .54;
     const still = view.settings.anim === 'reduced' || GD.reduceLight();
     const arcs = [];
@@ -8624,7 +8641,7 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
       else if (i) arcs[i] = discharge(cells[id === 'spark_needle' ? 0 : i-1], [r,c], i);
     });
     const vertical = id === 'undertow' || (id === 'crystal_reversal' && st.target[0] === st.target2[0]);
-    view.effects.push({ kind: 'spell', t: 0, life, id, family, proc, cells, target: st.target, arcs, still, vertical,
+    view.effects.push({ kind: 'spell', t: 0, life, id, family, proc, cells, target: st.target, arcs, still, vertical, lance,
       sprite: spellSprite(family, hue), centered, echo: st.type === 'echo' });
   }
 
@@ -8642,11 +8659,11 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
     }
     // Reach the last impact inside the existing .32 tween (including fast play).
     const travel = still ? 1 : Math.min(1, p * 3.2);
-    if (id === 'frost_lance' && !e.echo && !still) {
-      const x = target[1], y = view.rows * travel - .5;
-      ctx.fillStyle = '#1bceff77'; ctx.fillRect(x-.43,-.5,.86,y+.5);
-      ctx.fillStyle = '#a8fdff'; ctx.fillRect(x-.045,-.5,.09,y+.5);
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-.2,y-.88); ctx.lineTo(x,y-.68); ctx.lineTo(x+.2,y-.88); ctx.fill();
+    if (id === 'frost_lance' && target && !still) {
+      const x = target[1], y = Math.min(view.rows - .5, view.rows * travel - .5);
+      ctx.fillStyle = '#0468c888'; ctx.fillRect(x - .46, -.5, .92, y + .5);
+      ctx.fillStyle = '#9af6ff'; ctx.fillRect(x - .05, -.5, .1, y + .5);
+      if (e.lance) blit(ctx, e.lance, x, y, 1.15, 2.35);
     }
     if (!still && id === 'meteor_strike' && travel < 1) {
       const x = target[1] + (1-travel)*2, y = target[0] - (1-travel)*3;
@@ -8668,13 +8685,14 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
       }
       if (!still && e.arcs[i]) {
         ctx.lineJoin = 'round';
-        ctx.strokeStyle = '#6684ff66'; ctx.lineWidth = .2; ctx.stroke(e.arcs[i]);
-        ctx.strokeStyle = '#ffbe22'; ctx.lineWidth = .085; ctx.stroke(e.arcs[i]);
-        ctx.strokeStyle = '#fffff1'; ctx.lineWidth = .04; ctx.stroke(e.arcs[i]);
+        ctx.strokeStyle = '#4d6dff88'; ctx.lineWidth = .28; ctx.stroke(e.arcs[i]);
+        ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = .12; ctx.stroke(e.arcs[i]);
+        ctx.strokeStyle = '#fffef4'; ctx.lineWidth = .055; ctx.stroke(e.arcs[i]);
       }
       const age = p - delay/3.2;
       const grow = still ? 1 : easeOut(Math.min(1, age * 8));
-      const size = 1.6 * (proc ? .77 : cells.length > 28 ? .82 : 1) * (.52 + .48*grow);
+      const bolt = family === 'bolt';
+      const size = (bolt ? 1.05 : 1.6) * (proc ? .77 : cells.length > 28 ? .82 : 1) * (.52 + .48*grow);
       ctx.save(); ctx.translate(c, r);
       if (!still) {
         if (family === 'fire') {
@@ -8683,8 +8701,11 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
         } else if (family === 'wave') {
           if (vertical) ctx.rotate(Math.PI/2);
           ctx.translate(0,.11*Math.sin(11*age));
-        } else if (family === 'ice') ctx.translate(0,(grow-1)*.27);
-        else if (id === 'starfall') ctx.translate(0,(grow-1)*1.3);
+        } else if (family === 'ice') {
+          ctx.translate(0,(grow-1)*.18);
+          ctx.scale(phase % 2 ? 1 : -1, 1);
+          ctx.rotate(.22 * Math.sin(phase * .5));
+        } else if (id === 'starfall') ctx.translate(0,(grow-1)*1.3);
         else if (family === 'void') ctx.rotate(-age*4);
         else if (family === 'rune' || family === 'forge' || family === 'gold' || family === 'prism') ctx.rotate(age*1.9);
         else if (family === 'vine') ctx.rotate((1-grow)*.7);
@@ -14273,8 +14294,6 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
         }
       }
     };
-    const energyOnly = new Set(['crystal_cascade', 'prismatic_fortune', 'kindling', 'static_charge',
-      'void_siphon', 'battle_meditation', 'topaz_tithe', 'rune_debt', 'crown_of_facets']);
     const handleEvents = (events, steps) => {
       // Coalesce repeated activations across a chain. Only actual gains should
       // light a pool (card cascades suppress energy, and pools have a cap).
@@ -14285,9 +14304,8 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
           pools.add(e.k);
           if (e.src) procs.add(e.src);
         } else if (e.type === 'trigger') {
-          if (GD.CARDS.get(e.id)) {
-            if (!energyOnly.has(e.id)) procs.add(e.id);
-          } else {
+          if (GD.CARDS.get(e.id)) procs.add(e.id);
+          else {
             const el = scr.querySelector(`[data-relic="${e.id}"],[data-legacy="${e.id}"]`);
             if (el) { el.classList.remove('trig'); void el.offsetWidth; el.classList.add('trig'); }
           }
