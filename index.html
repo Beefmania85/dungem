@@ -7255,9 +7255,6 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
   }
   function path(ctx, pts, s, cx, cy) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(cx + x * s, cy + y * s) : ctx.moveTo(cx + x * s, cy + y * s))); ctx.closePath(); }
 
-  const LIGHT = [-0.55, -0.83];
-  function shadeFor(nx, ny) { const l = -(nx * LIGHT[0] + ny * LIGHT[1]); return Math.max(0, Math.min(1, 0.5 + 0.5 * l)); }
-
   function drawGlyph(ctx, glyph, cx, cy, s, colour) {
     ctx.save();
     ctx.translate(cx, cy); ctx.scale(s, s);
@@ -7272,131 +7269,82 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     ctx.restore();
   }
 
-  /** Render a gem of colour index k into a new canvas of `size` px. */
-  function renderGem(k, size, opts) {
-    opts = opts || {};
-    const def = k >= 0 ? GD.GEMS[k] : { shape: 'prism', base: '#d8e6ff', light: '#ffffff', dark: '#5a6a9a', glow: '#ffffff', glyph: null };
-    const cv = (typeof document !== 'undefined' ? document.createElement('canvas') : null);
-    cv.width = cv.height = size;
+  // Material ramps from the deepest pavilion reflection through to the caustic.
+  const cuts = {
+    hexagon:  ['#510320','#bd001b','#fc1537','#ff5542','#ffb6a0'],
+    round:    ['#071456','#112bba','#1466fe','#26baff','#91f6ff'],
+    step:     ['#022f2b','#00613d','#00bf68','#34f993','#b0ffe5'],
+    trillion: ['#732500','#cb6401','#ffb305','#ffdf22','#fff7a0'],
+    marquise: ['#300863','#6016b2','#a128f9','#e063ff','#f7c3ff'],
+    prism:    ['#302975','#6789ea','#9fe6ff','#ffeaff','#ffffff'],
+  };
+  function renderGem(k, size, opts = {}) {
+    const { shape, glyph } = GD.GEMS[k] || { shape: 'prism' };
+    const [black, deep, body, fire, pale] = cuts[shape];
+    const cv = document.createElement('canvas'); cv.width = cv.height = size;
     const ctx = cv.getContext('2d');
-    const cx = size / 2, cy = size / 2, s = size * 0.43;
-    const shape = def.shape;
     const outer = refine(shape, outline(shape));
-    const tableK = shape === 'step' ? 0.5 : shape === 'round' ? 0.52 : shape === 'trillion' ? 0.45 : shape === 'marquise' ? 0.46 : shape === 'prism' ? 0.4 : 0.55;
-    const ox = -0.05, oy = -0.07;
-    const inner = outer.map(([x, y]) => [x * tableK + ox, y * tableK + oy]);
-
-    // soft contact shadow
-    ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.filter = `blur(${Math.max(1, size * 0.03)}px)`;
-    ctx.beginPath(); ctx.ellipse(cx + s * 0.06, cy + s * 0.9, s * 0.72, s * 0.16, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    // body base
-    path(ctx, outer, s, cx, cy);
-    const bg = ctx.createLinearGradient(cx - s, cy - s, cx + s, cy + s);
-    bg.addColorStop(0, def.light); bg.addColorStop(0.45, def.base); bg.addColorStop(1, def.dark);
-    ctx.fillStyle = bg; ctx.fill();
-
-    // crown facets (each edge split into two triangles + a kite)
-    const n = outer.length;
-    const centroid = [ox, oy];
-    for (let i = 0; i < n; i++) {
-      const a = outer[i], b = outer[(i + 1) % n], ta = inner[i], tb = inner[(i + 1) % n];
-      const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-      const tris = [[a, m, ta], [m, tb, ta], [m, b, tb]];
-      tris.forEach((tri, j) => {
-        const fx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3 - centroid[0], fy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3 - centroid[1];
-        const len = Math.hypot(fx, fy) || 1;
-        let l = shadeFor(fx / len, fy / len);
-        if (j === 1) l = l * 0.75 + 0.12; // the inner kite facet is subtler
-        if ((i + j) % 2) l = l * 0.85;
-        const col = l > 0.5 ? mix(def.base, def.light, (l - 0.5) * 1.7) : mix(def.dark, def.base, l * 2);
-        ctx.beginPath();
-        tri.forEach(([x, y], q) => (q ? ctx.lineTo(cx + x * s, cy + y * s) : ctx.moveTo(cx + x * s, cy + y * s)));
-        ctx.closePath();
-        ctx.fillStyle = col; ctx.fill();
-        ctx.strokeStyle = rgba(def.light, 0.22); ctx.lineWidth = Math.max(0.6, size * 0.006); ctx.stroke();
-      });
+    const table = outer.map(([x,y]) => [x*.56-.03, y*.53-.04]);
+    const s = size * .468;
+    ctx.translate(size/2,size/2); ctx.scale(s,s); ctx.lineJoin = 'round';
+    const ramp = (a,b,...colors) => {
+      const g = ctx.createLinearGradient(...a,...b);
+      colors.forEach((col,i) => g.addColorStop(i/(colors.length-1),col));
+      return g;
+    };
+    const facet = (points, paint, rim, weight = .012) => {
+      path(ctx,points,1,0,0); ctx.fillStyle = paint; ctx.fill();
+      if (rim) { ctx.strokeStyle = rim; ctx.lineWidth = weight; ctx.stroke(); }
+    };
+    const pool = (x,y,r,color) => {
+      const g = ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,color); g.addColorStop(1,rgba(color,0));
+      ctx.fillStyle = g; ctx.fillRect(x-r,y-r,r*2,r*2);
+    };
+    ctx.save(); ctx.scale(1,.28); pool(0,2.8,1.06,'#000000'); ctx.restore();
+    facet(outer,deep,black,.065);
+    // Two opposed light sources: hard overhead skylight, warm refracted light
+    // through the bottom. Three differently tilted planes per crown edge.
+    for (let i=0; i<outer.length; i++) {
+      const next = (i+1)%outer.length, a=outer[i], b=outer[next], u=table[i], v=table[next];
+      const m = [(a[0]+b[0])/2,(a[1]+b[1])/2];
+      const light = -(.55*m[0]+.83*m[1])/Math.hypot(...m);
+      const glint = light > .8 ? '#ffffff' : light > .25 ? pale : fire;
+      const edge = light > .46 ? fire : light < -.65 ? body : deep;
+      const inner = light > .36 ? deep : light < -.2 ? fire : body;
+      const rim = rgba(pale,.32);
+      facet([a,m,u],ramp(a,u,glint,edge,i%2 ? black : deep),rim);
+      facet([m,b,v],ramp(b,v,edge,light>.1 ? pale : black,inner),rim);
+      facet([m,v,u],ramp(m,u,light>.4 ? pale : deep,inner,light<0 ? pale : body),rim);
     }
-
-    // step cut: extra concentric step for emerald
+    // A stepped girdle on emeralds. Table highlight is clipped to the cut.
     if (shape === 'step') {
-      const midK = 0.76;
-      const mid = outer.map(([x, y]) => [x * midK + ox * 0.6, y * midK + oy * 0.6]);
-      path(ctx, mid, s, cx, cy);
-      ctx.strokeStyle = rgba(def.light, 0.35); ctx.lineWidth = Math.max(1, size * 0.012); ctx.stroke();
+      path(ctx,outer,.79,-.015,-.022); ctx.strokeStyle=rgba(pale,.77); ctx.lineWidth=.024; ctx.stroke();
     }
-
-    // table
-    path(ctx, inner, s, cx, cy);
-    const tg = ctx.createLinearGradient(cx + (ox - 0.5) * s, cy + (oy - 0.6) * s, cx + (ox + 0.5) * s, cy + (oy + 0.6) * s);
-    tg.addColorStop(0, def.light); tg.addColorStop(0.35, mix(def.base, def.light, 0.35)); tg.addColorStop(1, mix(def.dark, def.base, 0.6));
-    ctx.fillStyle = tg; ctx.fill();
-    ctx.strokeStyle = rgba(def.light, 0.5); ctx.lineWidth = Math.max(0.8, size * 0.008); ctx.stroke();
-
-    // table reflections: star facets for brilliant cuts, vertical streaks for step cuts
-    ctx.save(); path(ctx, inner, s, cx, cy); ctx.clip();
-    if (shape === 'step') {
-      for (let i = -2; i <= 2; i++) {
-        ctx.fillStyle = `rgba(255,255,255,${i % 2 ? 0.08 : 0.16})`;
-        ctx.fillRect(cx + (ox + i * 0.12 - 0.03) * s, cy - s, s * 0.06, s * 2);
-      }
-    } else {
-      ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = Math.max(0.6, size * 0.005);
-      for (let i = 0; i < inner.length; i++) {
-        const p = inner[i];
-        ctx.beginPath(); ctx.moveTo(cx + p[0] * s, cy + p[1] * s); ctx.lineTo(cx + (ox + (p[0] - ox) * 0.25) * s, cy + (oy + (p[1] - oy) * 0.25) * s); ctx.stroke();
-      }
+    facet(table,ramp([-.25,-.5],[.2,.52],black,deep,body,fire),rgba(pale,.85),.019);
+    ctx.save(); path(ctx,table,1,0,0); ctx.clip();
+    ctx.globalAlpha=.32;
+    for (let i=0; i<table.length; i+=2) {
+      facet([table[i],table[i+1],[.08,.22]],ramp(table[i],[0,.23],fire,rgba(body,0)));
     }
-    // internal light
-    const ig = ctx.createRadialGradient(cx + ox * s, cy + (oy + 0.15) * s, 0, cx + ox * s, cy + (oy + 0.15) * s, s * 0.7);
-    ig.addColorStop(0, rgba(def.glow, 0.55)); ig.addColorStop(1, rgba(def.glow, 0));
-    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = ig; ctx.fillRect(0, 0, size, size);
+    ctx.globalAlpha=.6;
+    facet([[-1,-1],[1,-1],[1,-.59],[-1,.24]],ramp([-.32,-.51],[.1,.1],pale,rgba(pale,0)));
     ctx.restore();
-
-    // whole-body internal glow at the bottom (light passing through the pavilion)
-    ctx.save(); path(ctx, outer, s, cx, cy); ctx.clip();
-    const bgl = ctx.createRadialGradient(cx + s * 0.25, cy + s * 0.55, 0, cx + s * 0.25, cy + s * 0.55, s * 0.8);
-    bgl.addColorStop(0, rgba(def.glow, 0.45)); bgl.addColorStop(1, rgba(def.glow, 0));
-    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = bgl; ctx.fillRect(0, 0, size, size);
+    ctx.save(); path(ctx,outer,1,0,0); ctx.clip(); ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=.52; pool(.1,.51,.46,fire);
+    ctx.globalAlpha=.78; pool(-.32,-.43,.27,pale);
     ctx.restore();
-
-    // rim: dark outer edge + lit upper-left edge
-    path(ctx, outer, s, cx, cy);
-    ctx.lineWidth = Math.max(1.2, size * 0.022); ctx.strokeStyle = rgba(def.dark, 0.95); ctx.stroke();
-    ctx.save(); path(ctx, outer, s, cx, cy); ctx.clip();
-    ctx.lineWidth = Math.max(1, size * 0.02);
-    for (let i = 0; i < n; i++) {
-      const a = outer[i], b = outer[(i + 1) % n];
-      const nx = (a[0] + b[0]) / 2, ny = (a[1] + b[1]) / 2; const len = Math.hypot(nx, ny) || 1;
-      const l = shadeFor(nx / len, ny / len);
-      if (l < 0.55) continue;
-      ctx.strokeStyle = `rgba(255,255,255,${(l - 0.55) * 1.4})`;
-      ctx.beginPath(); ctx.moveTo(cx + a[0] * s * 0.97, cy + a[1] * s * 0.97); ctx.lineTo(cx + b[0] * s * 0.97, cy + b[1] * s * 0.97); ctx.stroke();
+    path(ctx,outer,.993,0,0);
+    ctx.strokeStyle=ramp([-.43,-.72],[.41,.78],'#ffffff',pale,deep,fire,pale);
+    ctx.lineWidth=.028; ctx.stroke();
+    if (opts.glyph && glyph) {
+      const y = shape==='trillion' ? .05 : -.02;
+      drawGlyph(ctx,glyph,0,y+.03,.76,rgba(black,.8));
+      drawGlyph(ctx,glyph,0,y,.76,'rgba(255,255,255,.87)');
     }
-    ctx.restore();
-
-    // specular highlight
-    ctx.save();
-    path(ctx, outer, s, cx, cy); ctx.clip();
-    const hx = cx + (ox - 0.28) * s, hy = cy + (oy - 0.3) * s;
-    const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, s * 0.36);
-    hg.addColorStop(0, 'rgba(255,255,255,0.85)'); hg.addColorStop(0.35, 'rgba(255,255,255,0.25)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(hx, hy, s * 0.36, s * 0.2, -0.6, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    // tiny star glint
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    const gx = cx + (ox - 0.32) * s, gy = cy + (oy - 0.34) * s, gr = s * 0.2;
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.beginPath(); ctx.moveTo(gx, gy - gr); ctx.quadraticCurveTo(gx, gy, gx + gr * 0.5, gy); ctx.quadraticCurveTo(gx, gy, gx, gy + gr * 0.6); ctx.quadraticCurveTo(gx, gy, gx - gr * 0.5, gy); ctx.quadraticCurveTo(gx, gy, gx, gy - gr); ctx.fill();
-    ctx.restore();
-
-    if (opts.glyph && def.glyph) drawGlyph(ctx, def.glyph, cx + ox * s, cy + (oy + (shape === 'trillion' ? 0.12 : 0.02)) * s, s * 0.62, 'rgba(255,255,255,0.42)');
     return cv;
   }
+
 
   function get(k, size, glyph) {
     const key = k + ':' + size + ':' + (glyph ? 1 : 0);
@@ -8133,30 +8081,60 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
   function boardBg(W0, H0, rows, cols, pad, palette) {
     return make('board:' + W0 + 'x' + H0 + ':' + rows + 'x' + cols + ':' + pad + ':' + (palette && palette.accent), W0, H0, (ctx, W, H) => {
       const rng = new GD.RNG('boardbg');
-      // outer frame: carved dark stone with gold inlay
-      const fg = ctx.createLinearGradient(0, 0, W, H); fg.addColorStop(0, '#2b2a36'); fg.addColorStop(0.5, '#1a1922'); fg.addColorStop(1, '#0d0d13');
-      rr(ctx, 0, 0, W, H, pad * 0.7); ctx.fillStyle = fg; ctx.fill();
-      ctx.strokeStyle = 'rgba(215,166,64,0.55)'; ctx.lineWidth = Math.max(1.5, pad * 0.08); rr(ctx, pad * 0.28, pad * 0.28, W - pad * 0.56, H - pad * 0.56, pad * 0.5); ctx.stroke();
-      ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 2; rr(ctx, 1, 1, W - 2, H - 2, pad * 0.7); ctx.stroke();
-      // corner ornaments
-      for (const [x, y] of [[pad * 0.5, pad * 0.5], [W - pad * 0.5, pad * 0.5], [pad * 0.5, H - pad * 0.5], [W - pad * 0.5, H - pad * 0.5]]) {
-        const g = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, pad * 0.32); g.addColorStop(0, '#fff0b8'); g.addColorStop(0.5, '#d7a640'); g.addColorStop(1, '#5a3a0a');
-        ctx.fillStyle = g; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? pad * 0.14 : pad * 0.3; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); ctx.fill();
+      // Engraved, cast brass around an enamel well. All metal and grain
+      // are rasterised once per board size, outside the gameplay loop.
+      const gold = ctx.createLinearGradient(0,0,W,.38*H);
+      ['#8f5c29','#f2d895','#985c25','#ffedb1','#a77137','#624121','#ffe09b','#875220','#f7d799']
+        .forEach((col,i) => gold.addColorStop(i/8,col));
+      const steel = ctx.createLinearGradient(0,0,W,H);
+      ['#263d50','#0b1724','#1d354b','#060c17','#293343'].forEach((col,i) => steel.addColorStop(i/4,col));
+      const frame = (inset,paint) => {
+        const d=pad*inset;
+        rr(ctx,d,d,W-d*2,H-d*2,pad*.32); ctx.fillStyle=paint; ctx.fill();
+      };
+      frame(0,'#040913'); frame(.045,gold); frame(.11,steel);
+      frame(.19,'#060b12'); frame(.23,gold); frame(.265,steel);
+      frame(.72,'#040912'); frame(.79,gold); frame(.86,'#03080f');
+      const inner = W-pad*2, innerH=H-pad*2, cs=inner/cols;
+      const accent = palette && palette.accent || '#bcdfff';
+      ctx.save(); ctx.translate(W/2,H/2);
+      for (let side=0; side<4; side++) {
+        const L=(side%2 ? H : W)/pad;
+        ctx.save(); ctx.scale(pad,pad); ctx.translate(0,-(side%2 ? W : H)/pad/2);
+        ctx.fillStyle='#e7c38383'; ctx.strokeStyle='#dfb7779e'; ctx.lineWidth=.04;
+        for (let i=1; i<L/2-2; i+=.55) {
+          for (const dir of [-1,1]) ctx.fillRect(dir*i,.44,.039,i%2<1 ? .14 : .09);
+        }
+        ctx.beginPath(); ctx.moveTo(-3,.5); ctx.lineTo(-.58,.5); ctx.lineTo(0,.16);
+        ctx.lineTo(.58,.5); ctx.lineTo(3,.5); ctx.lineTo(.58,.5); ctx.lineTo(0,.84);
+        ctx.lineTo(-.58,.5); ctx.closePath(); ctx.fillStyle='#071427'; ctx.fill(); ctx.stroke();
+        ctx.fillStyle=accent; ctx.beginPath(); ctx.moveTo(0,.3); ctx.lineTo(.34,.5);
+        ctx.lineTo(0,.7); ctx.lineTo(-.34,.5); ctx.closePath(); ctx.fill();
+        ctx.translate(-L/2,0);
+        const bevel=ctx.createLinearGradient(0,0,1.1,1.2);
+        ['#653718','#fff3b4','#b97b37','#51351a','#f3cb7c'].forEach((col,i)=>bevel.addColorStop(i/4,col));
+        ctx.fillStyle=bevel; ctx.strokeStyle='#ffe6ad'; ctx.lineWidth=.025;
+        ctx.beginPath();
+        for (const [x,y] of [[.07,.07],[2.9,.3],[1.7,.42],[1.04,.96],[.42,1.7],[.3,2.9]]) ctx.lineTo(x,y);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.translate(.62,.62); ctx.rotate(Math.PI/4);
+        ctx.fillStyle='#05101c'; ctx.fillRect(-.36,-.36,.72,.72);
+        ctx.strokeRect(-.35,-.35,.7,.7);
+        ctx.fillStyle=accent; ctx.fillRect(-.23,-.23,.46,.46);
+        ctx.fillStyle='#fff9e4'; ctx.fillRect(-.17,-.17,.16,.16);
+        ctx.restore(); ctx.rotate(Math.PI/2);
       }
-      // inner well
-      const inner = W - pad * 2, innerH = H - pad * 2;
-      const ig = ctx.createLinearGradient(0, pad, 0, pad + innerH); ig.addColorStop(0, '#07080e'); ig.addColorStop(1, '#0d0f18');
-      ctx.fillStyle = ig; rr(ctx, pad, pad, inner, innerH, 10); ctx.fill();
-      const cs = inner / cols;
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const x = pad + c * cs, y = pad + r * cs;
-        const g = ctx.createLinearGradient(x, y, x + cs, y + cs);
-        const dark = (r + c) % 2 ? '#141623' : '#171a29';
-        g.addColorStop(0, '#0b0c14'); g.addColorStop(0.18, dark); g.addColorStop(1, (r + c) % 2 ? '#1b1e2e' : '#1e2233');
-        ctx.fillStyle = g; rr(ctx, x + cs * 0.035, y + cs * 0.035, cs * 0.93, cs * 0.93, cs * 0.12); ctx.fill();
-        ctx.strokeStyle = 'rgba(140,160,220,0.07)'; ctx.lineWidth = 1; ctx.stroke();
-        // subtle stone speckle
-        for (let i = 0; i < 4; i++) { ctx.fillStyle = `rgba(255,255,255,${0.012 + rng.next() * 0.02})`; ctx.fillRect(x + rng.next() * cs, y + rng.next() * cs, 1.5, 1.5); }
+      ctx.restore();
+      for (let r=0; r<rows; r++) for (let c=0; c<cols; c++) {
+        const x=pad+c*cs, y=pad+r*cs;
+        const g=ctx.createLinearGradient(x,y,x+cs*.25,y+cs);
+        g.addColorStop(0,'#060e1a'); g.addColorStop(.42,(r+c)%2 ? '#0d1b2c' : '#112335'); g.addColorStop(1,'#14263a');
+        ctx.fillStyle=g; rr(ctx,x+cs*.023,y+cs*.023,cs*.954,cs*.954,cs*.11); ctx.fill();
+        ctx.strokeStyle='#719ac838'; ctx.lineWidth=cs*.012; ctx.stroke();
+        for (let i=0; i<14; i++) {
+          ctx.fillStyle=`rgba(174,220,255,${.018+rng.next()*.04})`;
+          ctx.fillRect(x+rng.next()*cs,y+rng.next()*cs,cs*.015,cs*.015);
+        }
       }
       // inner shadow
       ctx.save(); rr(ctx, pad, pad, inner, innerH, 10); ctx.clip();
@@ -8543,6 +8521,9 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
     shatterAt(r, c, k, big) {
       const g = this.gemCol(k), lots = this.settings.anim === 'full';
       const x = this.cx(c), y = this.cy(r);
+      if (lots && !GD.reduceLight()) {
+        this.effects.push({ kind:'refraction', x, y, color:g.glow, t:0, life:.44, big });
+      }
       this.particles.burst(x, y, lots ? (big ? 14 : 9) : 4, { type: 'shard', color: [g.base, g.light, g.dark], speed: this.cs * 4, gravity: this.cs * 14, size: this.cs * 0.1, life: 0.75, lift: this.cs * 2 });
       this.particles.burst(x, y, lots ? 5 : 2, { type: 'spark', color: [g.light, '#fff'], speed: this.cs * 2, gravity: 0, size: this.cs * 0.08, life: 0.45, drag: 0.9 });
       this.particles.add({ x, y, vx: 0, vy: 0, g: 0, size: this.cs * 0.7, color: GD.GemArt.rgba(g.glow, 0.6), type: 'wisp', life: 0.35 });
@@ -9024,7 +9005,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       const nud = this.hintCells ? this.hintNudge(v) : null;
       const x = this.pad + (v.x + 0.5 + (nud ? nud[0] : 0)) * cs, y = this.pad + (v.y + 0.5 + (nud ? nud[1] : 0)) * cs;
       const full = this.settings.anim === 'full';
-      let s = cs * 0.86 * v.scale;
+      let s = cs * 0.91 * v.scale;
       if (full && !v.dying) s *= 1 + Math.sin(t * 1.6 + v.phase) * 0.012;
       const isSel = this.selected && Math.round(v.x) === this.selected[1] && Math.round(v.y) === this.selected[0];
       if (isSel) s *= 1.08 + Math.sin(t * 8) * 0.02;
@@ -9049,7 +9030,14 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
         ctx.save(); ctx.beginPath(); ctx.arc(x, y, s * 0.52, 0, TAU); ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 8; ctx.stroke();
         ctx.strokeStyle = 'hsla(' + ((t * 120) % 360) + ',90%,70%,0.9)'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
       }
-      const sprite = GD.GemArt.get(k, Math.round(cs * 0.86 * this.dpr), this.settings.symbols);
+      // Baked ambient occlusion is part of the sprite; bounce light follows the
+      // gem through falls and scales up under selection without repainting it.
+      const sprite = GD.GemArt.get(k, Math.round(cs * 0.91 * this.dpr), this.settings.symbols);
+      const col = this.gemCol(k).glow;
+      const bounce = glowSpr('bounce'+k,64,[[0,col],[.55,GD.GemArt.rgba(col,.53)],[1,GD.GemArt.rgba(col,0)]]);
+      ctx.globalAlpha = v.alpha * (isSel ? .78 : .24);
+      blit(ctx,bounce,x,y+sy*.11,sx*1.38,sy*1.17);
+      ctx.globalAlpha = v.alpha;
       ctx.drawImage(sprite, x - sx / 2, y - sy / 2, sx, sy);
       if (v.special === 'prism') {
         ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.translate(x, y); ctx.rotate(-t * 1.2);
@@ -9063,7 +9051,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = v.flash * 0.8 * v.alpha;
         blit(ctx, glowSpr('white', 64, [[0, '#ffffff'], [1, 'rgba(255,255,255,0)']]), x, y, s * 1.2, s * 1.2); ctx.restore();
       }
-      if (full && !v.dying && ((t * 0.37 + v.phase * 3.1) % 7) < 0.25) { // occasional glint
+      if (full && !v.dying && !GD.reduceLight() && ((t * 0.37 + v.phase * 3.1) % 7) < 0.25) { // occasional glint
         const gp = ((t * 0.37 + v.phase * 3.1) % 7) / 0.25;
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.sin(gp * Math.PI) * 0.9; ctx.fillStyle = '#fff';
         const gx = x - s * 0.2, gy = y - s * 0.22, gr = s * 0.16;
@@ -9431,7 +9419,20 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       for (const e of this.effects) {
         const p = e.t / e.life;
         ctx.save();
-        if (e.kind === 'beam') {
+        if (e.kind === 'refraction') {
+          // A fast specular streak gives way to a softer expanding ring.
+          // Use the existing effects clock, never a new tween or wait.
+          const diameter = cs * (e.big ? 3.8 : 2.65) * (.43 + .57*easeOut(p));
+          const transparent = GD.GemArt.rgba(e.color,0);
+          const echo = glowSpr('echo'+e.color,128,[[0,e.color],[.56,transparent],[.7,GD.GemArt.rgba(e.color,.29)],[.73,e.color],[.76,GD.GemArt.rgba(e.color,.25)],[1,transparent]]);
+          const flare = glowSpr('flare'+e.color,96,[[0,'#ffffff'],[.3,e.color],[1,transparent]]);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = .68 * (1-p)**2;
+          blit(ctx,echo,e.x,e.y,diameter,diameter);
+          ctx.globalAlpha = (1-p)**3;
+          blit(ctx,flare,e.x,e.y,diameter*1.5,cs*.13);
+          blit(ctx,flare,e.x,e.y,cs*.16,diameter*.92);
+        } else if (e.kind === 'beam') {
           ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - p;
           const w = cs * (0.9 - p * 0.6);
           if (e.dir === 'h') { const y = this.cy(e.r); const g = ctx.createLinearGradient(0, y - w / 2, 0, y + w / 2); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, e.color); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(this.pad, y - w / 2, cs * this.cols, w); ctx.fillStyle = '#fff'; ctx.fillRect(this.pad, y - w * 0.06, cs * this.cols, w * 0.12); }
