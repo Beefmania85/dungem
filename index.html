@@ -8488,122 +8488,262 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
     prism_dust: 'prism', key_unbinding: 'gold'
   };
   function spellSprite(family, hue) {
-    return spr(`spell:${family}:${hue}`, 160, 160, ctx => {
-      const P = GD.Art.P, col = GD.GEMS[hue], white = '#fffdf1';
-      ctx.translate(80, 80);
+    const lance = family === 'lance';
+    return spr(`spell2:${family}:${hue}`, lance ? 140 : 192, lance ? 280 : 192, (ctx, W, H) => {
+      const P = GD.Art.P, col = GD.GEMS[hue] || GD.GEMS[1], rgba = GD.GemArt.rgba;
+      ctx.translate(W / 2, H / 2);
       ctx.lineJoin = ctx.lineCap = 'round';
-      const path = (d, fill, line, width) => {
-        const shape = new Path2D(d);
-        if (fill) { ctx.fillStyle = fill; ctx.fill(shape); }
-        if (line) { ctx.strokeStyle = line; ctx.lineWidth = width; ctx.stroke(shape); }
+      const pool = (x, y, r, color, a = 1) => {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, rgba(color, a)); g.addColorStop(1, rgba(color, 0));
+        ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
       };
-      const blend = (top, bottom, ...stops) => {
-        const g = ctx.createLinearGradient(0, top, 0, bottom);
+      const ramp = (x0, y0, x1, y1, ...stops) => {
+        const g = ctx.createLinearGradient(x0, y0, x1, y1);
         stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s));
         return g;
       };
-      const light = family === 'fire' ? '#ff6610' : family === 'ice' ? '#39dcff' : col.glow;
-      const halo = ctx.createRadialGradient(0, 0, 6, 0, 0, 75);
-      halo.addColorStop(0, light + 'df'); halo.addColorStop(.52, light + '75'); halo.addColorStop(1, light + '00');
-      ctx.fillStyle = halo; ctx.fillRect(-80, -80, 160, 160);
-      ctx.shadowColor = light; ctx.shadowBlur = 7;
+      const poly = (pts, fill, stroke, lw) => {
+        ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.4; ctx.stroke(); }
+      };
+      const crystal = (cx, cy, s, rot) => {
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+        ctx.save(); ctx.scale(1, .3); pool(0, s * 1.7, s * 1.15, '#000000', .42); ctx.restore();
+        poly([[0, -s], [s * .52, -s * .22], [s * .38, s * .62], [0, s * .82], [-s * .38, s * .62], [-s * .52, -s * .22]], '#08356e');
+        poly([[0, -s], [-s * .52, -s * .22], [-s * .38, s * .62], [0, s * .18]], ramp(-s, 0, 0, 0, '#0b4a96', '#1d7fd0'));
+        poly([[0, -s], [s * .52, -s * .22], [s * .38, s * .62], [0, s * .18]], ramp(0, 0, s, 0, '#4eb7ef', '#9ae8ff'));
+        poly([[0, -s * .2], [-s * .26, s * .08], [0, s * .58], [s * .26, s * .08]], ramp(0, -s * .2, 0, s * .58, '#f4ffff', '#7ad4f4', '#1a6fbe'));
+        ctx.globalCompositeOperation = 'lighter';
+        pool(-s * .16, -s * .38, s * .34, '#ffffff', .72);
+        ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = Math.max(1.1, s * .06);
+        ctx.beginPath(); ctx.moveTo(-s * .06, -s * .82); ctx.lineTo(s * .1, -s * .18); ctx.stroke();
+        ctx.restore();
+      };
+      const flame = (x, y, h, lean, heat) => {
+        ctx.save();
+        pool(x, y + h * .1, h * .55, heat, .22);
+        const body = ramp(x, y + h * .48, x, y - h * .72, 'rgba(90,8,0,.15)', '#b41600', '#ff5a0c', '#ffc040', '#fff6d0');
+        ctx.fillStyle = body;
+        ctx.beginPath();
+        ctx.moveTo(x + lean * h, y - h * .7);
+        ctx.bezierCurveTo(x + h * .38, y - h * .18, x + h * .34, y + h * .42, x, y + h * .48);
+        ctx.bezierCurveTo(x - h * .36, y + h * .42, x - h * .4, y - h * .02, x - h * .1, y - h * .28);
+        ctx.bezierCurveTo(x - h * .04, y - h * .04, x + h * .06, y + h * .02, x + lean * h, y - h * .7);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,250,220,.82)';
+        ctx.beginPath(); ctx.moveTo(x, y - h * .08);
+        ctx.bezierCurveTo(x + h * .16, y + h * .12, x + h * .14, y + h * .38, x, y + h * .4);
+        ctx.bezierCurveTo(x - h * .14, y + h * .38, x - h * .15, y + h * .14, x, y - h * .08);
+        ctx.fill();
+        ctx.restore();
+      };
       switch (family) {
         case 'fire':
-          path('M-5 41 Q-44 34 -36 4 Q-32 -7 -36 -17 Q-21 -9 -21 4 C-26 -25 6 -29 -5 -60 Q22 -40 15 -17 Q10 -5 17 0 Q28 -9 25 -28 C50 2 36 40 -5 41Z',
-            blend(-58, 39, '#ffec78', '#ff6c04', '#f11d06', '#a61300'), '#ff9d21', 2);
-          ctx.shadowBlur = 0;
-          path('M0 39 Q-30 36 -29 3 L-16 16 Q-19 -1 4 -32 C-1 -10 27 -6 14 14 L30 -2 Q31 35 0 39Z',
-            blend(-30, 37, '#ff920a', '#ffe22e', '#fff99d'));
-          path('M0 37 Q-17 31 -9 10 L-4 19 L2 -4 Q24 27 0 37Z', white);
-          path('M-25 -21 Q-32 -35 -18 -41Z M36 -28 L42 -43 L43 -32Z M-42 24 L-49 11 L-41 16Z', '#ffdd54');
+          ctx.save(); ctx.scale(1, .32); pool(0, 78, 58, '#000000', .4); ctx.restore();
+          flame(-18, 22, 86, -.1, '#ff5a12');
+          flame(16, 26, 78, .12, '#ff7a18');
+          flame(0, 12, 108, 0, '#ffb03a');
+          pool(0, 10, 18, '#fff4c4', .7);
+          pool(-24, -30, 6, '#ffd56a', .85); pool(28, -16, 5, '#ff9a2a', .8); pool(-6, -50, 4, '#fff1b0', .9);
           break;
         case 'ice':
-          // Frost on a struck cell: a dark ice plate, a six-armed crystal, and flying chips.
-          ctx.shadowBlur = 2;
-          path('M0 -46 L40 -23 L40 23 L0 46 L-40 23 L-40 -23Z', '#0a3d86cc', '#9af6ff', 3);
-          path('M0 -28 L24 -14 L24 14 L0 28 L-24 14 L-24 -14Z', '#1a78d4aa', '#e8ffff', 2);
-          ctx.shadowColor = '#003a86';
-          for (let i = 0; i < 6; i++) {
-            ctx.rotate(TAU / 6);
-            path('M0 0 V-34 M-9 -22 L0 -14 L9 -22 M-6 -30 L0 -24 L6 -30', null, '#f4ffff', 3.2);
-          }
-          path('M-48 18 L-36 8 L-40 24Z M46 -16 L54 -28 L50 -8Z M18 44 L30 36 L22 50Z', '#d8fbff');
-          P.star(ctx, 0, 0, 11, 4, white, .22);
+          crystal(-26, 16, 42, -.32);
+          crystal(28, 20, 38, .38);
+          crystal(0, -4, 56, .04);
           break;
         case 'lance':
-          // One spear for the whole column, not a stamp on every gem.
-          ctx.shadowBlur = 3;
-          for (const side of [-1, 1]) {
-            ctx.save(); ctx.scale(side, side < 0 ? .72 : 1);
-            path('M-8 42 L10 -16 L46 -50 L34 -4Z', '#0d4aa8', '#97f7ff', 2);
-            path('M-8 42 L46 -50 L28 -4Z', '#4ad4ff');
-            path('M-8 42 L10 -16 L46 -50 L18 -8Z', '#c8f8ff');
+          ctx.save(); ctx.scale(1, .22); pool(0, 210, 46, '#000000', .4); ctx.restore();
+          poly([[0, -118], [22, -78], [18, 92], [0, 112], [-18, 92], [-22, -78]], '#062a5c');
+          poly([[0, -118], [-22, -78], [-18, 92], [0, 112]], ramp(-22, 0, 0, 0, '#0a3f86', '#1a74c8'));
+          poly([[0, -118], [22, -78], [18, 92], [0, 112]], ramp(0, 0, 22, 0, '#3aa6e6', '#b7f3ff'));
+          poly([[0, -118], [-10, -86], [0, -52], [10, -86]], ramp(0, -118, 0, -52, '#ffffff', '#8fe4ff', '#1d78c4'));
+          poly([[0, -40], [-12, 10], [0, 78], [12, 10]], ramp(0, -40, 0, 78, '#e8ffff', '#4aa8e0', '#0d4f9a'));
+          ctx.globalCompositeOperation = 'lighter';
+          pool(-6, -70, 18, '#ffffff', .55);
+          ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(-3, -108); ctx.lineTo(4, 70); ctx.stroke();
+          break;
+        case 'wave': {
+          ctx.save(); ctx.scale(1, .28); pool(0, 86, 70, '#000000', .3); ctx.restore();
+          const water = ramp(0, -48, 0, 52, '#f4ffff', '#5ad8ff', '#1470d4', '#0a2f78');
+          ctx.fillStyle = water;
+          ctx.beginPath();
+          ctx.moveTo(-78, 18);
+          ctx.bezierCurveTo(-40, 18, -18, -52, 18, -36);
+          ctx.quadraticCurveTo(4, -18, 22, -4);
+          ctx.quadraticCurveTo(40, 8, 78, 2);
+          ctx.lineTo(78, 40); ctx.quadraticCurveTo(30, 28, 8, 42);
+          ctx.quadraticCurveTo(-28, 54, -78, 40); ctx.closePath(); ctx.fill();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = 'rgba(255,255,255,.78)'; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(-62, 8); ctx.bezierCurveTo(-28, 6, -8, -40, 16, -30); ctx.stroke();
+          pool(28, -22, 10, '#ffffff', .45);
+          for (const [x, y, r] of [[46, -28, 7], [-30, -34, 6], [18, 22, 5], [-8, 16, 4]]) {
+            const drop = ctx.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r);
+            drop.addColorStop(0, '#ffffff'); drop.addColorStop(.35, '#b8f4ff'); drop.addColorStop(1, 'rgba(20,90,180,.15)');
+            ctx.fillStyle = drop; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+          }
+          break;
+        }
+        case 'vine': case 'harvest': {
+          ctx.save(); ctx.scale(1, .28); pool(0, 90, 64, '#000000', .32); ctx.restore();
+          const stem = ramp(-8, 0, 8, 0, '#0b3d1c', '#2f9a48', '#b6f08a');
+          ctx.strokeStyle = stem; ctx.lineWidth = 11;
+          ctx.beginPath(); ctx.moveTo(-48, 52); ctx.bezierCurveTo(36, 58, -28, -40, 46, -48); ctx.stroke();
+          ctx.strokeStyle = 'rgba(220,255,180,.45)'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(-44, 48); ctx.bezierCurveTo(28, 52, -20, -32, 40, -42); ctx.stroke();
+          for (const [x, y, a, s] of [[-24, -18, -.8, 28], [26, 8, .95, 26], [16, -40, .9, 24]]) {
+            ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+            const leaf = ramp(0, -s, 0, s, '#e8ffb8', '#4cbf55', '#0d4a22');
+            ctx.fillStyle = leaf; ctx.beginPath(); ctx.moveTo(0, -s); ctx.quadraticCurveTo(s * .72, 0, 0, s); ctx.quadraticCurveTo(-s * .72, 0, 0, -s); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,230,.5)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(0, -s * .8); ctx.lineTo(0, s * .85); ctx.stroke();
+            ctx.globalCompositeOperation = 'lighter'; pool(-s * .18, -s * .28, s * .28, '#ffffff', .28);
             ctx.restore();
           }
-          path('M0 68 L-18 -4 L0 -72 L18 -4Z', blend(-70, 56, '#d8ffff', '#0f5fbe', '#8ef0ff'), '#f2ffff', 2.4);
-          path('M0 68 L-18 -4 L0 -72 L-5 -6Z', '#f7ffff');
-          path('M0 -72 L18 -4 L0 8Z', '#3ec8ff');
-          path('M0 68 L0 8 L18 -4Z', '#b8f6ff');
-          P.star(ctx, 0, -8, 16, 4, white, .2);
+          if (family === 'harvest') P.coin(ctx, 0, 4, 26);
           break;
-        case 'wave':
-          path('M-50 0 C-16 0 -2 -46 32 -33 Q-2 -23 12 -5 Q24 6 50 0 L50 29 Q27 20 12 29 Q-12 39 -50 29Z',
-            blend(-32, 34, '#efffff', '#48fafa', '#177dee', '#283cbd88'));
-          path('M-50 0 C-16 0 -2 -46 32 -33 Q-2 -23 12 -5 Q24 6 50 0 M-45 15 Q-20 12 -8 -5', null, '#c9ffff', 4);
-          for (const [x,y,s] of [[41,-20,4],[-21,-30,3],[21,-15,2],[-1,18,3]]) P.ring(ctx,x,y,s,'#d5ffff',2);
-          break;
-        case 'vine': case 'harvest':
-          path('M-39 38 C40 46 -32 -45 39 -39 M-33 38 Q-3 21 -29 -10', null, '#00562c', 9);
-          path('M-39 38 C40 46 -32 -45 39 -39 M-33 38 Q-3 21 -29 -10', null, '#c5ff77', 4);
-          for (const [x,y,a] of [[-21,-16,-.78],[22,6,.91],[14,-32,.94]]) P.leaf(ctx,x,y,21,a,col);
-          if (family === 'harvest') P.coin(ctx, 0, 0, 24);
-          else P.star(ctx, -1, -3, 17, 4, white, .24);
-          break;
+        }
         case 'lotus':
-          ctx.translate(-56,-53); GD.Art.MOTIFS.lotus(ctx,112,106,col);
+          ctx.save(); ctx.scale(1, .28); pool(0, 88, 60, '#000000', .28); ctx.restore();
+          for (let i = -3; i <= 3; i++) {
+            ctx.save(); ctx.rotate(i * .34);
+            ctx.fillStyle = ramp(0, -58, 0, 8, '#f7fff9', col.light, col.base, col.dark);
+            ctx.beginPath(); ctx.moveTo(0, 10); ctx.quadraticCurveTo(16, -22, 0, -58); ctx.quadraticCurveTo(-16, -22, 0, 10); ctx.fill();
+            ctx.globalCompositeOperation = 'lighter'; pool(-4, -28, 10, '#ffffff', .22);
+            ctx.restore();
+          }
+          P.orb(ctx, 0, 4, 12, col);
           break;
         case 'crack':
-          for (let i = 0; i < 5; i++) {
-            ctx.rotate(TAU / 5);
-            path('M0 0 L-7 -16 L3 -23 L-5 -48 L11 -24 L3 -14Z', '#110f20', col.light, 2);
+          ctx.save(); ctx.scale(1, .3); pool(0, 80, 62, '#000000', .4); ctx.restore();
+          for (let i = 0; i < 6; i++) {
+            const a = i * TAU / 6 - .2, s = 28 + (i % 3) * 8;
+            ctx.save(); ctx.rotate(a);
+            poly([[0, 0], [-8, -18], [4, -s], [12, -16]], ramp(0, 0, 0, -s, '#2a241c', '#6a6258', '#c8c0b0'));
+            ctx.strokeStyle = 'rgba(255,236,200,.35)'; ctx.lineWidth = 1.2; ctx.stroke();
+            ctx.restore();
           }
-          P.star(ctx, 0, 0, 26, 7, white, .31);
+          ctx.strokeStyle = '#1a140e'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(-40, 8); ctx.lineTo(-8, -6); ctx.lineTo(6, 18); ctx.lineTo(38, -10); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,220,160,.55)'; ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.globalCompositeOperation = 'lighter'; pool(0, 0, 22, col.glow, .35);
           break;
         case 'bolt': case 'star':
-          P.star(ctx, 0, 0, 49, 8, '#ffb415', .25);
-          P.star(ctx, 0, 0, 42, 4, white, .28);
-          P.ring(ctx, 0, 0, 24, '#fff49c', 2.5);
+          pool(0, 0, 54, family === 'star' ? '#ffe08a' : '#7ea0ff', .34);
+          pool(0, 0, 26, '#ffd56a', .5);
+          const core = ctx.createRadialGradient(-4, -5, 1, 0, 0, 14);
+          core.addColorStop(0, '#ffffff'); core.addColorStop(.45, '#fff4c4'); core.addColorStop(1, 'rgba(255,180,60,0)');
+          ctx.fillStyle = core; ctx.beginPath(); ctx.arc(0, 0, 14, 0, TAU); ctx.fill();
           break;
-        case 'mirror': case 'prism':
-          path('M0 -41 L39 0 L0 41 L-39 0Z', '#14236d99', '#eafcff', 3);
+        case 'mirror': case 'prism': {
+          ctx.save(); ctx.scale(1, .28); pool(0, 86, 58, '#000000', .34); ctx.restore();
+          poly([[0, -62], [48, 0], [0, 62], [-48, 0]], '#10183f');
           for (let i = 0; i < 4; i++) {
-            ctx.rotate(TAU / 4);
-            path('M0 -37 L31 -5 L6 -10Z', family === 'mirror' ? '#64f1ff' : GD.GEMS[i].light);
+            ctx.save(); ctx.rotate(i * TAU / 4);
+            const hueGlass = family === 'mirror' ? '#7af0ff' : GD.GEMS[i].light;
+            poly([[0, -56], [40, -4], [8, -8]], ramp(0, -56, 20, 0, '#ffffff', hueGlass, '#14205a'));
+            ctx.restore();
           }
-          P.star(ctx, 0, 0, 28, 4, white, .26);
+          ctx.globalCompositeOperation = 'lighter';
+          pool(-12, -16, 18, '#ffffff', .55);
+          ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-8, -40); ctx.lineTo(10, 8); ctx.stroke();
           break;
-        case 'void':
-          path('M-7 -33 A34 34 0 1 1 -8 -33', '#120721', '#e3a1ff', 4);
-          for (let i = 0; i < 3; i++) {
-            ctx.rotate(TAU / 3);
-            path('M-52 -20 Q-8 -70 27 -7 Q-6 -46 -52 -20', '#ffcaff');
+        }
+        case 'void': {
+          const well = ctx.createRadialGradient(-8, -10, 4, 0, 0, 62);
+          well.addColorStop(0, '#000000'); well.addColorStop(.45, '#14061f'); well.addColorStop(.78, '#4a1870'); well.addColorStop(1, 'rgba(20,4,36,0)');
+          ctx.fillStyle = well; ctx.beginPath(); ctx.arc(0, 0, 62, 0, TAU); ctx.fill();
+          ctx.strokeStyle = 'rgba(230,180,255,.55)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, 34, 0, TAU); ctx.stroke();
+          ctx.globalCompositeOperation = 'lighter';
+          pool(-16, -18, 14, '#f0c8ff', .28);
+          break;
+        }
+        case 'eye': {
+          ctx.save(); ctx.scale(1, .28); pool(0, 90, 58, '#000000', .34); ctx.restore();
+          const sclera = ctx.createRadialGradient(-10, -12, 4, 0, 0, 52);
+          sclera.addColorStop(0, '#ffffff'); sclera.addColorStop(.55, '#d7e4ff'); sclera.addColorStop(1, '#6d7ea8');
+          ctx.fillStyle = sclera; ctx.beginPath(); ctx.ellipse(0, 0, 58, 34, 0, 0, TAU); ctx.fill();
+          const iris = ctx.createRadialGradient(-4, -4, 2, 0, 0, 20);
+          iris.addColorStop(0, col.light); iris.addColorStop(.55, col.base); iris.addColorStop(1, col.dark);
+          ctx.fillStyle = iris; ctx.beginPath(); ctx.arc(0, 0, 20, 0, TAU); ctx.fill();
+          ctx.fillStyle = '#07050c'; ctx.beginPath(); ctx.ellipse(0, 0, 7, 16, 0, 0, TAU); ctx.fill();
+          ctx.globalCompositeOperation = 'lighter'; pool(-10, -10, 10, '#ffffff', .7);
+          break;
+        }
+        case 'book':
+          ctx.save(); ctx.scale(1, .28); pool(0, 92, 64, '#000000', .34); ctx.restore();
+          ctx.fillStyle = ramp(-60, 0, 60, 0, '#3a2410', '#7a4a1c', '#2a1808');
+          ctx.fillRect(-62, -8, 124, 52);
+          ctx.fillStyle = ramp(-50, -20, 0, 30, '#fff6dc', '#e6d3a4');
+          ctx.beginPath(); ctx.moveTo(0, -6); ctx.quadraticCurveTo(-28, -28, -56, -10); ctx.lineTo(-56, 36); ctx.quadraticCurveTo(-28, 22, 0, 40); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, -6); ctx.quadraticCurveTo(28, -28, 56, -10); ctx.lineTo(56, 36); ctx.quadraticCurveTo(28, 22, 0, 40); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(90,60,24,.35)'; ctx.lineWidth = 1.2;
+          for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-46, 4 + i * 6); ctx.lineTo(-10, 8 + i * 6); ctx.moveTo(10, 8 + i * 6); ctx.lineTo(46, 4 + i * 6); ctx.stroke(); }
+          ctx.globalCompositeOperation = 'lighter'; pool(-18, -8, 16, '#fff4c8', .28);
+          break;
+        case 'hourglass':
+          ctx.save(); ctx.scale(1, .28); pool(0, 96, 50, '#000000', .34); ctx.restore();
+          ctx.fillStyle = GD.Art.metal(ctx, -40, -70, 40, 70);
+          ctx.fillRect(-40, -68, 80, 10); ctx.fillRect(-40, 58, 80, 10);
+          ctx.fillStyle = 'rgba(190,220,255,.16)'; ctx.strokeStyle = 'rgba(230,242,255,.75)'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(-30, -56); ctx.lineTo(30, -56); ctx.lineTo(6, 0); ctx.lineTo(30, 56); ctx.lineTo(-30, 56); ctx.lineTo(-6, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = ramp(0, -40, 0, 40, col.light, col.base, col.dark);
+          ctx.beginPath(); ctx.moveTo(-18, -36); ctx.lineTo(18, -36); ctx.lineTo(0, -2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-24, 52); ctx.quadraticCurveTo(0, 18, 24, 52); ctx.fill();
+          ctx.fillRect(-1.4, -2, 2.8, 40);
+          ctx.globalCompositeOperation = 'lighter'; pool(-12, -28, 12, '#ffffff', .4);
+          break;
+        case 'energy':
+          ctx.save(); ctx.scale(1, .28); pool(0, 90, 62, '#000000', .3); ctx.restore();
+          for (let i = 0; i < 5; i++) P.gem(ctx, i, 30 * Math.sin(i * TAU / 5), -30 * Math.cos(i * TAU / 5), 34);
+          ctx.globalCompositeOperation = 'lighter'; pool(0, 0, 22, '#ffffff', .28);
+          break;
+        default: {
+          ctx.save(); ctx.scale(1, .28); pool(0, 88, 58, '#000000', .34); ctx.restore();
+          if (family === 'gold') {
+            const melt = ctx.createRadialGradient(-10, -12, 4, 0, 6, 52);
+            melt.addColorStop(0, '#fff6c8'); melt.addColorStop(.35, '#f0c14a'); melt.addColorStop(.75, '#a86a12'); melt.addColorStop(1, 'rgba(70,36,4,0)');
+            ctx.fillStyle = melt; ctx.beginPath(); ctx.ellipse(0, 6, 54, 40, 0, 0, TAU); ctx.fill();
+            pool(-14, -10, 16, '#ffffff', .45);
+          } else if (family === 'forge') {
+            ctx.fillStyle = ramp(-40, -20, 40, 30, '#d8dde6', '#6d7380', '#2a2e36');
+            ctx.beginPath(); ctx.moveTo(-46, 8); ctx.lineTo(-30, -18); ctx.lineTo(34, -18); ctx.lineTo(48, 8); ctx.lineTo(28, 28); ctx.lineTo(-28, 28); ctx.closePath(); ctx.fill();
+            pool(0, -4, 22, '#ffb15a', .55);
+            pool(-12, -12, 10, '#ffffff', .4);
+          } else {
+            const stone = ctx.createRadialGradient(-12, -14, 4, 0, 0, 50);
+            stone.addColorStop(0, '#6a6278'); stone.addColorStop(.6, '#2c2736'); stone.addColorStop(1, '#120f18');
+            ctx.fillStyle = stone; ctx.beginPath(); ctx.arc(0, 0, 48, 0, TAU); ctx.fill();
+            ctx.strokeStyle = col.light; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(20, 14); ctx.lineTo(-20, 14); ctx.closePath();
+            ctx.moveTo(0, 24); ctx.lineTo(20, -14); ctx.lineTo(-20, -14); ctx.closePath(); ctx.stroke();
+            pool(-14, -16, 14, '#ffffff', .28);
           }
-          break;
-        case 'eye': case 'book': case 'hourglass': case 'energy':
-          P.ring(ctx,0,0,44,col.light,2);
-          ctx.fillStyle = '#0c112bef'; ctx.fill();
-          P.rays(ctx,0,0,49,55,24,col.light,2);
-          if (family === 'eye') P.eye(ctx,0,0,35,col);
-          if (family === 'book') P.book(ctx,0,-1,32,col);
-          if (family === 'hourglass') P.hourglass(ctx,0,0,31,col);
-          if (family === 'energy') for (let i = 0; i < 5; i++) P.gem(ctx,i,24 * Math.sin(i * TAU/5),-24 * Math.cos(i * TAU/5),26);
-          break;
-        default: // Runic seals, forging and gilding
-          P.ring(ctx, 0, 0, 39, col.light, 3);
-          P.rays(ctx, 0, 0, 35, 48, 12, col.light, 2);
-          if (family === 'rune') path('M0 -34 L29 17 H-29Z M0 34 L29 -17 H-29Z', null, white, 3);
-          else P.star(ctx, 0, 0, 32, family === 'gold' ? 4 : 6, white, .28);
+        }
       }
+    });
+  }
+
+  function iceShaft() {
+    return spr('spell2:iceshaft', 72, 320, (ctx, W, H) => {
+      const g = ctx.createLinearGradient(0, 0, W, 0);
+      g.addColorStop(0, 'rgba(6,28,70,0)');
+      g.addColorStop(.16, 'rgba(14,70,140,.42)');
+      g.addColorStop(.38, 'rgba(90,190,240,.28)');
+      g.addColorStop(.5, 'rgba(236,252,255,.62)');
+      g.addColorStop(.62, 'rgba(90,190,240,.28)');
+      g.addColorStop(.84, 'rgba(14,70,140,.42)');
+      g.addColorStop(1, 'rgba(6,28,70,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const spec = ctx.createLinearGradient(0, 0, W, 0);
+      spec.addColorStop(.46, 'rgba(255,255,255,0)');
+      spec.addColorStop(.5, 'rgba(255,255,255,.85)');
+      spec.addColorStop(.54, 'rgba(255,255,255,0)');
+      ctx.fillStyle = spec; ctx.fillRect(0, 0, W, H);
     });
   }
 
@@ -8615,13 +8755,13 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
     arc.moveTo(x, y);
     for (let j = 1; j < n; j++) {
       const phase = j*j + 13*i;
-      const f = (j + .38*Math.sin(phase)) / n;
-      const off = (.29 * Math.sin(f * Math.PI) * (i % 2 ? 1 : -1) + .15 * Math.cos(phase*2.3)) / len;
+      const f = (j + .46*Math.sin(phase)) / n;
+      const off = (.46 * Math.sin(f * Math.PI) * (i % 2 ? 1 : -1) + .24 * Math.cos(phase*2.7)) / len;
       const a = x + dx*f - dy*off, b = y + dy*f + dx*off;
       arc.lineTo(a, b);
-      if (j % 11 === 3) {
+      if (j % 7 === 3) {
         const side = j % 2 ? 1 : -1;
-        arc.lineTo(a + .12*side, b - .2); arc.lineTo(a + .28*side, b - .16); arc.lineTo(a + .33*side, b - .42); arc.moveTo(a,b);
+        arc.lineTo(a + .18*side, b - .28); arc.lineTo(a + .34*side, b - .12); arc.lineTo(a + .46*side, b - .5); arc.moveTo(a,b);
       }
     }
     arc.lineTo(to[1], to[0]);
@@ -8653,22 +8793,31 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
     ctx.beginPath(); ctx.rect(-.56, -.56, view.cols + .12, view.rows + .12); ctx.clip();
     ctx.globalAlpha = alpha;
     if (e.centered) {
-      const size = still ? 2.2 : 2.1 + .55 * easeOut(Math.min(1,p*4));
+      const size = still ? 2.55 : 2.4 + .45 * easeOut(Math.min(1,p*4));
       blit(ctx, sprite, (view.cols-1)/2, (view.rows-1)/2, size, size);
       return;
     }
     // Reach the last impact inside the existing .32 tween (including fast play).
     const travel = still ? 1 : Math.min(1, p * 3.2);
-    if (id === 'frost_lance' && target && !still) {
+    if (id === 'frost_lance' && target) {
       const x = target[1], y = Math.min(view.rows - .5, view.rows * travel - .5);
-      ctx.fillStyle = '#0468c888'; ctx.fillRect(x - .46, -.5, .92, y + .5);
-      ctx.fillStyle = '#9af6ff'; ctx.fillRect(x - .05, -.5, .1, y + .5);
-      if (e.lance) blit(ctx, e.lance, x, y, 1.15, 2.35);
+      ctx.drawImage(iceShaft(), x - .42, -.5, .84, y + .5);
+      const plates = Math.max(1, Math.ceil((y + .5) * 2.2));
+      for (let k = 0; k < plates; k++) {
+        const py = -.2 + k * .46;
+        if (py > y) break;
+        ctx.save(); ctx.translate(x, py); ctx.rotate((k % 2 ? .18 : -.16));
+        blit(ctx, sprite, 0, 0, .52, .52);
+        ctx.restore();
+      }
+      if (e.lance) blit(ctx, e.lance, x, y, 1.12, 2.7);
     }
     if (!still && id === 'meteor_strike' && travel < 1) {
       const x = target[1] + (1-travel)*2, y = target[0] - (1-travel)*3;
-      ctx.fillStyle = '#ffad29'; ctx.beginPath(); ctx.moveTo(x-.36,y); ctx.lineTo(x+2,y-3); ctx.lineTo(x+.4,y); ctx.fill();
-      blit(ctx,sprite,x,y,2,2);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(255,170,50,.55)'; ctx.beginPath(); ctx.moveTo(x-.28,y); ctx.lineTo(x+1.8,y-2.6); ctx.lineTo(x+.28,y); ctx.fill();
+      blit(ctx, sprite, x, y, 1.7, 1.7);
+      ctx.restore();
     }
     const vertical = e.vertical;
     for (let i = 0; i < cells.length; i++) {
@@ -8684,39 +8833,43 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
         if (travel < delay) continue;
       }
       if (!still && e.arcs[i]) {
-        ctx.lineJoin = 'round';
-        ctx.strokeStyle = '#4d6dff88'; ctx.lineWidth = .28; ctx.stroke(e.arcs[i]);
-        ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = .12; ctx.stroke(e.arcs[i]);
-        ctx.strokeStyle = '#fffef4'; ctx.lineWidth = .055; ctx.stroke(e.arcs[i]);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineJoin = ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(70,120,255,.55)'; ctx.lineWidth = .28; ctx.stroke(e.arcs[i]);
+        ctx.strokeStyle = '#ffd56a'; ctx.lineWidth = .09; ctx.stroke(e.arcs[i]);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = .035; ctx.stroke(e.arcs[i]);
+        ctx.restore();
       }
       const age = p - delay/3.2;
       const grow = still ? 1 : easeOut(Math.min(1, age * 8));
-      const bolt = family === 'bolt';
-      const size = (bolt ? 1.05 : 1.6) * (proc ? .77 : cells.length > 28 ? .82 : 1) * (.52 + .48*grow);
+      const bolt = family === 'bolt' || family === 'star';
+      const size = (bolt ? .92 : family === 'ice' ? 1.22 : family === 'fire' ? 1.48 : 1.48) * (proc ? .77 : cells.length > 28 ? .82 : 1) * (.52 + .48*grow);
       ctx.save(); ctx.translate(c, r);
       if (!still) {
         if (family === 'fire') {
-          ctx.translate(0,-.16*age);
-          ctx.transform(phase % 2 ? 1 : -1, 0, .16 * Math.sin(phase + 13*age), 1 + .12 * Math.sin(phase + 18*age), 0, 0);
+          ctx.translate(0,-.14*age);
+          ctx.transform(phase % 2 ? 1 : -1, 0, .12 * Math.sin(phase + 13*age), 1 + .1 * Math.sin(phase + 18*age), 0, 0);
         } else if (family === 'wave') {
           if (vertical) ctx.rotate(Math.PI/2);
-          ctx.translate(0,.11*Math.sin(11*age));
+          ctx.translate(0,.08*Math.sin(11*age));
         } else if (family === 'ice') {
-          ctx.translate(0,(grow-1)*.18);
-          ctx.scale(phase % 2 ? 1 : -1, 1);
-          ctx.rotate(.22 * Math.sin(phase * .5));
+          ctx.translate(0,(grow-1)*.12);
         } else if (id === 'starfall') ctx.translate(0,(grow-1)*1.3);
-        else if (family === 'void') ctx.rotate(-age*4);
-        else if (family === 'rune' || family === 'forge' || family === 'gold' || family === 'prism') ctx.rotate(age*1.9);
-        else if (family === 'vine') ctx.rotate((1-grow)*.7);
+        else if (family === 'void') ctx.rotate(-age*2.2);
+        else if (family === 'vine') ctx.rotate((1-grow)*.45);
       }
-      const scale = family === 'void' && !still ? 1-.63*age : 1;
+      const scale = family === 'void' && !still ? 1-.55*age : 1;
       blit(ctx, sprite, 0, 0, size*scale, size*scale);
-      if (!still && cells.length <= 25 && (family === 'ice' || family === 'fire')) {
-        const ice = family === 'ice';
+      if (family === 'fire' || family === 'bolt' || family === 'star') {
+        ctx.globalCompositeOperation = 'lighter';
+        blit(ctx, glowSpr('hit'+family, 64, [[0,'#ffffff'],[.35, family === 'fire' ? '#ffb15a' : '#ffe08a'],[1,'rgba(255,255,255,0)']]), 0, 0, size*.42, size*.42);
+      }
+      if (!still && cells.length <= 25 && family === 'fire') {
+        ctx.globalCompositeOperation = 'lighter';
         for (let j = 0; j < 3; j++) {
           const t = (age + ((phase+j*3) % 11)/11) % 1;
-          GD.Art.P.star(ctx, .42*Math.sin(phase + j*4 + t), (ice ? 1 : -1)*(t-.3), .067*(1-t)+.017, 4, ice ? '#e7ffff' : '#ffed6b', .25);
+          blit(ctx, glowSpr('emberdot', 32, [[0,'#fff4c0'],[.4,'#ff9a2a'],[1,'rgba(255,80,0,0)']]), .28*Math.sin(phase + j*4 + t), -(t-.15), .16*(1-t)+.05, .16*(1-t)+.05);
         }
       }
       ctx.restore();
