@@ -3165,6 +3165,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
   content:""; position:absolute; inset:0; pointer-events:none;
   background: linear-gradient(#0209157a, #03091422 35%, #01071440), var(--scene) var(--scene-box) no-repeat, var(--tint);
 }
+#stage:not(.at-title) #bg { background:linear-gradient(155deg,transparent 55%,color-mix(in srgb,var(--accent) 12%,transparent)); }
 #stage.at-title { background:#02060c; }
 #stage.at-title::before { background:var(--scene) var(--scene-box) no-repeat; }
 #stage.portrait.at-title::before { mask-image:linear-gradient(transparent 12%, black 19% 56%, transparent 73%); }
@@ -3192,6 +3193,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
 .menu .title-kicker { color:#d2e9fa; letter-spacing:.35em; opacity:1; font-size:17px; margin:10px auto 0; text-shadow:0 2px 4px #000; }
 .menu .title-rule { display:none; }
 .menu .menu-list { margin:0; width:100%; grid-template-columns:1fr 1.12fr; gap:12px; }
+#stage:not(.portrait) .menu .menu-list { margin-top:20px; }
 .menu .menu-list > .continue-slot:has(.continue-ph) { height:68px; }
 .menu .menu-btn {
   display:flex; justify-content:flex-start; align-items:center; padding:13px 15px; min-height:65px;
@@ -3275,7 +3277,9 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
 .map-info .legend { border-color:#a8916b8c; }
 .map-where, .mp-floor, .mp-entrance { text-shadow:0 1px 4px #000,0 1px 4px #000; }
 .map-nodes .mnode.far { filter:brightness(.78) saturate(.78); }
+.mp-edge.far { --c:rgba(167,209,238,.65); }
 .map-nodes .mnode.current, .map-nodes .mnode.avail { box-shadow:0 0 0 2px #fff5c5,0 0 14px #ffb441,0 0 30px #ed8b3566; }
+html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inline:10px; background:#081626; }
 
 /* Card frame, collection backs and hand. Do not give a ready card a selection ring. */
 .card, .rs .hcard { --trim:#939eaf; }
@@ -3293,6 +3297,17 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
 .card-art::after { content:""; pointer-events:none; position:absolute; inset:0; box-shadow:inset 0 0 0 1px #eac88856,inset 0 0 14px #000b; }
 .card-desc, .rs .faces .hcard-desc { color:#f4f1ea; }
 .card-type .rar, .rs .faces .hcard-tgt, .rs .hcard-key { color:#b7c8d9; }
+.modal.deck-modal { background:linear-gradient(#030d19f5,#08192bd6 40%,#030c17e3),var(--chamber) center/cover; }
+.btn.tab.on, .btn.filt.on { background:linear-gradient(#354960,#162636); color:#ffdfa2; border-color:#f5ca81; box-shadow:inset 0 -2px #f0bd72; }
+#stage:not(.portrait) .deck-body:has(.deck-sec + .deck-sec) {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:8px;
+}
+#stage:not(.portrait) .deck-sec { border:1px solid #bc9a655c; background:#04101c99; padding:0 16px 20px; }
+#stage:not(.portrait) .deck-sec h3 { text-align:center; margin-bottom:18px; letter-spacing:.14em; }
+#stage:not(.portrait) .deck-sec + .deck-sec[data-deck-sec="passive"] { grid-area:1/2; }
+#stage:not(.portrait) .deck-sec .card-grid:not(:has(.card:nth-child(3))) .card { width:256px; min-height:348px; }
+#stage:not(.portrait) .deck-sec .card-grid:not(:has(.card:nth-child(3))) .card-art { height:132px; }
+#stage:not(.portrait) .deck-sec .card-desc { font-size:calc(17px * var(--ts)); }
 .card.unknown, .relic.unknown, .consumable.unknown { opacity:.9; }
 .unknown .q { color:#809ab2; text-shadow:0 2px 5px #000; }
 .card.unknown { background:repeating-linear-gradient(45deg,#345c7a12 0 1px, transparent 1px 9px),var(--steel); }
@@ -3317,7 +3332,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
 .rs .rs-energy .e-row { background:linear-gradient(155deg,#13263bfa,#050e1bf5); border-color:#6988a663; box-shadow:inset 0 1px #f2e7bb0d,0 2px 6px #0006; }
 .rs .rs-energy .e-num { color:#fff7e6; }
 .rs .board-canvas { border-radius:2%; box-shadow:0 12px 38px #000b,0 0 20px #67baff19; }
-.rs .pile-bar { border-color:#b49869; background:var(--steel); }
+.rs .rs-btns.pile-bar { border-color:#b49869; background:var(--steel); }
 .rs .pile-bar .btn.pile-half { background:transparent; }
 .rs .pile-bar .btn.pile-half:hover { background:#2a405d73; }
 .rs .rs-tip { background:#0b1c2d; }
@@ -8419,6 +8434,22 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
   });
   const blit = (ctx, img, x, y, w, h) => ctx.drawImage(img, x - w / 2, y - h / 2, w, h);
 
+  // Six fixed colours. Share both the sprites and their gradient definitions
+  // across gems so the hot draw path doesn't allocate stops or parse colours.
+  const lights = new Map();
+  function gemLight(col) {
+    if (!lights.has(col)) {
+      const tint = alpha => GD.GemArt.rgba(col, alpha);
+      const clear = tint(0);
+      lights.set(col, {
+        bounce: glowSpr('bounce'+col, 64, [[0,col],[.55,tint(.53)],[1,clear]]),
+        echo: glowSpr('echo'+col, 128, [[0,col],[.56,clear],[.7,tint(.29)],[.73,col],[.76,tint(.25)],[1,clear]]),
+        flare: glowSpr('flare'+col, 96, [[0,'#ffffff'],[.3,col],[1,clear]])
+      });
+    }
+    return lights.get(col);
+  }
+
   // Cascade callout tiers by wave index (wave 1 = first cascade). Colours heat up; the multiplier keeps rising to ×7.
   const CASCADE_TIERS = GD.CASCADE_TIERS = [
     { word: '', col: '#ffffff' }, { word: 'Cascade', col: '#bfe6ff' }, { word: 'Cascade', col: '#9dffb0' }, { word: 'Brilliant', col: '#ffe08a' },
@@ -8939,7 +8970,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       const SH = this.H || S;
       ctx.clearRect(0, 0, S, SH);
-      if (this.shakeT > 0) { const m = this.shakeMag * Math.min(1, this.shakeT * 3); ctx.translate((Math.random() - 0.5) * m * 2, (Math.random() - 0.5) * m * 2); }
+      if (this.shakeT > 0 && !GD.reduceLight()) { const m = this.shakeMag * Math.min(1, this.shakeT * 3); ctx.translate((Math.random() - 0.5) * m * 2, (Math.random() - 0.5) * m * 2); }
       if (!this.bg) this.bg = GD.Sprites.boardBg(Math.round(S * this.dpr), Math.round(SH * this.dpr), this.rows, this.cols, Math.round(this.pad * this.dpr), this.palette);
       ctx.drawImage(this.bg, 0, 0, S, SH);
       const cs = this.cs, t = this.time;
@@ -9004,7 +9035,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       const cs = this.cs, t = this.time;
       const nud = this.hintCells ? this.hintNudge(v) : null;
       const x = this.pad + (v.x + 0.5 + (nud ? nud[0] : 0)) * cs, y = this.pad + (v.y + 0.5 + (nud ? nud[1] : 0)) * cs;
-      const full = this.settings.anim === 'full';
+      const full = this.settings.anim === 'full' && !GD.reduceLight();
       let s = cs * 0.91 * v.scale;
       if (full && !v.dying) s *= 1 + Math.sin(t * 1.6 + v.phase) * 0.012;
       const isSel = this.selected && Math.round(v.x) === this.selected[1] && Math.round(v.y) === this.selected[0];
@@ -9033,8 +9064,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
       // Baked ambient occlusion is part of the sprite; bounce light follows the
       // gem through falls and scales up under selection without repainting it.
       const sprite = GD.GemArt.get(k, Math.round(cs * 0.91 * this.dpr), this.settings.symbols);
-      const col = this.gemCol(k).glow;
-      const bounce = glowSpr('bounce'+k,64,[[0,col],[.55,GD.GemArt.rgba(col,.53)],[1,GD.GemArt.rgba(col,0)]]);
+      const { bounce } = gemLight(this.gemCol(k).glow);
       ctx.globalAlpha = v.alpha * (isSel ? .78 : .24);
       blit(ctx,bounce,x,y+sy*.11,sx*1.38,sy*1.17);
       ctx.globalAlpha = v.alpha;
@@ -9051,7 +9081,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = v.flash * 0.8 * v.alpha;
         blit(ctx, glowSpr('white', 64, [[0, '#ffffff'], [1, 'rgba(255,255,255,0)']]), x, y, s * 1.2, s * 1.2); ctx.restore();
       }
-      if (full && !v.dying && !GD.reduceLight() && ((t * 0.37 + v.phase * 3.1) % 7) < 0.25) { // occasional glint
+      if (full && !v.dying && ((t * 0.37 + v.phase * 3.1) % 7) < 0.25) { // occasional glint
         const gp = ((t * 0.37 + v.phase * 3.1) % 7) / 0.25;
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.sin(gp * Math.PI) * 0.9; ctx.fillStyle = '#fff';
         const gx = x - s * 0.2, gy = y - s * 0.22, gr = s * 0.16;
@@ -9423,9 +9453,7 @@ body.text-xl .rewardscreen .reward-opts, body.text-xl .phone .rewardscreen .rewa
           // A fast specular streak gives way to a softer expanding ring.
           // Use the existing effects clock, never a new tween or wait.
           const diameter = cs * (e.big ? 3.8 : 2.65) * (.43 + .57*easeOut(p));
-          const transparent = GD.GemArt.rgba(e.color,0);
-          const echo = glowSpr('echo'+e.color,128,[[0,e.color],[.56,transparent],[.7,GD.GemArt.rgba(e.color,.29)],[.73,e.color],[.76,GD.GemArt.rgba(e.color,.25)],[1,transparent]]);
-          const flare = glowSpr('flare'+e.color,96,[[0,'#ffffff'],[.3,e.color],[1,transparent]]);
+          const { echo, flare } = gemLight(e.color);
           ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = .68 * (1-p)**2;
           blit(ctx,echo,e.x,e.y,diameter,diameter);
