@@ -677,6 +677,9 @@ body.reduced-anim .rs-stage .boss-taunt { transition: none; }
 .rs .rs-energy .e-fill { height: 100%; transition: width .25s; }
 .rs.wide .rs-energy .e-row { border-radius: calc(10 * var(--px)); align-content: center; row-gap: calc(5 * var(--px)); padding: calc(5 * var(--px)) calc(8 * var(--px)); }
 .rs.wide .rs-energy .e-bar { display: block; }
+.rs-l.wide .rs-energy .e-row { flex-flow: column nowrap; row-gap: calc(3 * var(--px)); }
+.rs-l.wide .rs-energy .e-num { line-height: 1.1; }
+.rs-l.wide .rs-energy .e-bar { flex: none; width: 100%; }
 /* hand: 5:7 cards. Narrow (phone) = art, cost, name; long-press flips. Wide (≥118 px) = full text on the face */
 .rs .rs-hand { display: grid; gap: calc(6 * var(--px)); justify-content: center; align-content: start; perspective: 900px; }
 .rs .hcard { position: relative; display: flex; flex-direction: column; gap: 0; height: auto; aspect-ratio: 5 / 7; padding: 0; border-radius: calc(9 * var(--px)); border: calc(2 * var(--px)) solid #5a5468; background: linear-gradient(180deg, #24202f, #14111c); overflow: hidden; cursor: pointer;
@@ -2775,8 +2778,9 @@ canvas.gp-focus, .board-wrap.gp-focus, [data-gp="board"].gp-focus {
 }
 .phone .rewardscreen { overflow: hidden; display: flex; flex-direction: column; }
 
-/* Settings is a full page with a Statistics-style top bar. */
+/* Settings uses a full page from the title and a panel over Pause. */
 .page .settings { display: flex; flex-direction: column; gap: 8px; max-width: 720px; margin: 0 auto; padding: 8px 0 28px; width: 100%; }
+.settings select { color-scheme: dark; }
 .set-note { display: block; margin-top: 4px; font-size: calc(14px * var(--ts)); color: #9a92a8; font-weight: 400; font-style: italic; letter-spacing: 0; line-height: 1.3; }
 .phone .set-note { font-size: calc(14px * var(--tsx, 1)); }
 label.set[data-text-size-row] { align-items: flex-start; }
@@ -3075,6 +3079,7 @@ html.ios .phone #modals .modal.map-peek .peek-bar {
   margin-left: -14px; margin-right: -14px;
   padding-left: 14px;
 }
+html.ios .phone .modal.settings-modal .topbar { padding-right: 0; }
 html.ios .phone .modal.map-peek .peek-bar,
 html.ios .phone #modals .modal.map-peek .peek-bar {
   margin-left: -12px; margin-right: -12px;
@@ -3311,7 +3316,8 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
 .card.unknown, .relic.unknown, .consumable.unknown { opacity:.9; }
 .unknown .q { color:#809ab2; text-shadow:0 2px 5px #000; }
 .card.unknown { background:repeating-linear-gradient(45deg,#345c7a12 0 1px, transparent 1px 9px),var(--steel); }
-.card.unknown .q { margin-bottom:14px; border:1px solid #8ba2b766; width:1.48em; line-height:1.45; border-radius:50%; box-shadow:0 0 0 4px #0e1b2a,0 0 0 5px #987c504d; }
+.card.unknown .q { display:grid; place-items:center; flex:none; margin-bottom:14px; border:1px solid #8ba2b766; width:1.48em; height:1.48em; line-height:1; border-radius:50%; box-shadow:0 0 0 4px #0e1b2a,0 0 0 5px #987c504d; }
+.card.unknown .q span { text-box: trim-both cap alphabetic; }
 .rs .hcard.dim { opacity:.86; }
 .rs .hcard.dim .hcard-art { filter:saturate(.68) brightness(.8); }
 .rs .hcard.ready .hcard-art { filter:brightness(1.1); }
@@ -6940,7 +6946,8 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
 (function () {
   const GD = (globalThis.GD = globalThis.GD || {});
 
-  const DEFAULT_SETTINGS = { music: 0.45, sfx: 0.7, muted: false, anim: 'full', shake: true, gemSymbols: true, highContrast: false, fastMode: false, hints: true, textSize: 'normal', legendPortrait: false, legendLandscape: true, newRunNudgeSeen: false };
+  // Old profiles saved gemSymbols: true automatically. Only draw glyphs on explicit opt-in.
+  const DEFAULT_SETTINGS = { music: 0.45, sfx: 0.7, muted: false, anim: 'full', shake: true, gemSymbolsOptIn: false, highContrast: false, fastMode: false, hints: true, textSize: 'normal', legendPortrait: false, legendLandscape: true, newRunNudgeSeen: false };
   const DEFAULT_STATS = { runs: 0, wins: 0, roomsCompleted: 0, highestDepth: 0, highestScore: 0, bestRoomScore: 0, bossesDefeated: 0,
     totalGold: 0, specialsCreated: 0, cascades: 0, biggestCascade: 0, cardsPlayed: 0, gemsDestroyed: 0, combos: 0, elitesCleared: 0,
     challengesCleared: 0, eventsSeen: 0, shopsVisited: 0, totalShards: 0, deaths: 0 };
@@ -8476,7 +8483,7 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
       this.targeting = null; // {hue, cells:[[r,c]], valid:fn}
       this.shakeT = 0; this.shakeMag = 0;
       this.time = 0; this.busy = false;
-      this.settings = { anim: 'full', shake: true, symbols: true, highContrast: false, fast: false };
+      this.settings = { anim: 'full', shake: true, symbols: false, highContrast: false, fast: false };
       this.palette = { accent: '#d7a640' };
       this.size = 600; this.dpr = 1; this.pad = 0; this.cs = 40; this.H = 600;
       this._bindInput();
@@ -11700,7 +11707,7 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
       for (const c of GD.CARDS.ALL) {
         if (filter !== 'all' && c.type !== filter && !(filter === 'upgraded')) continue;
         const locked = !p.isUnlocked('card', c.id);
-        if (!p.codex.cards[c.id] && !locked) { grid.appendChild(h('div.card.unknown', null, h('div.q', null, '?'), h('div.card-name', null, 'Undiscovered'), h('div.card-type', null, (c.type === 'active' ? 'Active' : 'Passive'), ' · ', C.rarEl(c.rarity)))); continue; }
+        if (!p.codex.cards[c.id] && !locked) { grid.appendChild(h('div.card.unknown', null, h('div.q', null, h('span', null, '?')), h('div.card-name', null, 'Undiscovered'), h('div.card-type', null, (c.type === 'active' ? 'Active' : 'Passive'), ' · ', C.rarEl(c.rarity)))); continue; }
         grid.appendChild(C.cardEl({ id: c.id, level: filter === 'upgraded' ? 1 : 0 }, { locked: locked ? p.unlockText('card', c.id) : null, showUpgrade: true }));
       }
     };
@@ -11806,14 +11813,12 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
   };
 
   // ---------------- settings ----------------
-  S.settings = (root, app) => {
-    if (!app || (root && typeof root.appendChild !== 'function')) { app = root; root = null; }
-    if (!root) { app.show('settings'); return; }
+  function settingsBody(app) {
     const s = app.settings();
     const set = (k, v) => { s[k] = v; app.applySettings(); GD.Save.saveProfile(app.profile); };
     const slider = (k, label) => h('label.set', null, h('span.set-label', null, label), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s[k], oninput: (e) => set(k, +e.target.value), onchange: () => GD.Audio.sfx('ui') }));
     const toggle = (k, label, tip) => h('label.set', { tip }, h('span.set-label', null, label), h('input', { type: 'checkbox', checked: s[k] ? true : null, onchange: (e) => set(k, e.target.checked) }));
-    const body = h('div.settings', null,
+    return h('div.settings', null,
       slider('music', 'Music volume'), slider('sfx', 'Sound effects volume'), toggle('muted', 'Mute all audio'),
       h('label.set', null, h('span.set-label', null, 'Animation intensity'), h('select', { onchange: (e) => set('anim', e.target.value) },
         h('option', { value: 'full', selected: s.anim === 'full' ? true : null }, 'Full'), h('option', { value: 'reduced', selected: s.anim === 'reduced' ? true : null }, 'Reduced'))),
@@ -11821,7 +11826,7 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
         ...[['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra Large']].map(([v, l]) => h('option', { value: v, selected: (s.textSize || 'normal') === v ? true : null }, l)))),
       toggle('fastMode', 'Fast animations', 'Speeds up board animations'),
       (app.canFullscreen && app.canFullscreen() && !(app.fsParam && app.fsParam()) && !(app.isFullscreen && app.isFullscreen()) ? h('label.set', { tip: 'Fill the screen (useful in browsers without their own fullscreen control)', 'data-fullscreen-toggle': '1' }, h('span.set-label', null, 'Fullscreen'), h('input', { type: 'checkbox', checked: ((app.isFullscreen && app.isFullscreen()) || app._immersive) ? true : null, onchange: () => app.toggleFullscreen && app.toggleFullscreen() })) : null),
-      toggle('shake', 'Screen shake'), toggle('gemSymbols', 'Gem symbols (colour-blind aid)', 'Draws a distinct symbol inside each gem type'),
+      toggle('shake', 'Screen shake'), toggle('gemSymbolsOptIn', 'Gem symbols (colour-blind aid)', 'Draws a distinct symbol inside each gem type'),
       toggle('highContrast', 'High-contrast interface'), toggle('hints', 'Show move hints when idle'),
       h('div.row.center', null,
         button('Replay tutorial', () => {
@@ -11832,8 +11837,16 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
         button('Reset all progress', () => GD.UI.confirm('Reset everything?', 'This permanently deletes your profile, unlocks, statistics and any run in progress. The tutorial will play again on your next new run.', 'Delete everything', () => {
         GD.Save.resetAll(); app.profile = new GD.Profile(null); app.run = null; app.applySettings(); app.show('menu'); GD.UI.toast('All progress reset');
       }, true), 'danger')));
-    const back = () => { if (app.run && !app.run.ended) app.route(); else app.show('menu'); };
-    root.appendChild(h('div.page', null, topBar(app, 'Settings', back), body));
+  }
+  S.settings = (root, app) => {
+    if (!root || !app) return (app || root).show('settings');
+    const back = () => app.show('menu');
+    root.appendChild(h('div.page', null, topBar(app, 'Settings', back), settingsBody(app)));
+    app.keyHandler = (e) => {
+      if (e.key !== 'Escape' || GD.UI.hasModal()) return false;
+      back(); return true;
+    };
+    app.cleanup = () => { app.keyHandler = null; };
   };
 
   // ---------------- pause ----------------
@@ -11843,11 +11856,23 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
     const body = h('div.pause', null,
       button('Resume', () => m.close(), 'primary'),
       button('How to Play', () => { m.close(); GD.HowTo.openModal(app); }, null, { 'data-howto': '1' }),
-      button('Settings', () => { m.close(); app.show('settings'); }),
+      button('Settings', () => {
+        // Leave the paused screen mounted: routing to a run phase also saves and re-enters it.
+        m.wrap.inert = true;
+        const panel = GD.UI.modal(h('div', null, topBar(app, 'Settings', () => panel.close()), settingsBody(app)),
+          { cls: 'settings-modal', noX: true, onClose: () => { m.wrap.inert = false; } });
+      }),
       button('Save & quit to menu', () => { m.close(); app.save(); app.show('menu'); }),
       run ? button('Abandon run', () => { m.close(); GD.UI.confirm('Abandon run?', 'Your run will end as a defeat. Soul shards earned this run are kept.', 'Abandon', () => app.abandonRun(), true); }, 'danger') : null,
       run ? h('p.muted.center.small', null, 'Seed: ' + run.seed) : null);
-    m = GD.UI.modal(body, { title: 'Paused' });
+    const screen = document.getElementById('screen'), prevKeys = app.keyHandler;
+    const pausedKeys = () => false; // Let Escape close the top modal without handling room shortcuts.
+    screen.inert = true;
+    app.keyHandler = pausedKeys;
+    m = GD.UI.modal(body, { title: 'Paused', onClose: () => {
+      screen.inert = false;
+      if (app.keyHandler === pausedKeys) app.keyHandler = prevKeys;
+    } });
     return m;
   };
 })();
@@ -14278,7 +14303,7 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
     view.sfx = () => {};
     view.palette = { accent: '#d7a640' };
     const s = ctx.app.settings();
-    view.setSettings({ anim: s.anim, shake: false, symbols: s.gemSymbols, fast: false });
+    view.setSettings({ anim: s.anim, shake: false, symbols: s.gemSymbolsOptIn, fast: false });
     const W = Cn * cell + 2 * Math.min((Cn * cell) * 0.07, 22);
     view.resize(Math.round(W), Math.min(2.5, Math.max(1, ctx.app.pixelRatio || 1)));
     let bd = boardFrom(rows, o.seed);
@@ -15262,7 +15287,7 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
     document.body.classList.toggle('reduced-anim', s.anim === 'reduced');
     App.bg.reduced = s.anim === 'reduced';
     App.applyTextSize();
-    if (App.boardView) App.boardView.setSettings({ anim: s.anim, shake: s.shake, symbols: s.gemSymbols, fast: s.fastMode, textScale: App.canvasTextScale() });
+    if (App.boardView) App.boardView.setSettings({ anim: s.anim, shake: s.shake, symbols: s.gemSymbolsOptIn, fast: s.fastMode, textScale: App.canvasTextScale() });
   };
   /** UI text scale: the Settings choice (Normal 1 / Large 1.2 / Extra Large 1.4) × a small boost on portrait phones.
    *  --ts scales body text, --tsm scales mid-size text by half as much, --tsx is the raw setting for phone (already real-px) screens. */
