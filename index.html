@@ -8754,108 +8754,85 @@ html.ios .phone #modals .modal.map-peek .peek-bar { margin-inline:0; padding-inl
     const gem = gemAt(view, r, c);
     const k = gem ? (gem.special === 'prism' ? -1 : gem.color) : 1;
     const shape = (GD.GEMS[k] || { shape: 'prism' }).shape;
-    const s = .5 * grow;
-    const gemCut = GD.GemArt.outline(shape).map(([x, y]) => [x * s, y * s]);
-    const outer = gemCut.map(([x, y]) => [x * 1.16, y * 1.16]);
-    const table = gemCut;
+    const s = .46 * grow;
+    const outer = GD.GemArt.outline(shape).map(([x, y]) => [x * s, y * s]);
+    const table = outer.map(([x, y]) => [x * .52, y * .5]);
     const sample = sampleCell(ctx, view);
-    const gemSprite = GD.GemArt.get(k < 0 ? 0 : k, Math.round(view.cs * .91 * view.dpr), false);
-    const ramp = (x0, y0, x1, y1, a, b, c) => {
-      const g = ctx.createLinearGradient(x0, y0, x1, y1);
-      g.addColorStop(0, a); g.addColorStop(.5, b); g.addColorStop(1, c);
-      return g;
-    };
     ctx.save();
     icePath(ctx, outer); ctx.clip();
-    ctx.drawImage(gemSprite, -.52, -.5, .98, .98);
-    ctx.globalAlpha = .7;
-    ctx.drawImage(gemSprite, -.4, -.42, .94, .94);
-    ctx.globalAlpha = .45;
-    ctx.drawImage(sample, -.58, -.56, 1.16, 1.12);
+    // Shift the already-drawn gem inside each facet so the colour stays, and the ice reads as refraction.
+    ctx.globalAlpha = .55;
+    ctx.drawImage(sample, -.5 + .045, -.5 - .03, 1, 1);
     ctx.globalAlpha = 1;
     const facet = (pts, fill) => { icePath(ctx, pts); ctx.fillStyle = fill; ctx.fill(); };
-    facet(outer, 'rgba(8,36,84,.28)');
     for (let i = 0; i < outer.length; i++) {
       const next = (i + 1) % outer.length, a = outer[i], b = outer[next], u = table[i], v = table[next];
       const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       const light = -(.55 * mid[0] + .83 * mid[1]) / (Math.hypot(mid[0], mid[1]) || 1);
-      facet([a, mid, u], ramp(a[0], a[1], u[0], u[1],
-        light > .25 ? 'rgba(245,253,255,.82)' : 'rgba(10,42,100,.78)',
-        light > .05 ? 'rgba(90,180,230,.7)' : 'rgba(6,28,74,.82)',
-        'rgba(4,18,52,.7)'));
-      facet([mid, b, v], ramp(b[0], b[1], v[0], v[1],
-        light > .1 ? 'rgba(190,236,255,.74)' : 'rgba(8,34,88,.8)',
-        light > -.1 ? 'rgba(50,140,210,.66)' : 'rgba(4,18,52,.84)',
-        'rgba(12,48,104,.68)'));
-      facet([mid, v, u], ramp(mid[0], mid[1], u[0], u[1],
-        light > .3 ? 'rgba(255,255,255,.7)' : 'rgba(16,64,140,.62)',
-        'rgba(40,120,190,.55)',
-        light < 0 ? 'rgba(180,230,255,.5)' : 'rgba(10,44,108,.6)'));
-      ctx.strokeStyle = 'rgba(230,248,255,.55)'; ctx.lineWidth = .01;
+      facet([a, mid, u], light > .2 ? 'rgba(236,250,255,.42)' : 'rgba(18,70,140,.28)');
+      facet([mid, b, v], light > 0 ? 'rgba(150,220,245,.32)' : 'rgba(8,36,88,.34)');
+      facet([mid, v, u], light > .35 ? 'rgba(255,255,255,.28)' : 'rgba(30,100,180,.22)');
+      ctx.strokeStyle = light > .15 ? 'rgba(255,255,255,.88)' : 'rgba(8,28,64,.72)';
+      ctx.lineWidth = .016;
       icePath(ctx, [a, mid, u]); ctx.stroke();
       icePath(ctx, [mid, b, v]); ctx.stroke();
     }
-    facet(table, ramp(-.2, -.28, .16, .3, 'rgba(236,252,255,.12)', 'rgba(140,210,240,.08)', 'rgba(20,70,140,.1)'));
     ctx.globalCompositeOperation = 'lighter';
-    const spec = ctx.createRadialGradient(-.15, -.2, 0, -.12, -.16, .24);
-    spec.addColorStop(0, 'rgba(255,255,255,.88)'); spec.addColorStop(.45, 'rgba(210,244,255,.28)'); spec.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = spec; ctx.beginPath(); ctx.ellipse(-.13, -.17, .16, .09, -.6, 0, TAU); ctx.fill();
-    const caustic = ctx.createRadialGradient(.07, .2, 0, .05, .18, .22);
-    caustic.addColorStop(0, 'rgba(160,230,255,.5)'); caustic.addColorStop(1, 'rgba(40,120,200,0)');
-    ctx.fillStyle = caustic; ctx.beginPath(); ctx.arc(.05, .18, .22, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.beginPath();
+    ctx.moveTo(-.16, -.2); ctx.lineTo(-.05, -.24); ctx.lineTo(-.08, -.1); ctx.closePath(); ctx.fill();
     ctx.restore();
     ctx.save();
     icePath(ctx, outer);
-    ctx.strokeStyle = 'rgba(236,252,255,.75)'; ctx.lineWidth = .012; ctx.stroke();
-    ctx.strokeStyle = 'rgba(2,8,24,.95)'; ctx.lineWidth = .055; ctx.stroke();
+    ctx.strokeStyle = 'rgba(6,22,52,.7)'; ctx.lineWidth = .018; ctx.stroke();
+    ctx.strokeStyle = 'rgba(230,248,255,.45)'; ctx.lineWidth = .008; ctx.stroke();
     ctx.restore();
   }
   function drawFireVolume(ctx, age, phase, grow) {
-    const flicker = .88 + .12 * Math.sin(phase + age * 17);
-    const lean = Math.sin(phase * .4 + age * 6) * .06;
+    const kind = phase % 5;
+    const flicker = .9 + .1 * Math.sin(phase + age * 16);
+    const lean = ((phase % 7) - 3) * .035;
+    const tall = (.95 + (phase % 4) * .14) * flicker * Math.max(.85, grow);
     ctx.save();
-    const heatGem = ctx.createRadialGradient(-.04, -.02, .02, 0, .04, .4);
-    heatGem.addColorStop(0, 'rgba(255,220,120,.28)'); heatGem.addColorStop(.45, 'rgba(255,110,18,.24)');
-    heatGem.addColorStop(.8, 'rgba(150,22,0,.16)'); heatGem.addColorStop(1, 'rgba(40,4,0,0)');
-    ctx.fillStyle = heatGem; ctx.beginPath(); ctx.ellipse(0, .04, .38 * grow, .4 * grow, 0, 0, TAU); ctx.fill();
-    const body = (scale, fill) => {
+    const tongue = (x, base, h, w, tip, fill) => {
+      const g = ctx.createLinearGradient(x, base, x + tip, base - h);
+      g.addColorStop(0, fill[0]); g.addColorStop(.45, fill[1]); g.addColorStop(1, fill[2]);
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.moveTo(-.28 * scale, .22);
-      ctx.bezierCurveTo(-.4 * scale, -.02, -.3 * scale + lean, -.34, -.12 * scale + lean, -.62 * flicker);
-      ctx.quadraticCurveTo(lean, -.92 * flicker * scale, .14 * scale + lean, -.58 * flicker);
-      ctx.bezierCurveTo(.32 * scale + lean, -.28, .38 * scale, .02, .26 * scale, .22);
-      ctx.closePath();
-      ctx.fillStyle = fill; ctx.fill();
+      ctx.moveTo(x - w, base);
+      ctx.quadraticCurveTo(x - w * 1.15, base - h * .45, x + tip, base - h);
+      ctx.quadraticCurveTo(x + w * 1.05, base - h * .4, x + w, base);
+      ctx.closePath(); ctx.fill();
     };
-    const outerHeat = ctx.createLinearGradient(0, .24, lean, -.9 * flicker);
-    outerHeat.addColorStop(0, 'rgba(40,4,0,.78)');
-    outerHeat.addColorStop(.28, 'rgba(120,14,0,.72)');
-    outerHeat.addColorStop(.62, 'rgba(210,42,4,.5)');
-    outerHeat.addColorStop(1, 'rgba(255,120,20,0)');
-    body(1.12, outerHeat);
-    const midHeat = ctx.createLinearGradient(0, .18, lean, -.7 * flicker);
-    midHeat.addColorStop(0, 'rgba(150,18,0,.55)');
-    midHeat.addColorStop(.4, 'rgba(255,84,10,.7)');
-    midHeat.addColorStop(.75, 'rgba(255,168,40,.48)');
-    midHeat.addColorStop(1, 'rgba(255,210,90,0)');
-    body(.78, midHeat);
-    const inner = ctx.createLinearGradient(0, .1, lean, -.48 * flicker);
-    inner.addColorStop(0, 'rgba(255,120,20,.2)');
-    inner.addColorStop(.45, 'rgba(255,210,90,.62)');
-    inner.addColorStop(1, 'rgba(255,246,210,0)');
-    body(.42, inner);
-    ctx.globalCompositeOperation = 'lighter';
-    const core = ctx.createRadialGradient(-.02, .02, 0, 0, .04, .16);
-    core.addColorStop(0, 'rgba(255,252,230,.88)'); core.addColorStop(.4, 'rgba(255,186,56,.4)'); core.addColorStop(1, 'rgba(255,80,0,0)');
-    ctx.fillStyle = core; ctx.beginPath(); ctx.ellipse(0, .03, .12, .15, 0, 0, TAU); ctx.fill();
-    for (let i = 0; i < 3; i++) {
-      const t = (age * 1.5 + i * .31 + (phase % 5) * .05) % 1;
-      const y = .08 - t * .9, r = .07 + .05 * (1 - t);
-      const mote = ctx.createRadialGradient(lean + Math.sin(phase + i) * .08, y, 0, lean, y, r * 1.6);
-      mote.addColorStop(0, `rgba(255,220,120,${.45 * (1 - t)})`);
-      mote.addColorStop(1, 'rgba(255,80,0,0)');
-      ctx.fillStyle = mote; ctx.beginPath(); ctx.arc(lean + Math.sin(phase + i * 2) * .07, y, r * 1.6, 0, TAU); ctx.fill();
+    const dark = ['rgba(48,6,0,.88)', 'rgba(150,20,0,.72)', 'rgba(180,40,0,0)'];
+    const mid = ['rgba(200,40,0,.86)', 'rgba(255,104,14,.78)', 'rgba(255,176,42,0)'];
+    const hot = ['rgba(255,160,40,.8)', 'rgba(255,230,140,.7)', 'rgba(255,250,220,0)'];
+    if (kind === 0) {
+      tongue(-.08, .34, tall, .17, lean - .1, dark);
+      tongue(.1, .3, tall * .74, .12, lean + .12, mid);
+      tongue(0, .26, tall * .5, .08, lean, hot);
+    } else if (kind === 1) {
+      tongue(.06, .34, tall * .9, .18, lean + .14, dark);
+      tongue(-.12, .3, tall * .66, .12, lean - .12, mid);
+      tongue(.02, .26, tall * .46, .08, lean, hot);
+    } else if (kind === 2) {
+      tongue(-.14, .32, tall * .72, .12, lean - .14, dark);
+      tongue(.02, .34, tall, .16, lean + .04, mid);
+      tongue(.14, .3, tall * .58, .11, lean + .16, dark);
+      tongue(0, .26, tall * .44, .08, lean, hot);
+    } else if (kind === 3) {
+      tongue(0, .34, tall * 1.08, .15, lean - .05, dark);
+      tongue(-.1, .3, tall * .62, .11, lean - .16, mid);
+      tongue(.04, .26, tall * .42, .08, lean, hot);
+    } else {
+      tongue(-.04, .34, tall * .86, .18, lean + .1, dark);
+      tongue(.12, .3, tall * .68, .12, lean + .18, mid);
+      tongue(-.12, .28, tall * .54, .1, lean - .12, mid);
+      tongue(0, .24, tall * .4, .07, lean, hot);
     }
+    const core = ctx.createRadialGradient(-.02, .06, 0, 0, .08, .14);
+    core.addColorStop(0, 'rgba(255,255,245,.98)'); core.addColorStop(.4, 'rgba(255,200,70,.62)'); core.addColorStop(1, 'rgba(255,80,0,0)');
+    ctx.fillStyle = core; ctx.beginPath(); ctx.ellipse(0, .08, .11, .13, 0, 0, TAU); ctx.fill();
     ctx.restore();
   }
   function strokePts(ctx, pts) {
